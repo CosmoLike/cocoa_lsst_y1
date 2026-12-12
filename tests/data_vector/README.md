@@ -304,8 +304,8 @@ source start_cocoa.sh
 ```
 
 **Step :two:**: Set the OpenMP threads, the MPI ranks and one BLAS
-thread. `OMP_NUM_THREADS` is the threads per rank. The accuracy checks
-accept any thread count (four below). The steps that measure times need
+thread. `OMP_NUM_THREADS` is the threads per rank. The race checks
+require at least two threads (four below). The steps that measure times need
 five OpenMP threads (or every core of a machine with fewer); their
 sections say so. `COCOA_RANKS` is the MPI ranks of the steps that scale
 (2 when unset); ranks × `OMP_NUM_THREADS` = cores used.
@@ -358,8 +358,7 @@ scripts that hold only their own steps:
 - [run_hybrid_emulator.sh](run_hybrid_emulator.sh): the hybrid-emulator test;
 - [run_fom_convergence.sh](run_fom_convergence.sh): the FoM convergence screens (only with `--with-fisher`).
 
-[check_end_to_end.sh](check_end_to_end.sh) runs its cheap checks first
-(no model), and [publish_run.sh](publish_run.sh) copies the records of
+[check_end_to_end.sh](check_end_to_end.sh) checks the scripts and saved inputs, and [publish_run.sh](publish_run.sh) copies the records of
 a finished run into `tests/`. The end-to-end script also runs these scripts, which a user can run by hand with the
 commands of their sections:
 
@@ -4005,11 +4004,16 @@ From the main `Cocoa/` directory with Cocoa activated
 sbatch projects/lsst_y1/tests/data_vector/run_uofa.sbatch
 ```
 
-The job runs [run_end_to_end.sh](run_end_to_end.sh), which sources the four part scripts of
-[Running the tests](#run_tests) in one run folder. It reuses
-the saved Fisher and FoM records unless `--with-fisher` is given
-(`sbatch projects/lsst_y1/tests/data_vector/run_uofa.sbatch --with-fisher`).
-Run the cheap checks on the login node first:
+The job runs the four [parts of the tests](#run_tests) in one folder.
+The first run builds missing TATT summaries before drawing native
+integration points. To recompute the Fisher references and the FoM screens, submit with
+`--with-fisher`.
+
+```bash
+sbatch projects/lsst_y1/tests/data_vector/run_uofa.sbatch --with-fisher
+```
+
+To check the scripts and saved inputs before submission, run
 
 ```bash
 source projects/lsst_y1/tests/data_vector/check_end_to_end.sh
@@ -4034,14 +4038,18 @@ salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
 export COCOA_RANKS=18 OMP_NUM_THREADS=5
 ```
 
-Then run the Step two block of [Running the tests](#run_tests) for the
-other thread settings, and
-`source projects/lsst_y1/tests/data_vector/run_end_to_end.sh`. The first
-lines of each MPI step (`--report-bindings`) show every rank's cores:
-each rank needs as many cores as `OMP_NUM_THREADS`.
+Keep the BLAS exports from [Step two](#run_tests). Start the run from
+`Cocoa/` with the 18 ranks and five threads set above.
 
-The run writes only into its run folder (the section
-[Test input and output](#test_io)). It computes with working copies of the baseline yamls of the
+```bash
+source projects/lsst_y1/tests/data_vector/run_end_to_end.sh
+```
+
+The terminal shows each step and its result. The `STEP LOGS` line gives
+the directory containing `<step>.log`. The logs keep the launch commands,
+MPI bindings on Puma and detailed output.
+
+The run computes with working copies of the baseline yamls of the
 tests (`tests/baseline_yamls/`) in `yamls/` of the run folder. Each
 selection writes its choice into those copies, so later steps use it.
 The run writes its records, figures and new stored references into
@@ -4133,10 +4141,9 @@ into their published folders; copies the run's working yamls into
 
 ### How the run works
 
-- **Checks first**: [check_end_to_end.sh](check_end_to_end.sh) builds
-  no model; the run scripts parse, every script answers `--help`, the steps with a no-model
-  mode run it, and the plot scripts draw the committed records. It ends
-  with the number of failed checks.
+- **Checks first**: [check_end_to_end.sh](check_end_to_end.sh) checks the scripts,
+  inputs and saved figures. It uses CAMB for the quadratic-bias sample
+  cuts and reports the number of failed checks.
 - **Resume** (`--resume RUN_FOLDER`): skips the steps that succeeded
   (state 1 in `progress.txt`) and runs the others in order. To rerun a
   finished step, set its 1 to 0 in `progress.txt` (or delete its lines)

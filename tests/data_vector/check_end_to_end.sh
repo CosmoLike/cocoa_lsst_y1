@@ -1,7 +1,7 @@
 #!/bin/bash
 # ------------------------------------------------------------------------------
 # check_end_to_end.sh: the cheap checks of the lsst_y1 end-to-end run,
-# without building a model. Run it before a long run_end_to_end.sh job:
+# to run before a long run_end_to_end.sh job:
 # the run scripts parse, every Python script of the run answers --help,
 # the steps that have a no-model mode run it, and the plot scripts draw
 # the committed records.
@@ -89,7 +89,7 @@ check () {
       export COCOA_TEST_YAMLS="${YAMLS:?}"
       "$@"
     ) > "${LOG:?}" 2>&1; then
-    echo "   check ${CHECK_COUNT} ok: $*"
+    printf '  Check %s passed\n' "${CHECK_COUNT}"
   else
     echo "   CHECK ${CHECK_COUNT} FAILED: $*"
     echo "     log: ${LOG}"
@@ -113,10 +113,14 @@ FIGURES_DIR="${DATA_VECTOR_DIR:?}/figures"
 
 CORE_DIR="external_modules/code/cosmolike_core"
 
-# a new folder for the logs and outputs of the checks ($$ is the number
-# of this shell process, so two checks started together differ)
-CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy"
-CHECK_DIR="${CHECK_DIR}/check-$(date +%Y%m%d-%H%M%S)-$$"
+# Each check run keeps its own logs, even within the same minute.
+CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy/check-$(date +%m%d-%H%M)"
+CHECK_COUNT=1
+while [ -e "${CHECK_DIR:?}" ]; do
+  CHECK_COUNT=$((CHECK_COUNT + 1))
+  CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy/check-$(date +%m%d-%H%M)"
+  CHECK_DIR="${CHECK_DIR}-${CHECK_COUNT}"
+done
 
 mkdir -p "${CHECK_DIR:?}/logs" || { error "MKDIR ${CHECK_DIR}"; return 1; }
 

@@ -19,7 +19,7 @@
 #   run_fom_convergence.sh     stage 8 (only with --with-fisher)
 # At the end it lists the failed steps and the recommended settings.
 #
-# check_end_to_end.sh runs the cheap checks of the run first (no model);
+# check_end_to_end.sh checks the scripts and saved inputs first;
 # publish_run.sh copies the records of a finished run into tests/.
 #
 # Options:

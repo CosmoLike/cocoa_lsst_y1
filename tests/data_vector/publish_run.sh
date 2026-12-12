@@ -129,9 +129,9 @@ cp -R "${RUN_DIR:?}/yamls/." "${TESTS_DIR:?}/baseline_yamls/" \
   || { error "CP FOLDER ${RUN_DIR}/yamls on baseline_yamls"; return 1; }
 
 # git status --short lists the changed files, one per line
-git status --short "${TESTS_DIR:?}" \
+git -C "${PROJECT_DIR:?}" status --short tests \
   || { error "GIT STATUS ${TESTS_DIR}"; return 1; }
 
-echo "REVIEW WITH: git diff ${TESTS_DIR}"
+echo "REVIEW WITH: git -C ${PROJECT_DIR} diff -- tests"
 
 unset_all

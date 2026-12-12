@@ -704,7 +704,7 @@ def publish_run(run):
         print(f"published {target.relative_to(ROOT)}", flush=True)
         copied += 1
     print(f"{copied} file(s) published from {run.relative_to(ROOT)}; review with "
-          "git diff", flush=True)
+          f"git -C {PROJECT.relative_to(ROOT)} diff -- tests", flush=True)
     return 0
 
 
