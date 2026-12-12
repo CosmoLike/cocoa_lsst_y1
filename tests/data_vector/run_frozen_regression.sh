@@ -42,19 +42,21 @@ if begin_stage 3 "fiducial checks"; then
 
   STEP_THREADS="${THREADS:?}"
 
-  run_step fiducial_pytest 1 -m pytest \
+  run_step fiducial_pytest "${RANKS:?}" -m pytest \
+    --mpi-classes \
+    -o addopts= \
     -p no:cacheprovider \
-    -s \
-    -v \
+    -q \
     "${DATA_VECTOR_DIR:?}" \
     -k "${LONG_CLASSES:?}" \
     --install-records || warning "TEST FAILED: fiducial_pytest"
 
   # the FAST-PT comparison again at raised CAMB and CosmoLike settings
-  run_step fastpt_high 1 -m pytest \
+  run_step fastpt_high "${RANKS:?}" -m pytest \
+    --mpi-fastpt \
+    -o addopts= \
     -p no:cacheprovider \
-    -s \
-    -v \
+    -q \
     "${DATA_VECTOR_DIR:?}/test_fastpt.py" \
     --high=1 \
     --install-records || warning "TEST FAILED: fastpt_high"

@@ -31,7 +31,7 @@
 #   OMP_NUM_THREADS OpenMP threads per rank of the steps that scale
 #                   (required: README, Running the tests, Step two)
 #   COCOA_RANKS     MPI ranks of those steps (2 when unset)
-#   COCOA_RUN_NAME  name of a new run folder (local-<date>-<pid>)
+#   COCOA_RUN_NAME  optional name for a new run (default: job ID or MMDD-HHMM)
 #   LAST_STAGE      last stage to run (9)
 #
 # Stages:
@@ -334,12 +334,12 @@ step_done () {
 #
 # What run_step does, in order:
 #   1. It skips the step when step_done says the step finished.
-#   2. It prints the full command, so the log shows what ran.
+#   2. It saves the full command in the step log.
 #   3. It writes "NAME 0" into progress.txt: the step has not finished.
 #   4. It runs the command in a subshell, with the settings of
 #      step_environment. A subshell is a copy of the shell: settings made
 #      inside it disappear when the step ends.
-#   5. It shows the output on the screen and adds it to logs/NAME.log.
+#   5. It saves the output in logs/NAME.log and shows a short progress report.
 #   6. It adds one line to summary.txt: stage, name, status and seconds.
 #   7. On success it writes "NAME 1", so --resume skips the step.
 #
@@ -354,6 +354,9 @@ step_done () {
 # stops, and the user deletes that folder before running the step again.
 run_step () {
   local NAME="${1:?}"
+  local LOG="${RUN_DIR:?}/logs/${NAME}.log"
+  local PROCESSES="${2:?}"
+  local -a RESULTS
   local START
   local STATUS
 
@@ -368,8 +371,17 @@ run_step () {
   set_launcher "${2:?}"
   shift 2
 
-  # 2. print the full command
-  echo "-- [${STAGE_NUMBER}] ${NAME}: ${MPIRUN} ${PYTHON} -m mpi4py $*"
+  # 2. %q quotes each argument, including a nested MPI launcher.
+  {
+    printf 'Command: %s %q -m mpi4py' "${MPIRUN}" "${PYTHON}"
+    printf ' %q' "$@"
+    printf '\n'
+  } >> "${LOG}" || { warning "WRITE ${LOG}"; return 1; }
+
+  # The one-process Fisher driver starts its own MPI job.
+  if [ -n "${BIND_NONE:-}" ]; then
+    PROCESSES="${RANKS:?}"
+  fi
 
   # 3. "NAME 0": the step has not finished (yet)
   # a failed write only prints; the caller's error does the cleanup once
@@ -385,19 +397,30 @@ run_step () {
 
   # 4 and 5. ( ) is the subshell. MPIRUN is unquoted on purpose, so its
   # words become separate arguments. 2>&1 adds the error stream to the
-  # output; tee -a shows the output and appends it to the log.
-  # (installation_scripts send output only to files; a run of many
-  # hours also needs it on the screen, hence tee)
+  # output. tee saves every line before run_output.py shortens the
+  # console copy. Python -u prints each update without buffering.
   ( step_environment; ${MPIRUN} "${PYTHON:?}" -m mpi4py "$@" ) 2>&1 \
-    | tee -a "${RUN_DIR:?}/logs/${NAME:?}.log"
+    | tee -a "${LOG}" \
+    | "${PYTHON:?}" -u "${TESTS_DIR:?}/run_output.py" \
+        "${STAGE_NUMBER}" "${NAME}" "${PROCESSES}"
 
-  # PIPESTATUS[0] is the status of the step itself; $? would be the
-  # status of tee, the last command of the pipe
-  STATUS="${PIPESTATUS[0]}"
+  # Save all three statuses before another command replaces PIPESTATUS.
+  RESULTS=("${PIPESTATUS[@]}")
+  STATUS="${RESULTS[0]}"
+  if [ "${RESULTS[1]}" != 0 ] || [ "${RESULTS[2]}" != 0 ]; then
+    warning "STEP OUTPUT: ${LOG}"
+    if [ "${STATUS}" = 0 ]; then
+      STATUS=1
+    fi
+  fi
+  if [ "${STATUS}" != 0 ]; then
+    warning "SEE ${LOG}"
+  fi
 
   # 6. one summary line: stage, step, status, seconds (\t is a tab)
+  STEP_SECONDS=$(($(date +%s) - START))
   printf '%s\t%s\t%s\t%s\n' "${STAGE_NUMBER}" "${NAME}" "${STATUS}" \
-    "$(($(date +%s) - START))" >> "${SUMMARY:?}" \
+    "${STEP_SECONDS}" >> "${SUMMARY:?}" \
     || {
       fail_script_msg "$(basename "${BASH_SOURCE[0]}")" "WRITE ${SUMMARY}"
       return 1
@@ -405,6 +428,11 @@ run_step () {
 
   # 7. success: "NAME 1", the last line of the step, says it finished
   if [ "${STATUS}" = 0 ]; then
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
+      pbottom "  ${STEP_SECONDS} s"
+    else
+      echo "    DONE (${STEP_SECONDS} s)"
+    fi
     echo "${NAME} 1" >> "${PROGRESS:?}" \
       || {
       fail_script_msg "$(basename "${BASH_SOURCE[0]}")" "WRITE ${PROGRESS}"
@@ -425,11 +453,14 @@ begin_stage () {
   STAGE_NUMBER="${1:?}"
 
   if [ "${1:?}" -gt "${STOP_STAGE:?}" ]; then
-    ptop "STAGE ${1}: ${2} (SKIPPED: AFTER LAST_STAGE)"
     return 1
   fi
 
-  ptop "STAGE ${1}: ${2}"
+  if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ]; then
+    ptop2 "STAGE ${1}: ${2}"
+  else
+    echo "STAGE ${1}: ${2}"
+  fi
 }
 
 # ------------------------------------------------------------------------------
@@ -451,10 +482,8 @@ RANKS="${COCOA_RANKS:-2}"
 # count inside its subshell, so the user's value is never changed.
 THREADS="${OMP_NUM_THREADS:?}"
 
-# The name of a new run folder: COCOA_RUN_NAME, or the date and time
-# plus $$ (the number of this shell process), so two runs never share
-# a folder
-RUN_NAME="${COCOA_RUN_NAME:-local-$(date +%Y%m%d-%H%M%S)-$$}"
+# Use the allocation ID in an interactive Slurm session too.
+RUN_NAME="${COCOA_RUN_NAME:-${SLURM_JOB_ID:-$(date +%m%d-%H%M)}}"
 
 # the last stage to run (LAST_STAGE, or 9: all of them)
 STOP_STAGE="${LAST_STAGE:-9}"
@@ -499,6 +528,15 @@ if [ -n "${RESUME}" ]; then
 else
 
   RUN_DIR="${OUTPUT_ROOT:?}/${RUN_NAME:?}"
+
+  # A second start in the same minute or allocation gets a new folder.
+  if [ -z "${COCOA_RUN_NAME:-}" ]; then
+    ITEM=1
+    while [ -e "${RUN_DIR:?}" ]; do
+      ITEM=$((ITEM + 1))
+      RUN_DIR="${OUTPUT_ROOT:?}/${RUN_NAME:?}-${ITEM}"
+    done
+  fi
 
   mkdir "${RUN_DIR:?}" "${RUN_DIR:?}/logs" \
     || { error "MKDIR ${RUN_DIR}"; return 1; }
@@ -601,6 +639,7 @@ printf '# %s project %s core %s recompute-references %s\n' \
   || { error "WRITE ${SUMMARY}"; return 1; }
 
 echo "RUN FOLDER: ${RUN_DIR}"
+echo "STEP LOGS: ${RUN_DIR}/logs/"
 
 # The steps run with STEP_THREADS OpenMP threads; each stage sets it.
 STAGE_NUMBER=0
@@ -669,7 +708,7 @@ done
 # the FoM screens are long: they run only with --with-fisher
 if [ "${WITH_FISHER}" = 1 ]; then
   source "${DATA_VECTOR_DIR:?}/run_fom_convergence.sh" || return 1;
-else
+elif [ "${STOP_STAGE:?}" -ge 8 ]; then
   echo "-- [8] the saved FoM records are used (--with-fisher recomputes)"
 fi
 

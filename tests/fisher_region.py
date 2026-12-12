@@ -99,7 +99,13 @@ def run_existing(arguments, launcher):
         # its work across the ranks with --mpi
         command = [*shlex.split(launcher), sys.executable, "-m", "mpi4py",
                    script, *arguments, "--mpi"]
-    print("Running: " + " ".join(command), flush=True)
+    if os.environ.get("COCOA_TEST_RUN"):
+        # The driver logs this command before printing its short step title.
+        print("Running: " + shlex.join(command), flush=True)
+    else:
+        probe = arguments[arguments.index("--probe") + 1]
+        model = " with TATT" if "--tatt" in arguments else ""
+        print(f"Computing the {probe} Fisher forecast{model}", flush=True)
     status = subprocess.run(command, cwd=ROOT, check=False).returncode
     if 0 != status:
         raise SystemExit(status)
@@ -150,7 +156,7 @@ def summarize(fisher, probe, install, model="nla"):
                                               output=output, tatt=True)
         if install:
             u.write_focused_pin(relative, digest)
-            print("Next: fisher_region.py draw --tables native.", flush=True)
+            next_draw("native")
         return
     output = fisher.parent.parent / f"lcdm_summary_{probe}.json"
     relative = u.NATIVE_FOCUSED[example][0]
@@ -165,7 +171,15 @@ def summarize(fisher, probe, install, model="nla"):
         write_focused_contours(output, contours)
     if install:
         u.write_focused_pin(relative, digest)
-        print("Next: fisher_region.py draw --tables nmodels,native.", flush=True)
+        next_draw("nmodels,native")
+
+
+def next_draw(tables):
+    """Show the next command only when the caller runs the steps by hand."""
+    if not os.environ.get("COCOA_TEST_RUN"):
+        from run_output import highlight
+
+        print(highlight(f"Next: fisher_region.py draw --tables {tables}"), flush=True)
 
 
 # The contour levels of the N-models figure and the number of points of
@@ -224,11 +238,12 @@ def write_focused_contours(summary_path, output):
     print(f"Wrote {output}", flush=True)
 
 
-def draw(tables, output=None):
+def draw(tables, output=None, mpi_comm=None):
     """Redraw the selected focused tables from the committed summaries.
 
     Arguments:
       tables = list of "e5", "nmodels", "native", "w0wa".
+      mpi_comm = optional communicator for the CAMB sigma8 cuts.
       output = None writes the committed tables and pins; a folder
                receives the e5 tables (one subfolder per probe), the
                nmodels and native tables and their pin file pins.json
@@ -256,7 +271,10 @@ def draw(tables, output=None):
                 sigma8_window=SIGMA8_WINDOW,
                 tatt_point=u.TATT_POINT,
                 destination=destination,
+                mpi_comm=mpi_comm,
             )
+            if mpi_comm is not None and 0 != mpi_comm.Get_rank():
+                continue
             # the pin key is the committed path, relative to tests/
             # (fisher_reference/... whether folder is the committed one or
             # the run's copy)
@@ -264,6 +282,8 @@ def draw(tables, output=None):
                            / (folder / "focused_nuisance_25.npz").relative_to(REFERENCE))
             u.write_focused_pin(relative, digests["focused_nuisance_25.npz"],
                                 path=pins_file)
+    if mpi_comm is not None and 0 != mpi_comm.Get_rank():
+        return
     if "nmodels" in tables:
         from shared_test_units.suites import write_nmodels_focused_table
 
@@ -889,6 +909,8 @@ def main():
     parser.add_argument("mode", choices=("draw", "compute", "summarize", "dry-run",
                                          "publish", "check-receipt", "matched-benchmark",
                                          "joint-points"))
+    parser.add_argument("--mpi", action="store_true",
+                        help="draw: distribute CAMB sigma8 checks across MPI ranks")
     parser.add_argument("--tables", default="e5,nmodels",
                         help="draw: comma list of e5, nmodels, native, w0wa")
     parser.add_argument("--kind", choices=("e5", "nmodels", "w0wa", "fom", "run"))
@@ -920,6 +942,8 @@ def main():
                         help="publish: destination folder instead of the "
                              "project's (dry runs)")
     args = parser.parse_args()
+    if args.mpi and "draw" != args.mode:
+        parser.error("--mpi belongs to draw; compute uses --launcher.")
 
     # draw, joint-points and matched-benchmark write the committed files
     # only with --install (output None below); otherwise into --output, by
@@ -950,7 +974,11 @@ def main():
         if output is not None and "w0wa" in tables:
             parser.error("The w0wa banks are redrawn in place: --tables w0wa "
                          "needs --install.")
-        draw(tables, output=output)
+        comm = None
+        if args.mpi:
+            from mpi4py import MPI
+            comm = MPI.COMM_WORLD
+        draw(tables, output=output, mpi_comm=comm)
         return
     if "dry-run" == args.mode:
         if args.output is None:

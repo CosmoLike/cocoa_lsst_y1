@@ -11,7 +11,8 @@ Modes on an existing frozen state (each verifies, then re-pins it):
   --tatt-masks                    rewrite the per-mask descriptors
   --baryons                       regenerate the feedback vectors
   --refreeze EXAMPLE              refreeze one example from its baseline yaml
-  --nmodels [EXAMPLE ...]         compute the pushed N-models vectors
+  --nmodels [EXAMPLE ...] [--mpi] compute the pushed N-models vectors
+                                  (different fixed rows on each MPI rank)
                                   (--changed-rows: changed points only)
   --nmodels-focused example2      add the 25 focused pushed vectors (--mpi)
   --write-focused-draws example2  draw and pin the 25 focused rows (no model)

@@ -19,11 +19,40 @@ nothing and writes nothing.
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 
 import test_w0wa_accuracy as accuracy
+
+
+def evaluate_broad(probe, setting, rows, work, mpi_comm=None):
+    """Evaluate and join the broad bank with the shared MPI row helper.
+
+    Arguments:
+      probe = 'shear' or '3x2pt'.
+      setting = resolved Lambda-CDM baseline controls.
+      rows = broad points in saved bank order.
+      work = folder for the evaluation file and temporary rank parts.
+      mpi_comm = MPI communicator, or None for one process.
+
+    Returns:
+      An evaluate() result with one vector and cost pair per broad row.
+
+    Raises:
+      ValueError when the shared row helper rejects a part.
+    """
+    jobs = [
+        {
+            'probe': probe,
+            'setting': setting,
+            'rows': rows,
+            'target': work / 'base_broad.npz',
+        },
+    ]
+    measured = accuracy.evaluate_all_rows(jobs=jobs, mpi_comm=mpi_comm)
+    return measured[0]
 
 
 def score(
@@ -32,7 +61,9 @@ def score(
     work_root,  # folder of the evaluation file (and of the record without install)
     install,  # True writes the record beside results.json
     dry_run=False,  # True stops after the checks and the reference lookup
+    mpi_comm=None,  # MPI communicator, or None for one process
 ):
+    root = mpi_comm is None or 0 == mpi_comm.Get_rank()
     info, like = accuracy.configuration(probe)
     ladder, finer = accuracy.candidates(info, like, probe)
     accuracy.verify_lcdm_start(probe)
@@ -72,17 +103,24 @@ def score(
             f"computation ({stored['key']['reason']}); run "
             "test_w0wa_accuracy.py --run first"
         )
-    print(f"{probe}: results.json, preflight receipt and broad reference "
-          f"({stored['entry']['file']}) match the current computation", flush=True)
+    if root:
+        print(f"{probe}: results.json, preflight receipt and broad reference "
+              f"({stored['entry']['file']}) match the current computation", flush=True)
     if dry_run:
         return
 
     # The evaluation file is not a record: it goes to the work folder.
     work = work_root.resolve() / probe
     work.mkdir(parents=True, exist_ok=True)
-    baseline = accuracy.evaluate(
-        probe, dict(ladder)["base"], points["broad"], work / "base_broad.npz"
+    baseline = evaluate_broad(
+        probe=probe,
+        setting=dict(ladder)["base"],
+        rows=points["broad"],
+        work=work,
+        mpi_comm=mpi_comm,
     )
+    if not root:
+        return
     # reference_result checks the stored precision, mask and row count
     # against the baseline before it lends them to the stored vectors
     reference = accuracy.reference_result(stored, None, baseline, store, True)
@@ -133,11 +171,23 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true",
                         help="Run the checks and look up the reference; evaluate "
                              "and write nothing")
+    parser.add_argument("--mpi", action="store_true",
+                        help="Split broad baseline rows over MPI ranks")
     arguments = parser.parse_args()
+    mpi_comm = None
+    if arguments.mpi:
+        from mpi4py import MPI
+        mpi_comm = MPI.COMM_WORLD
+    launched = 1
+    for key in ('OMPI_COMM_WORLD_SIZE', 'PMI_SIZE', 'PMIX_SIZE', 'MV2_COMM_WORLD_SIZE'):
+        launched = max(launched, int(os.environ.get(key, '1')))
+    if mpi_comm is None and 1 < launched:
+        parser.error('Use --mpi when the script runs under mpirun')
     score(
         probe=arguments.probe,
         output_root=arguments.output,
         work_root=arguments.work,
         install=arguments.install,
         dry_run=arguments.dry_run,
+        mpi_comm=mpi_comm,
     )

@@ -156,7 +156,8 @@ if begin_stage 1 "samples"; then
 
   # the focused redraws (hybrid-emulator test: one CAMB model per probe;
   # N-models: none)
-  run_step focused_draws 1 "${REGION:?}" draw \
+  run_step focused_draws "${RANKS:?}" "${REGION:?}" draw \
+    --mpi \
     --tables e5,nmodels \
     --install || { error "STEP FAILED: focused_draws"; return 1; }
 
@@ -203,8 +204,9 @@ if begin_stage 2 "selections"; then
   for PROBE in shear 3x2pt; do
 
     run_step "integration_focused_${PROBE:?}" \
-      1 "${ACCURACY:?}" \
+      "${RANKS:?}" "${ACCURACY:?}" \
       --select-focused-native \
+      --mpi \
       --probe "${PROBE:?}" \
       --output "${RUN_DIR:?}/integration_focused_${PROBE:?}" \
       ${RECOMPUTE_OPTION} \
@@ -325,8 +327,9 @@ if begin_stage 2 "selections"; then
       --output "${BIAS:?}" \
       --mpi || warning "TEST FAILED: bias_fisher"
 
-    run_step bias_points 1 "${NONLIMBER:?}" \
+    run_step bias_points "${RANKS:?}" "${NONLIMBER:?}" \
       --bias-study points \
+      --mpi \
       --output "${BIAS:?}" || warning "TEST FAILED: bias_points"
 
     run_step bias_contours 1 "${NONLIMBER:?}" \
@@ -338,16 +341,18 @@ if begin_stage 2 "selections"; then
     # without --with-fisher the points come from the published Fisher
     # matrix
     run_step bias_points \
-      1 "${NONLIMBER:?}" \
+      "${RANKS:?}" "${NONLIMBER:?}" \
       --bias-study points \
+      --mpi \
       --output "${BIAS:?}" \
       --seed-published || warning "TEST FAILED: bias_points"
 
   fi
 
   # the clustering windows of the study (Figure 17), at its fiducial
-  run_step bias_windows 1 "${NONLIMBER:?}" \
+  run_step bias_windows "${RANKS:?}" "${NONLIMBER:?}" \
     --bias-study windows \
+    --mpi \
     --samples 513 \
     --output "${BIAS:?}" || warning "TEST FAILED: bias_windows"
 
@@ -438,8 +443,9 @@ if begin_stage 4 "N-random-models check"; then
 
   STEP_THREADS="${THREADS:?}"
 
-  run_step nmodels_frozen_broad 1 "${GENERATE:?}" \
+  run_step nmodels_frozen_broad "${RANKS:?}" "${GENERATE:?}" \
     --nmodels example2 \
+    --mpi \
     || { error "STEP FAILED: nmodels_frozen_broad"; return 1; }
 
   run_step nmodels_frozen "${RANKS:?}" "${GENERATE:?}" \
@@ -447,10 +453,11 @@ if begin_stage 4 "N-random-models check"; then
     --mpi || { error "STEP FAILED: nmodels_frozen"; return 1; }
 
   COCOA_ACCURACY_NMODELS_FIGURES="${RUN_FIGURES_DIR:?}" \
-    run_step nmodels 1 -m pytest \
-      -p no:cacheprovider \
-    -s \
-    -v \
+    run_step nmodels "${RANKS:?}" -m pytest \
+    --mpi-nmodels \
+    -o addopts= \
+    -p no:cacheprovider \
+    -q \
     "${ACCURACY:?}" \
     -k nmodels || warning "TEST FAILED: nmodels"
 
@@ -520,6 +527,14 @@ if begin_stage 6 "LCDM vs w0wa"; then
   # --retime requires the timing thread count
   STEP_THREADS="${TIMING_THREADS:?}"
 
+  # Both probes share the ranks. Each cache check stays in one process.
+  run_step w0wa_preflight "${RANKS:?}" "${W0WA_SCRIPT:?}" \
+    --probe both \
+    --preflight \
+    --mpi \
+    --output "${RUN_W0WA_DIR:?}" \
+    || warning "TEST FAILED: w0wa_preflight"
+
   for PROBE in shear 3x2pt; do
 
     # the working copy of the w0wa example of the probe
@@ -528,14 +543,6 @@ if begin_stage 6 "LCDM vs w0wa"; then
     if [ "${PROBE}" = "3x2pt" ]; then
       EXAMPLE="${YAMLS:?}/mcmc/EXAMPLE_MCMC4.yaml"
     fi
-
-    run_step "w0wa_preflight_${PROBE:?}" \
-      "${RANKS:?}" "${W0WA_SCRIPT:?}" \
-      --probe "${PROBE:?}" \
-      --preflight \
-      --mpi \
-      --output "${RUN_W0WA_DIR:?}" \
-      || warning "TEST FAILED: w0wa_preflight_${PROBE}"
 
     run_step "w0wa_retime_${PROBE:?}" 1 "${W0WA_SCRIPT:?}" \
       --probe "${PROBE:?}" \
@@ -572,7 +579,8 @@ if begin_stage 6 "LCDM vs w0wa"; then
 
     # the LCDM baseline on the broad w0wa points
     run_step "w0wa_lcdm_baseline_${PROBE:?}" \
-      1 "${DATA_VECTOR_DIR:?}/score_w0wa_broad_baseline.py" \
+      "${RANKS:?}" "${DATA_VECTOR_DIR:?}/score_w0wa_broad_baseline.py" \
+      --mpi \
       --probe "${PROBE:?}" \
       --output "${RUN_W0WA_DIR:?}" \
       --install || warning "TEST FAILED: w0wa_lcdm_baseline_${PROBE}"
