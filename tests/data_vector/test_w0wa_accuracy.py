@@ -982,8 +982,13 @@ def evaluate(probe, setting, rows, target, warmup=None, threads=None):
     request.write_text(json.dumps({'probe': probe, 'setting': setting,
                                    'rows': rows, 'warmup': warmup}))
     environment = os.environ.copy()
+    # Only the single-thread comparison worker needs the accuracy exception.
+    # Its partner must still exercise the cache with multiple OpenMP threads.
+    environment.pop('COCOA_ACCURACY_ONLY_SINGLE_THREAD', None)
     if threads is not None:
         environment['OMP_NUM_THREADS'] = str(threads)
+        if threads == 1:
+            environment['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] = '1'
     subprocess.run([sys.executable, str(SCRIPT), '--worker', str(request),
                     '--output', str(target)], cwd=COCOA, check=True, env=environment)
     import numpy as np
@@ -991,6 +996,43 @@ def evaluate(probe, setting, rows, target, warmup=None, threads=None):
         # one entry per array in the file; .copy() keeps the data readable
         # after the with block closes the file
         return {key: saved[key].copy() for key in saved.files}
+
+
+def test_evaluate_worker_environment(monkeypatch, tmp_path):
+    """A single-thread worker gets the exception without changing its parent or partner."""
+    import numpy as np
+
+    worker_environments = []
+
+    def record_worker(command, *, cwd, check, env):
+        assert cwd == COCOA and check is True
+        assert command[0:3] == [sys.executable, str(SCRIPT), '--worker']
+        worker_environments.append(env.copy())
+        np.savez(command[-1], vectors=np.array([[1.0]]))
+
+    parent_before = os.environ.copy()
+    with monkeypatch.context() as patched:
+        patched.setenv('OMP_NUM_THREADS', '5')
+        patched.setenv('COCOA_ACCURACY_ONLY_SINGLE_THREAD', 'inherited')
+        patched.setattr(subprocess, 'run', record_worker)
+        parent_with_exception = os.environ.copy()
+        for threads, name in ((1, 'single'), (None, 'inherited')):
+            result = evaluate(
+                probe='shear',
+                setting={'likelihood': {}, 'camb': {}},
+                rows=[{'omegam': 0.3}],
+                target=tmp_path / f'{name}.npz',
+                threads=threads,
+            )
+            assert np.array_equal(result['vectors'], np.array([[1.0]]))
+            assert os.environ == parent_with_exception
+    assert os.environ == parent_before
+    assert len(worker_environments) == 2
+    single, inherited = worker_environments
+    assert single['OMP_NUM_THREADS'] == '1'
+    assert single['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] == '1'
+    assert inherited['OMP_NUM_THREADS'] == '5'
+    assert 'COCOA_ACCURACY_ONLY_SINGLE_THREAD' not in inherited
 
 
 def evaluate_all(jobs, mpi_comm=None, root_only=False):
@@ -1396,8 +1438,8 @@ def run_preflight(args, mpi_comm):
         path = args.output / probe / 'preflight' / 'runtime_preflight.json'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(receipt, indent=2) + '\n')
-        print(f'{probe}: cache and thread checks passed for {len(settings)} settings',
-              flush=True)
+        print(f'      {probe} settings: {len(settings)} checked, '
+              f'{len(settings)} passed, 0 failed', flush=True)
 
 
 def validate_production(probe, info, like, record, mcmc=None):
@@ -3538,8 +3580,8 @@ def main():
         # bank() redraws both banks from the certified reference with the
         # shared draw and requires the committed rows (no model runs)
         points = bank(args.probe, info)
-        print(f'{args.probe}: replayed {len(points["focused"])} focused and '
-              f'{len(points["broad"])} broad rows of the committed banks')
+        print(f'{args.probe}: reproduced {len(points["focused"])} Fisher-region and '
+              f'{len(points["broad"])} broad-prior points')
         return
     lcdm_start = verify_lcdm_start(args.probe, args.lcdm_example)
     if args.dry_run:
@@ -3583,7 +3625,18 @@ def main():
                 json.dumps(record, indent=2) + '\n')
             text = '\n'.join(cosmolike_post_lines(record)) + '\n'
             (out / 'cosmolike_postprocessing.txt').write_text(text)
-            print(text, flush=True)
+            if 'COCOA_TEST_RUN' in os.environ:
+                rows = [row for block in ('candidates', 'rungs', 'combined', 'nonlimber',
+                                          'nonlimber_combined') for row in record[block]]
+                selected = rows[record['post']]
+                print(f'      Selected postprocessing setting: {record["post_label"]}')
+                print(f'      {len(selected["delta_chi2"])} broad points · maximum Δχ² '
+                      f'{selected["max_delta_chi2"]:.3g} · '
+                      f'{selected["failures"]} at or above {LIMIT:g}', flush=True)
+                if record['post_warning']:
+                    print(record['post_warning'], flush=True)
+            else:
+                print(text, flush=True)
         return
     out = args.output.resolve() / args.probe
     # --retime writes this file under the same --output folder
@@ -3764,6 +3817,16 @@ def main():
               'reference_store': store['used']}
     if root:
         (out / 'results.json').write_text(json.dumps(report, indent=2) + '\n')
+        if 'COCOA_TEST_RUN' in os.environ:
+            maximum = max(scores[selected])
+            count = len(scores[selected])
+            failed = sum(value >= LIMIT for value in scores[selected])
+            print(f'      Selected w0wa setting: {selected}')
+            print(f'      Focused points: {count} checked, {count - failed} passed, '
+                  f'{failed} failed · maximum Δχ² {maximum:.3g} (limit {LIMIT:g})')
+            print(f'      {len(broad_scores[selected])} broad points · maximum Δχ² '
+                  f'{max(broad_scores[selected]):.3g} · '
+                  f'{broad["selected"]["failures"]} at or above {LIMIT:g}', flush=True)
 
 
 if '__main__' == __name__:

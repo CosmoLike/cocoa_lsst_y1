@@ -83,16 +83,14 @@ check () {
 
   LOG="${CHECK_DIR:?}/logs/check-${CHECK_COUNT}.log"
 
-  if (
+  if ! (
       export OMP_NUM_THREADS=4
       export COBAYA_NOMPI=1
       export COCOA_TEST_YAMLS="${YAMLS:?}"
       "$@"
     ) > "${LOG:?}" 2>&1; then
-    printf '  Check %s passed\n' "${CHECK_COUNT}"
-  else
     echo "   CHECK ${CHECK_COUNT} FAILED: $*"
-    echo "     log: ${LOG}"
+    echo "     log: \${ROOTDIR}/${LOG}"
     FAILURES=$((FAILURES + 1))
   fi
 }
@@ -134,7 +132,7 @@ CHECK_COUNT=0
 
 FAILURES=0
 
-echo "CHECK FOLDER: ${CHECK_DIR}"
+echo "CHECK FOLDER: \${ROOTDIR}/${CHECK_DIR}"
 
 # ------------------------------------------------------------------------------
 # THE RUN SCRIPTS PARSE -------------------------------------------------------
@@ -193,9 +191,11 @@ STORE_UNITS="${CORE_DIR:?}/shared_test_units/tests/test_reference_store.py"
 # writes no cache folder
 check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   "${PYTHON:?}" -m pytest \
+  -o addopts= \
   -q \
   -p no:cacheprovider \
-  "${UNITS:?}" "${STORE_UNITS:?}"
+  "${UNITS:?}" "${STORE_UNITS:?}" \
+  "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment"
 
 for PROBE in shear 3x2pt; do
 
@@ -314,7 +314,8 @@ check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/plot_cosmolike_postprocessing.py" \
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-echo "CHECKS: ${CHECK_COUNT}, FAILED: ${FAILURES}"
+printf 'Checks    %s checked, %s passed, %s failed\n' "${CHECK_COUNT}" \
+  "$((CHECK_COUNT - FAILURES))" "${FAILURES}"
 
 END_STATUS=0
 

@@ -527,13 +527,14 @@ if begin_stage 6 "LCDM vs w0wa"; then
   # --retime requires the timing thread count
   STEP_THREADS="${TIMING_THREADS:?}"
 
-  # Both probes share the ranks. Each cache check stays in one process.
+  # Each step below reads the previous step's results. Stop on a missing
+  # prerequisite so a failed check cannot leave an older selection in use.
   run_step w0wa_preflight "${RANKS:?}" "${W0WA_SCRIPT:?}" \
     --probe both \
     --preflight \
     --mpi \
     --output "${RUN_W0WA_DIR:?}" \
-    || warning "TEST FAILED: w0wa_preflight"
+    || { error "STEP FAILED: w0wa_preflight"; return 1; }
 
   for PROBE in shear 3x2pt; do
 
@@ -548,7 +549,7 @@ if begin_stage 6 "LCDM vs w0wa"; then
       --probe "${PROBE:?}" \
       --retime \
       --output "${RUN_W0WA_DIR:?}" \
-      || warning "TEST FAILED: w0wa_retime_${PROBE}"
+      || { error "STEP FAILED: w0wa_retime_${PROBE}"; return 1; }
 
     run_step "w0wa_run_${PROBE:?}" \
       "${RANKS:?}" "${W0WA_SCRIPT:?}" \
@@ -556,7 +557,8 @@ if begin_stage 6 "LCDM vs w0wa"; then
       --run \
       --mpi \
       --output "${RUN_W0WA_DIR:?}" \
-      ${RECOMPUTE_OPTION} || warning "TEST FAILED: w0wa_run_${PROBE}"
+      ${RECOMPUTE_OPTION} \
+      || { error "STEP FAILED: w0wa_run_${PROBE}"; return 1; }
 
     run_step "w0wa_apply_${PROBE:?}" 1 "${W0WA_SCRIPT:?}" \
       --probe "${PROBE:?}" \

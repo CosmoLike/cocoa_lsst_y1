@@ -63,6 +63,14 @@ LCDM_EXAMPLES = {
 
 sys.path.insert(0, str(TESTS))
 import cocoa_test_utils as u  # noqa: E402  (puts cosmolike_core on the path)
+from run_output import display_paths  # noqa: E402
+
+
+def display_path(text):
+    """Shorten project paths on a terminal while retaining tee log paths."""
+    if os.environ.get("COCOA_TEST_RUN"):
+        return text
+    return display_paths(text)
 
 # the sigma8 window of every broad test sample (one definition)
 SIGMA8_WINDOW = u.SIGMA8_WINDOW
@@ -126,7 +134,8 @@ def install_e5(output, probe):
         if skip or not path.is_file():
             continue
         shutil.copyfile(path, target / name)
-        print(f"Installed {target / name}", flush=True)
+        if os.environ.get("COCOA_TEST_RUN"):
+            print(f"Installed {target / name}", flush=True)
 
 
 def summarize(fisher, probe, install, model="nla"):
@@ -235,7 +244,7 @@ def write_focused_contours(summary_path, output):
         ),
     }
     Path(output).write_text(json.dumps(record, separators=(",", ":")) + "\n")
-    print(f"Wrote {output}", flush=True)
+    print(f"Wrote {display_path(str(output))}", flush=True)
 
 
 def draw(tables, output=None, mpi_comm=None):
@@ -353,7 +362,7 @@ def write_joint_points(output=None):
             destination = output / probe
         path = destination / "joint_points.json"
         if path.exists():
-            print(f"Kept {path}", flush=True)
+            print(f"Kept {display_path(str(path))}", flush=True)
             continue
         broad = folder / JOINT_TABLES[0]
         if not broad.is_file():
@@ -400,7 +409,7 @@ def write_joint_points(output=None):
         }
         destination.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(record, indent=2) + "\n")
-        print(f"Wrote {path}", flush=True)
+        print(f"Wrote {display_path(str(path))}", flush=True)
 
 
 # The w0wa MCMC example each probe's matched benchmark copies, and the
@@ -516,7 +525,7 @@ def matched_benchmark(probe, output=None):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(yaml_dump(benchmark))
-    print(f"Wrote {output}", flush=True)
+    print(f"Wrote {display_path(str(output))}", flush=True)
     return output
 
 
@@ -624,9 +633,10 @@ def publish(kind, probe, run, published=None):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(figure, target)
             lines.append(f"{u.sha256_of(target)}  ../{name}")
-            print(f"Installed {target}", flush=True)
+            print(f"Installed {display_path(str(target))}", flush=True)
         else:
-            print(f"{figure} does not exist; {name} is not written", flush=True)
+            print(f"{display_path(str(figure))} does not exist; {name} is not written",
+                  flush=True)
     published.mkdir(parents=True, exist_ok=True)
     (published / PUBLISH_RECORD).write_text("\n".join(lines) + "\n")
     if "fom" == kind:
@@ -640,7 +650,8 @@ def publish(kind, probe, run, published=None):
     state = "unchanged"
     if old != new:
         state = "CHANGED"
-    print(f"Published {len(files)} records of {run.name} into {published} ({state})",
+    print(f"Published {len(files)} records of {run.name} into "
+          f"{display_path(str(published))} ({state})",
           flush=True)
 
 
@@ -683,7 +694,8 @@ def publish_run(run):
         committed=TESTS / store,
     )
     for name in written:
-        print(f"published {Path(name).relative_to(ROOT)}", flush=True)
+        print(f"published {display_path(str(Path(name).relative_to(ROOT)))}",
+              flush=True)
         copied += 1
     # Step 2: the records
     for path in sorted(source.rglob("*")):
@@ -701,10 +713,13 @@ def publish_run(run):
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
-        print(f"published {target.relative_to(ROOT)}", flush=True)
+        print(f"published {display_path(str(target.relative_to(ROOT)))}",
+              flush=True)
         copied += 1
-    print(f"{copied} file(s) published from {run.relative_to(ROOT)}; review with "
-          f"git -C {PROJECT.relative_to(ROOT)} diff -- tests", flush=True)
+    project_path = display_path(str(PROJECT.relative_to(ROOT)))
+    print(f"{copied} file(s) published from "
+          f"{display_path(str(run.relative_to(ROOT)))}; review with "
+          f"git -C {project_path} diff -- tests", flush=True)
     return 0
 
 
@@ -767,7 +782,8 @@ def check_fom_receipt(probe, published=None):
         published = Path(u.test_output(PUBLISH_FOLDERS["fom"].format(probe=probe)))
     path = Path(published) / FOM_RECEIPT
     if not path.is_file():
-        print(f"fom_{probe} receipt: repeat: {path} does not exist", flush=True)
+        print(f"fom_{probe} receipt: repeat: "
+              f"{display_path(str(path))} does not exist", flush=True)
         return
     saved = json.loads(path.read_text())["parts"]
     today = fom_receipt_parts(probe=probe)
@@ -776,7 +792,8 @@ def check_fom_receipt(probe, published=None):
         if saved.get(name) != today.get(name):
             differing.append(name)
     if differing:
-        print(f"fom_{probe} receipt: repeat: these parts differ from {path}: "
+        print(f"fom_{probe} receipt: repeat: these parts differ from "
+              f"{display_path(str(path))}: "
               f"{', '.join(differing)}", flush=True)
     else:
         print(f"fom_{probe} receipt: match", flush=True)
@@ -862,7 +879,8 @@ def dry_run(output):
 
     # Step 4: the committed pins (the run's first stage rewrites them).
     pins = u.read_focused_pins()
-    print(f"4. committed pins in {u.FOCUSED_PINS_FILE}:", flush=True)
+    print(f"4. committed pins in "
+          f"{display_path(str(u.FOCUSED_PINS_FILE))}:", flush=True)
     native = []
     for example in LCDM_EXAMPLES.values():
         for relative in u.NATIVE_FOCUSED[example]:
@@ -1014,7 +1032,8 @@ def main():
     if not output.is_relative_to(PROJECT / "chains"):
         parser.error("compute writes below the project chains/ folder only.")
     if output.exists() and any(output.iterdir()):
-        parser.error(f"OUTPUT FOLDER EXISTS: {output} (delete it to rerun)")
+        parser.error(f"OUTPUT FOLDER EXISTS: "
+                     f"{display_path(str(output))} (delete it to rerun)")
     arguments = ["--probe", args.probe, "--output", str(output)]
     if "w0wa" == args.kind:
         if args.configuration is not None:

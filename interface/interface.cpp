@@ -47,6 +47,12 @@ namespace py = pybind11;
 #include "cosmolike/covariances/generic_interface_cov.hpp"
 #endif
 
+// The projection integrals use the C logger. The interface uses spdlog.
+// A single likelihood debug setting controls both.
+extern "C" {
+#include "log.c/src/log.h"
+}
+
 PYBIND11_MODULE(cosmolike_lsst_y1_interface, m)
 {
   cosmolike_interface::set_blas_single_threaded();
@@ -548,15 +554,17 @@ PYBIND11_MODULE(cosmolike_lsst_y1_interface, m)
   m.def("set_log_level_debug", 
       []() {
         spdlog::set_level(spdlog::level::debug);
+        log_set_level(LOG_DEBUG);
       },
-      "Set the SPDLOG level to debug"
+      "Set the C and C++ log levels to debug"
     );
 
   m.def("set_log_level_info", 
       []() {
         spdlog::set_level(spdlog::level::info);
+        log_set_level(LOG_INFO);
       },
-      "Set the SPDLOG level to info"
+      "Set the C and C++ log levels to info"
     );
 
   m.def("set_lens_sample",

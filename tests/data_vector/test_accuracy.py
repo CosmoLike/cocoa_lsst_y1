@@ -606,7 +606,7 @@ def select_focused_native(
         error = mpi_comm.bcast(error, root=0)
     if error is not None:
         raise RuntimeError(error)
-    setting = projection_suites.select_focused_native_setting(
+    projection_suites.select_focused_native_setting(
         u=u,
         label=probe,
         families=families,
@@ -620,8 +620,6 @@ def select_focused_native(
         store=store,
         mpi_comm=mpi_comm,
     )
-    if root:
-        print(f"{probe}: selected MCMC native setting {setting}", flush=True)
     return 0
 
 

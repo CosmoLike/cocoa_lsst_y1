@@ -1471,7 +1471,7 @@ show the measured errors and the scope of that postprocessing choice.
 The [50-point comparison](tests/data_vector/README.md#nmodels_check)
 checks the combined effect of refining all numerical controls.
 
-Fisher derivatives use the same non-Limber cap with both early exits
+Fisher derivatives use the same `lmax_nonlimber` value with both early exits
 disabled. Their numerical settings come from the separate
 [FoM convergence check](tests/data_vector/README.md#fom-convergence).
 

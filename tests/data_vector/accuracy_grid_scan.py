@@ -563,6 +563,18 @@ def statistics(
             f"{above} of {len(column)}")
 
 
+def delta_text(value):
+    """Show a compact delta chi2 without rounding it across the selection limit."""
+    for digits in range(4, 18):
+        formatted = f"{value:.{digits}g}"
+        shown = float(formatted)
+        if (shown < DELTA_CHI2_LIMIT) == (value < DELTA_CHI2_LIMIT) and (
+            (shown > DELTA_CHI2_LIMIT) == (value > DELTA_CHI2_LIMIT)
+        ):
+            return formatted
+    return f"{value:.17g}"
+
+
 def summarize(
     gathered,  # one (results, failure, A/B/A line, CAMB N_eff) per process
     context,  # dict of the run facts (effect, family, bank, inputs, ...)
@@ -681,6 +693,34 @@ def summarize(
         lines.append(f"# selected postprocessing setting: {selected_text}")
     text = "\n".join(lines) + "\n"
     print(text, flush=True)
+    if selected is not None:
+        column = deltas[:, settings.index(selected)]
+        failed = int(np.count_nonzero(column >= DELTA_CHI2_LIMIT))
+        maximum = float(np.max(column))
+        maximum_text = delta_text(maximum)
+        print(f"      Selected {bank} grid: {len(column)} checked, "
+              f"{len(column) - failed} passed, {failed} failed · maximum "
+              f"Δχ² {maximum_text} (limit {DELTA_CHI2_LIMIT:g})", flush=True)
+    else:
+        allowed = candidates[candidates.index(lower_bound):]
+        best_candidate = None
+        best_maximum = float("inf")
+        best_worst_index = 0
+        for candidate in allowed:
+            column = deltas[:, settings.index(candidate)]
+            worst_index = int(np.argmax(column))
+            maximum = float(column[worst_index])
+            if maximum < best_maximum:
+                best_candidate = candidate
+                best_maximum = maximum
+                best_worst_index = worst_index
+        maximum_text = delta_text(best_maximum)
+        point_id = points[best_worst_index][0]
+        print(f"      No {bank} grid selected: no allowed candidate passes "
+              f"all {len(points)} points; closest allowed row "
+              f"{row_name(best_candidate)} reaches maximum Δχ² {maximum_text} "
+              f"at point {best_worst_index + 1} (ID {point_id}), "
+              f"limit {DELTA_CHI2_LIMIT:g}", flush=True)
     record = context["record"]
     os.makedirs(os.path.dirname(record), exist_ok=True)
     with open(record, "w") as f:

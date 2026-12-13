@@ -88,9 +88,9 @@ focused settings (for example, the non-Limber checks), aiming to keep
   likelihood changes between sensible physics choices.
     - HMCode2020 and EuclidEmulator2 for the nonlinear matter power spectrum.
 
-The end-to-end run records failures, goes on with the other tests, and skips every step
-that would write a yaml or a record from the failed result. A few
-checks are advisory: they report their distances and never fail.
+The end-to-end run records failed checks and continues with independent
+diagnostics. It stops if a required input or result is missing. The
+[run guide](#how-the-run-works) lists the steps that must succeed.
 
 Run times in this guide are measured after one warm-up evaluation, and 
 they only indicate the cost. 
@@ -362,7 +362,7 @@ scripts that hold only their own steps:
 a finished run into `tests/`. The end-to-end script also runs these scripts, which a user can run by hand with the
 commands of their sections:
 
-- `nonlimber_joint_refinement.py`, the joint refinement of the cap and
+- `nonlimber_joint_refinement.py`, the joint refinement of `lmax_nonlimber` and
   the integration level;
 - `nonlimber_boost_scan.py`, the radial grid density scan;
 - `score_w0wa_table1_post.py`, the score of the w0waCDM columns of
@@ -632,7 +632,7 @@ C_\ell^{ij,\,\rm FKEM} = C_\ell^{ij,\,\rm exact}\big[P_{\rm lin}\big]
 At high multipoles the exact projection of the linear part tends to
 its Limber projection, the first and last terms cancel, and FKEM tends
 to Limber. Two criteria decide where
-each spectrum switches from FKEM to Limber, the cap and the early
+each spectrum switches from FKEM to Limber: `lmax_nonlimber` and the early
 exits; the section
 [The non-Limber to Limber transition](#nonlimber_projection) explains
 both.
@@ -647,7 +647,7 @@ switches to Limber, and the calculation itself:
    and galaxy–galaxy lensing separately.
 2. **The non-Limber to Limber transition**
    ([The non-Limber to Limber transition](#nonlimber_projection)):
-   chooses the cap and the early exits for MCMC and for postprocessing
+   chooses `lmax_nonlimber` and the early exits for MCMC and for postprocessing
    on the N-random-models points.
 3. **Low-rank clustering** ([Low-rank clustering](#nonlimber_lowrank)):
    compares FKEM with the low-rank SVD engine in clustering, at the
@@ -670,7 +670,7 @@ The CosmoLike core README explains the shared mechanism in its section
 Each non-Limber check keeps the settings it does not vary (integration,
 CAMB, k-range, `lmax`, `accuracyboost` and the other non-Limber
 settings) at their MCMC values, with two exceptions: the quadratic-bias
-study uses cap 250 and the endpoint test cap 200, both with the early
+study uses $`\ell_{\max}=250`$ and the endpoint test $`\ell_{\max}=200`$, both with the early
 exits off.
 
 **Table 3.** Recommended non-Limber settings for MCMC and for
@@ -680,7 +680,7 @@ postprocessing, and the subsection that tests each.
 | --- | --- | ---: | ---: | --- |
 | `adopt_limber_gs` | galaxy–galaxy lensing: Limber everywhere (1) or FKEM until the switch (0) | `0` | `0` | [Limber at every multipole](#nonlimber_fiducial) |
 | `adopt_limber_gg` | clustering: Limber everywhere (1) or FKEM until the switch (0) | `0` | `0` | [Limber at every multipole](#nonlimber_fiducial) |
-| `lmax_nonlimber` | the cap: highest multipole of the non-Limber calculation | `225` | `225` | [Transition](#nonlimber_projection) |
+| `lmax_nonlimber` | highest multipole of the non-Limber calculation | `225` | `225` | [Transition](#nonlimber_projection) |
 | `nonlimber_tolerance_gg` | early exit of clustering | `0.001` | `0.0002` | [Transition](#nonlimber_projection) |
 | `nonlimber_tolerance_gs` | early exit of galaxy–galaxy lensing | `0.0002` | `0.0002` | [Transition](#nonlimber_projection) |
 | `nonlimber_lowrank_gg` | clustering engine: FKEM (0) or low-rank SVD (1) | `0` | `0` | [Low-rank clustering](#nonlimber_lowrank) |
@@ -784,19 +784,19 @@ nothing.
 Each angular spectrum switches from FKEM to Limber at some multipole,
 and two criteria decide where:
 
-- **The cap**, `lmax_nonlimber`: the largest multipole at which the
+- **`lmax_nonlimber`**: the largest multipole at which the
   non-Limber calculation is ever used. Every multipole above it uses
   Limber.
 - **The early exits**, `nonlimber_tolerance_gg` (clustering) and
-  `nonlimber_tolerance_gs` (galaxy–galaxy lensing): below the cap, the
+  `nonlimber_tolerance_gs` (galaxy–galaxy lensing): below $`\ell_{\max}`$, the
   code computes the multipoles in blocks of 16 and compares each block
   with Limber. Once a lens bin, or a lens–source pair, agrees with
   Limber within the tolerance, its remaining blocks use Limber, even
-  below the cap. A tolerance of 0 turns the early exit off.
+  below $`\ell_{\max}`$. A tolerance of 0 turns the early exit off.
 
-A higher cap and smaller tolerances are more accurate and slower. This
-test measures how each cap and early-exit setting changes Δχ², and
-chooses both criteria for MCMC and for postprocessing.
+Raising `lmax_nonlimber` and lowering the tolerances increase accuracy and
+runtime. This test measures how each combination changes Δχ² and chooses
+both criteria for MCMC and for postprocessing.
 
 Two details of the early exits matter for these checks. A parameter
 change can move the switch by one block, which puts a small step into
@@ -806,16 +806,16 @@ what that step does to a Fisher derivative). And when CosmoLike's
 by $`1+2(\texttt{accuracyboost}-1)`$. Fourier data vectors always
 compute their full multipole range.
 
-Two checks measure the cap and the early exits:
+Two checks measure `lmax_nonlimber` and the early exits:
 
 - **Settings scan** (`nonlimber_settings_scan.py`) chooses them. It
-  scores every candidate cap and tolerance against the reference, cap
-  800 with both early exits off; cap 600 against the reference checks
-  that the reference has converged.
+  scores each `lmax_nonlimber` and tolerance combination against the reference,
+  $`\ell_{\max}=800`$ with both early exits off. It also compares $`\ell_{\max}=600`$
+  with the reference to check convergence.
 - **Joint refinement** (`nonlimber_joint_refinement.py`) attributes the
   error of the MCMC setting. It compares the MCMC setting with level 7
-  at cap 400 with both early exits off, and refines the integration
-  level and the cap one at a time, so each row of Table 6 gives one
+  at $`\ell_{\max}=400`$ with both early exits off, and refines the integration
+  level and `lmax_nonlimber` one at a time, so each row of Table 6 gives one
   share of the error.
 
 #### Cosmologies and nuisance parameters <a name="nonlimber_tolerance_points"></a>
@@ -836,42 +836,42 @@ points of Figure 7 and the boundary points (stars). [Generator](plot_nonlimber_p
 #### Finding the MCMC and postprocessing non-Limber settings <a name="nonlimber_tolerance_results"></a>
 
 The settings scan walks the candidates in a fixed order: first by the
-number of early exits turned off (fewest first), then by the cap
+number of early exits turned off (fewest first), then by `lmax_nonlimber`
 (lowest first), then by the tolerances (largest first). The order
 stands for the expected cost; it is not a measured ranking. The scan
 selects with the rule of the [Overview](#the_tests). "At least as
-strict" means a cap no lower and tolerances no larger. The
+strict" means `lmax_nonlimber` no lower and tolerances no larger. The
 post setting must pass at the held points as well as at the
 broad points.
 
-**Table 5.** The settings scan of the cap and the early exits. Each row
-gives a setting (cap `lmax_nonlimber`; early-exit tolerances gg for
+**Table 5.** The settings scan of `lmax_nonlimber` and the early exits. Each row
+gives a setting (non-Limber $`\ell_{\max}`$, `lmax_nonlimber`; early-exit tolerances gg for
 clustering and gs for galaxy–galaxy lensing), the points it is scored
-at and its largest Δχ² against the reference, cap 800 with both early
+at and its largest Δχ² against the reference, $`\ell_{\max}=800`$ with both early
 exits off. In parentheses: the number of points at or above 0.2. The
-stability rows score cap 600 against the reference.
+stability rows score $`\ell_{\max}=600`$ against the reference.
 [Focused selection](figures/nonlimber_settings_scan_focused.txt) ·
 [Broad comparison](figures/nonlimber_settings_scan.txt)
 
 | Setting | Points | Max $`\Delta\chi^2`$ |
 | --- | --- | ---: |
-| MCMC: cap 225, gg 0.001, gs 0.0002 | 25 focused | 0.014 |
-| MCMC: cap 225, gg 0.001, gs 0.0002 | 50 broad and held | 0.29 (1) |
-| Post: cap 225, gg 0.0002, gs 0.0002 | 50 broad and held | 0.11 (0) |
-| Cap 600, both exits off (stability) | 25 focused | 0.0006 |
-| Cap 600, both exits off (stability) | 50 broad and held | 0.012 |
+| MCMC: $`\ell_{\max}=225`$, gg 0.001, gs 0.0002 | 25 focused | 0.014 |
+| MCMC: $`\ell_{\max}=225`$, gg 0.001, gs 0.0002 | 50 broad and held | 0.29 (1) |
+| Post: $`\ell_{\max}=225`$, gg 0.0002, gs 0.0002 | 50 broad and held | 0.11 (0) |
+| $`\ell_{\max}=600`$, both exits off (stability) | 25 focused | 0.0006 |
+| $`\ell_{\max}=600`$, both exits off (stability) | 50 broad and held | 0.012 |
 
 **Conclusion.** The MCMC setting passes every focused point but not
 every broad and held point. Tightening the clustering early exit brings
 every broad and held point below 0.2: that is the post
-setting. Cap 600 agrees with the reference, so the reference has
+setting. $`\ell_{\max}=600`$ agrees with the reference, so the reference has
 converged.
 
 #### The joint refinement <a name="nonlimber_joint"></a>
 
-The joint refinement measures whether the cap or the integration level
+The joint refinement measures whether `lmax_nonlimber` or the integration level
 dominates the error of the MCMC setting. Its reference is integration
-level 7 at cap 400 with both early exits off.
+level 7 at $`\ell_{\max}=400`$ with both early exits off.
 
 **Table 6.** The joint refinement. Each row compares a setting with the
 reference, or two settings with each other, and gives the largest Δχ²
@@ -885,30 +885,30 @@ boundary points.
 | Comparison | 50 broad and held | 3 boundary |
 | --- | ---: | ---: |
 | The MCMC setting against the reference | 6.12 (row 39) | 1.34 |
-| Cap only: cap 225 with the MCMC early exits against the reference, both at level 7 | 0.29 (row 23) | 0.21 |
-| Level only: level 0 against level 7, both at cap 225 with the MCMC early exits | 6.08 (row 39) | 1.16 |
-| Level only: level 0 against level 7, both at cap 400 with exits off | 6.08 (row 39) | 1.16 |
+| $`\ell_{\max}`$ only: $`\ell_{\max}=225`$ with the MCMC early exits against the reference, both at level 7 | 0.29 (row 23) | 0.21 |
+| Level only: level 0 against level 7, both at $`\ell_{\max}=225`$ with the MCMC early exits | 6.08 (row 39) | 1.16 |
+| Level only: level 0 against level 7, both at $`\ell_{\max}=400`$ with exits off | 6.08 (row 39) | 1.16 |
 
-**Table 7.** The most sensitive of the boundary points: Δχ² of cap 225
-with the MCMC early exits against higher-cap settings with both early
+**Table 7.** The most sensitive of the boundary points: Δχ² of $`\ell_{\max}=225`$
+with the MCMC early exits against settings with higher $`\ell_{\max}`$ with both early
 exits off, all at the MCMC integration level 0.
 [Record](figures/nonlimber_cap_reference.txt)
 
-| Compared with | Δχ² of cap 225 |
+| Compared with | Δχ² of $`\ell_{\max}=225`$ |
 | --- | ---: |
-| cap 400 | 0.24 |
-| cap 500 | 0.24 |
-| cap 600 | 0.25 |
-| cap 600, `nonlimber_accuracyboost` 2 | 0.27 |
+| $`\ell_{\max}=400`$ | 0.24 |
+| $`\ell_{\max}=500`$ | 0.24 |
+| $`\ell_{\max}=600`$ | 0.25 |
+| $`\ell_{\max}=600`$, `nonlimber_accuracyboost` 2 | 0.27 |
 
 **Conclusion.** At the broad points the error of the MCMC setting comes
-from the integration level, not the cap (Table 6). This is the broad
+from the integration level, not $`\ell_{\max}`$ (Table 6). This is the broad
 tail of the native integration check, which its post
-integration setting removes (Table 2). The cap and the early exits
+integration setting removes (Table 2). $`\ell_{\max}`$ and the early exits
 alone reach the value of the MCMC broad row of the settings scan
 (Table 5), which the post early exits bring below 0.2. At the
-most sensitive boundary point, cap 225 with the MCMC early exits stays
-above 0.2 against every higher cap (Table 7): an inference at that prior
+most sensitive boundary point, $`\ell_{\max}=225`$ with the MCMC early exits stays
+above 0.2 against every higher $`\ell_{\max}`$ (Table 7): an inference at that prior
 edge needs a stricter non-Limber setting than the MCMC one. This record
 does not score the post setting at the boundary points.
 
@@ -930,7 +930,7 @@ bin with a singular-value decomposition truncated at rank $`R`$,
 ```
 
 and projects each separable term exactly, so no term needs the Limber
-hand-off below its cap. With linear bias only, the two engines differ
+hand-off below its maximum multipole. With linear bias only, the two engines differ
 by FKEM's Limber treatment of the nonlinear matter power. A second-order
 bias $`b_2`$ adds terms such as $`b_1 b_2 P_{\delta,\delta^2}(k,z)`$,
 which grow as $`D^4`$ and do not separate: FKEM computes them only in
@@ -940,7 +940,7 @@ truncation.
 #### At the fiducial <a name="nonlimber_lowrank_fiducial"></a>
 
 The test computes the 3×2pt NLA fiducial with FKEM and with rank-5
-SVD, both at cap 225, and measures the distance between the two
+SVD, both at $`\ell_{\max}=225`$, and measures the distance between the two
 engines. The distance is far below 0.2 (the test output in
 [Running the non-Limber checks](#nonlimber_running)). Only the
 clustering entries may differ, and switching back to FKEM must recover
@@ -955,10 +955,9 @@ computes only in Limber, change the fit. It
 frees $`b_2`$ independently in the five lens bins, with
 $`-3<b_2<3`$, and keeps the linear-bias priors and amplitude cuts. At
 integration level 0, it compares FKEM with SVD ranks 5 (the rank of the
-likelihood yamls) and 16 (the largest they accept), all with cap
-250 and both early exits off, so that the distance measures the engines
-and not where the early exits switch (the MCMC cap is 225; Table 8 adds
-the MCMC and reference caps). Only clustering changes, and the distance
+likelihood yamls) and 16 (the largest they accept), all with $`\ell_{\max}=250`$ and both early exits off, so that the distance measures the engines
+and not where the early exits switch (the MCMC `lmax_nonlimber` is 225; Table 8 adds
+the reference values). Only clustering changes, and the distance
 uses the full survey precision.
 
 ##### Cosmologies and nuisance parameters <a name="nonlimber_points"></a>
@@ -999,24 +998,25 @@ parameters.
 
 ![Clustering-engine distances for five independent quadratic biases](figures/nonlimber_bias250/bias_comparison.png)
 
-To check that the engines also agree at the caps of the other checks,
-the study is repeated at the MCMC cap, 225, and at 600 and 800, the
-caps of the stability check and the reference of the settings scan (the
+To check that the engines also agree at $`\ell_{\max}`$ values of the other checks,
+the study is repeated at $`\ell_{\max}=225`$, $`\ell_{\max}=600`$ and
+$`\ell_{\max}=800`$. The latter two values
+come from the stability check and the reference of the settings scan (the
 section [The non-Limber to Limber transition](#nonlimber_projection)).
 The study passes when $`\Delta\chi^2<0.2`$ at every focused point; the
-broad points are reported. It also scores each engine at each cap
-against the same engine at cap 250.
+broad points are reported. It also scores each engine at each $`\ell_{\max}`$ value
+against the same engine at $`\ell_{\max}=250`$.
 
-**Table 8.** The engines at each cap, at the focused and broad points
+**Table 8.** The engines at each $`\ell_{\max}`$ value, at the focused and broad points
 with free $`b_2`$: the largest Δχ² of FKEM against rank-16 SVD (broad:
 with the number of points at or above 0.2), the largest Δχ² of rank 5
-against rank 16, and the largest Δχ² of FKEM against FKEM at cap 250.
-Each SVD engine also stays below 0.2 against itself at cap 250; the
+against rank 16, and the largest Δχ² of FKEM against FKEM at $`\ell_{\max}=250`$.
+Each SVD engine also stays below 0.2 against itself at $`\ell_{\max}=250`$; the
 distances record holds those values.
-`bias_comparison_cap<cap>.png` draws Figure 5 for each cap.
+`bias_comparison_cap<cap>.png` draws Figure 5 for each $`\ell_{\max}`$ value.
 [Distances](figures/nonlimber_bias250/bias_comparison.json)
 
-| Cap | FKEM–SVD 16,<br>focused | FKEM–SVD 16,<br>broad | SVD 5–SVD 16,<br>largest | FKEM against<br>cap 250, broad |
+| $`\ell_{\max}`$ | FKEM–SVD 16,<br>focused | FKEM–SVD 16,<br>broad | SVD 5–SVD 16,<br>largest | FKEM against<br>$`\ell_{\max}=250`$, broad |
 | --- | ---: | ---: | ---: | ---: |
 | 250 | 2.4×10⁻³ | 0.26 (1) | 7.7×10⁻⁴ | – |
 | 225 (MCMC) | 2.0×10⁻³ | 0.27 (1) | 4.7×10⁻⁴ | 0.025 |
@@ -1040,8 +1040,8 @@ sequence of endpoints, and invalid values stop the run. It does not
 measure how accurate $`z_{\rm max} = 4.5`$ is.
 
 The sequence tests run FKEM and rank-5 SVD with NLA and with TATT.
-Both caps, the low-rank cap `nonlimber_lowrank_lmax` and
-`lmax_nonlimber`, are set to 200, so the two engines compute
+Both limits, `nonlimber_lowrank_lmax` for SVD and `lmax_nonlimber` for FKEM,
+are set to 200, so the two engines compute
 non-Limber over the same multipoles; with the early exits off, the
 switch to Limber cannot move between two evaluations.
 
@@ -1320,7 +1320,7 @@ installed copies are in `figures/`. Each ends with the selected setting:
 # selected postprocessing setting: nonlimber_accuracyboost 1
 ```
 
-**Run the cap and early-exit checks** (the section
+**Run the non-Limber transition checks** (the section
 [The non-Limber to Limber transition](#nonlimber_projection)).
 
 Use Bash in the main `Cocoa/` directory with Cocoa activated.
@@ -1349,7 +1349,7 @@ export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
 
 </details>
 
-**Step :two:**: Run the settings scan of the cap and the early exits
+**Step :two:**: Run the settings scan of `lmax_nonlimber` and the early exits
 (Table 5).
 
 <details><summary>Linux</summary>
@@ -1387,7 +1387,7 @@ The focused record is published together with the MCMC default, by
 [nonlimber_settings_scan.py](nonlimber_settings_scan.py)).
 
 **Step :three:**: Check the configuration of the joint refinement of
-the cap and the integration level (Tables 6 and 7). `--dry-run` runs
+$`\ell_{\max}`$ and the integration level (Tables 6 and 7). `--dry-run` runs
 in one process, times one evaluation of every setting at the first
 point, prints the plan and the estimated cost, and writes nothing.
 
@@ -2022,7 +2022,7 @@ be accurate in w0waCDM.
 1. Find the CosmoLike post settings (section
    [Native integration accuracy in w0waCDM](#cosmolike_postprocessing)).
 2. Test the MCMC settings against a reference that raises several
-   numerical settings simultaneously, the non-Limber cap and early exits
+   numerical settings simultaneously, `lmax_nonlimber` and early exits
    included
    (section [Limited N-random-models check in w0waCDM](#lcdm_w0wa_accuracy)).
 
@@ -2038,7 +2038,7 @@ Table 20), so only the broad tail needs a post setting.
 In w0waCDM the integration settings alone
 do not bring every broad point below 0.2, so the scan also raises the
 other CosmoLike settings: `accuracyboost`, `internal_accuracyboost`,
-`lmax` and, for 3×2pt, the non-Limber cap. CAMB keeps the w0wa
+`lmax` and, for 3×2pt, `lmax_nonlimber`. CAMB keeps the w0wa
 example's MCMC settings in the candidates and in the reference, and the
 candidates request the same k range from CAMB (the product
 `kmax_boltzmann` × `accuracyboost` is kept equal), so a difference
@@ -2046,7 +2046,7 @@ comes from CosmoLike alone.
 
 The reference raises the integration to level 7 with multipliers
 (2, 2, 2), `accuracyboost` to 3, `internal_accuracyboost` to 2, `lmax`
-to 200000 and, for 3×2pt, the non-Limber cap to 800 with both early
+to 200000 and, for 3×2pt, `lmax_nonlimber` to 800 with both early
 exits off; the finer reference raises the multipliers to 4. The two
 agree far below the 0.2 limit, so the reference has converged; the
 records of Table 18 give the distance.
@@ -2056,7 +2056,7 @@ of points at or above 0.2 in parentheses. An integration setting is
 written as the four values (`integration_accuracy`,
 `integration_accuracy_ss`, `integration_accuracy_gs`,
 `integration_accuracy_gg`), as in Table 2. Settings a row does not name
-stay at their MCMC values, except that a row raising the non-Limber cap
+stay at their MCMC values, except that a row raising `lmax_nonlimber`
 turns both early exits off.
 [Shear record](w0wa_accuracy/shear/cosmolike_postprocessing.txt) ·
 [3×2pt record](w0wa_accuracy/3x2pt/cosmolike_postprocessing.txt)
@@ -2066,7 +2066,7 @@ turns both early exits off.
 | MCMC settings, integration (0, 1, 1, 1) | 26.90 (8) | 1.02 (10) |
 | Integration only, the grid row with the smallest largest Δχ² (shear (3, 1, 1, 1); 3×2pt (7, 1, 1, 1)) | 5.74 (2) | 0.26 (2) |
 | `accuracyboost` 3, `internal_accuracyboost` 2, `lmax` 200000, at integration (0, 1, 1, 1) | 29.0 (7) | 0.98 (9) |
-| Selected: `accuracyboost` 3, `internal_accuracyboost` 2, `lmax` 200000 and integration (0, 4, 1, 1); for 3×2pt also the non-Limber cap at 400 with both early exits off | 0.088 (0) | 0.0088 (0) |
+| Selected: `accuracyboost` 3, `internal_accuracyboost` 2, `lmax` 200000 and integration (0, 4, 1, 1); for 3×2pt also `lmax_nonlimber` at 400 with both early exits off | 0.088 (0) | 0.0088 (0) |
 
 ### Cosmologies and nuisance parameters <a name="native_w0wa_points"></a>
 
@@ -2111,13 +2111,13 @@ The scan walks its candidates in this fixed order:
 3. `accuracyboost` 3, `internal_accuracyboost` 2 and `lmax` 200000
    together, first at the MCMC integration (0, 1, 1, 1), then with each
    integration setting of the grid;
-4. for 3×2pt, the non-Limber caps 400, 600 and 800, each with both
+4. for 3×2pt, `lmax_nonlimber` values 400, 600 and 800, each with both
    early exits off, at the MCMC settings otherwise;
-5. for 3×2pt, each of these caps, with both early exits off, together
+5. for 3×2pt, each of these $`\ell_{\max}`$ values, with both early exits off, together
    with `accuracyboost` 3, `internal_accuracyboost` 2, `lmax` 200000 and
    each integration setting of the grid.
 
-The candidates that do not raise the cap keep the MCMC non-Limber cap
+The candidates that do not raise $`\ell_{\max}`$ keep the MCMC non-Limber $`\ell_{\max}`$
 and early exits. A candidate is eligible only when it is at least as
 strict, key by key, as both the MCMC setting and the ΛCDM
 postprocessing setting of Table 1. The scan compares `kmax_boltzmann`
@@ -2133,7 +2133,7 @@ candidate) and prints a warning.
 **Conclusion.** In w0waCDM neither the integration settings nor the
 other CosmoLike settings bring every broad point below 0.2 on their
 own (Table 18). Together they do, with the same integration setting as
-in ΛCDM; 3×2pt also needs the non-Limber cap at 400 with both early
+in ΛCDM; 3×2pt also needs `lmax_nonlimber` at 400 with both early
 exits off. The broad tail comes mainly from the line-of-sight
 integration: raising `accuracyboost`, `internal_accuracyboost` and
 `lmax` without the integration leaves it in place and can enlarge the
@@ -2209,7 +2209,7 @@ other candidates or other references; that scan needs Step one again.
 
 This check compares the MCMC prediction in w0waCDM with a reference
 that raises several numerical settings simultaneously (Table 19), the
-non-Limber cap and early exits included. The check is limited in two ways:
+non-Limber $`\ell_{\max}`$ and early exits included. The check is limited in two ways:
 
 - it runs only on cosmic shear and 3×2pt with NLA;
 - `nonlimber_accuracyboost` stays at its MCMC value, although the
@@ -2220,7 +2220,7 @@ non-Limber cap and early exits included. The check is limited in two ways:
 **The settings it tests.** The check starts from the ΛCDM numerical
 setting, the numerical settings of the baseline copy of the ΛCDM
 example, with $`w_0`$ and $`w_a`$ free. The ΛCDM postprocessing setting
-keeps the global `accuracyboost` at 1, and with it the non-Limber cap,
+keeps the global `accuracyboost` at 1, and with it `lmax_nonlimber`,
 the CosmoLike k range, the CAMB accuracy and the other CosmoLike boosts
 at their MCMC values, with the non-Limber early exits on. A w0waCDM cosmology changes the expansion history and the
 growth of structure, so the check raises these settings again. Each
@@ -2232,7 +2232,7 @@ before it (Table 19):
    default it hands over to the Limber approximation as soon as the two
    agree within a tolerance; this candidate removes that early
    hand-over, so the exact projection runs up to its largest multipole;
-2. non-Limber cap: raises that largest multipole, so the exact
+2. non-Limber $`\ell_{\max}`$: raises that largest multipole, so the exact
    projection covers more multipoles before the Limber approximation
    takes over;
 3. CAMB accuracy: CAMB computes the matter power spectrum with a higher
@@ -2261,7 +2261,7 @@ two values, the first is for cosmic shear and the second for 3×2pt.
 The records name the columns `base`, `zero_early_exit`, `cap400`,
 `camb2`, `high` and `finer`.
 
-| Key | ΛCDM setting | Non-Limber early exits off | Non-Limber cap | CAMB accuracy | All raised | Reference |
+| Key | ΛCDM setting | Non-Limber early exits off | Non-Limber $`\ell_{\max}`$ | CAMB accuracy | All raised | Reference |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Integration** | | | | | | |
 | `integration_accuracy` | 0 | 0 | 0 | 0 | 10 | 10 |
@@ -2443,7 +2443,7 @@ parameter range in which the emulators were trained). Saved points and
 plots keep the ranges recorded when they were made.
 
 **Table 21.** Analysis limits of the comparison points, with the EMUL2
-caps on the dark-energy parameters.
+bounds on the dark-energy parameters.
 
 | Parameter | Range |
 | --- | --- |
@@ -2451,13 +2451,13 @@ caps on the dark-energy parameters.
 | Scalar spectral index | 0.89 ≤ nₛ ≤ 1.04, within the example prior |
 | Primordial amplitude | 1 < 10⁹ Aₛ ≤ 3.5 |
 | Hubble constant | H₀ < 85 km/s/Mpc |
-| Present dark-energy equation of state in CPL | w₀ > −2; EMUL2 cap w₀ ≥ −1.35 |
-| Early-time dark-energy equation of state | w₀ + wₐ < −0.4; EMUL2 cap w₀ + wₐ ≤ −0.7 |
+| Present dark-energy equation of state in CPL | w₀ > −2; EMUL2 bound w₀ ≥ −1.35 |
+| Early-time dark-energy equation of state | w₀ + wₐ < −0.4; EMUL2 bound w₀ + wₐ ≤ −0.7 |
 | Physical baryon density | Ωb (H₀ / 100)² < 0.035 |
 
 The two saved benchmarks, shear and 3×2pt
 ([Benchmarks and the physics guard](#emulator_benchmarks)), also
-include the support caps of the EMUL2 examples. The test adds them to
+include the support bounds of the EMUL2 examples. The test adds them to
 the same box of allowed values, so the Fisher matrix, its bounded
 samples, the contours and the focused points stay inside the emulator
 range:
@@ -2468,7 +2468,7 @@ range:
 
 The other sampled parameters
 keep the project priors. The test refuses a supplied point table with a
-row outside the box, caps included.
+row outside the box, bounds included.
 
 The test lists rows outside the other EMUL2 support cuts, or with CAMB
 $`\sigma_8`$ outside $`[0.6, 1.0]`$, as unscored. A supplied row keeps
@@ -2731,7 +2731,7 @@ finite-difference derivatives
 
 The first row of the ladder, the full Fisher baseline, uses the MCMC
 settings for CosmoLike and CAMB. Every derivative keeps the
-non-Limber cap at 225. All local multipliers
+non-Limber $`\ell_{\max}`$ at 225. All local multipliers
 stay at 1. The native multipole tables extend to 50,000 for cosmic
 shear and 65,000 for 3×2pt. CAMB requests a maximum transfer wavenumber of 10 Mpc⁻¹ in every row,
 and the likelihood requests `accuracyboost` × `kmax_boltzmann`
@@ -2861,6 +2861,18 @@ the ratio shows convergence within the noise model. It does not
 constrain smooth shifts or errors in the columns that the test did not
 refine.
 
+**Selecting the Fisher accuracy.** The table compares consecutive rows.
+For selection, let $`R_t(i)`$ be the estimated FoM ratio above for
+parameter pair $`t`$ at setting $`i`$. Choose the first refinement above
+Default that satisfies
+
+```math
+\max_{t,\,j>i}\left|\frac{R_t(j)}{R_t(i)}-1\right| < 0.01.
+```
+
+The maximum includes the applicable parameter pairs and all stricter
+settings $`j`$. The last row cannot confirm itself, so it cannot be selected.
+
 ## Quick screen <a name="fom_quick_screen"></a>
 
 The quick screen runs the default short global ladder for both probes.
@@ -2880,13 +2892,13 @@ evaluates a five-point stencil in $`w_0`$, $`w_a`$ and the bias of the
 highest lens bin, and takes the fourth difference of the predictions.
 An early-exit switch inside the stencil shows up there. Pass: the
 norm divided by $`\sqrt{70}`$ stays below 0.002, and rank-five SVD
-stays within 15% (plus $`10^{-6}`$) of FKEM at the same cap.
+stays within 15% (plus $`10^{-6}`$) of FKEM at the same $`\ell_{\max}`$.
 
 **Table 26.** Stencil check: fourth-difference norm divided by
 $`\sqrt{70}`$, level 0, both exits off (bound 0.002).
 [Record](figures/nonlimber_stencil_level0.json)
 
-| Engine, cap | $`w_0`$ | $`w_a`$ | $`b_5`$ |
+| Engine, $`\ell_{\max}`$ | $`w_0`$ | $`w_a`$ | $`b_5`$ |
 | --- | ---: | ---: | ---: |
 | FKEM, 225 | $`5.9\times10^{-4}`$ | $`1.5\times10^{-3}`$ | $`6.3\times10^{-13}`$ |
 | FKEM, 200 | $`6.4\times10^{-4}`$ | $`1.5\times10^{-3}`$ | $`6.5\times10^{-13}`$ |
@@ -3606,15 +3618,15 @@ defines them).
 
 **Which modes contribute to clustering at a nonzero quadratic bias?**
 Figure 17 evaluates FKEM and rank-16 SVD at the fiducial of the section
-[The quadratic-bias study](#nonlimber_bias_study), with both multipole
-caps at 250 and both early exits off (the section
+[The quadratic-bias study](#nonlimber_bias_study), with `lmax_nonlimber`
+and `nonlimber_lowrank_lmax` both set to 250 and both early exits off (the section
 [The non-Limber to Limber transition](#nonlimber_projection)).
 
 **Figure 17.** High-wavenumber (UV) fraction of the clustering power and
 of the angular correlation in the third lens bin, for FKEM and rank-16
-SVD with both multipole caps at 250.
+SVD with `lmax_nonlimber` and `nonlimber_lowrank_lmax` both set to 250.
 
-![High-wavenumber fraction of clustering power and angular correlation with matched non-Limber caps](figures/nonlimber_bias250/clustering_windows.png)
+![High-wavenumber fraction of clustering power and angular correlation with matched non-Limber maximum multipoles](figures/nonlimber_bias250/clustering_windows.png)
 
 For each cutoff $`k_{\rm cut}`$, the native code splits the signal
 into the IR and UV terms, and Figure 17 plots the fraction
@@ -4149,8 +4161,11 @@ into their published folders; copies the run's working yamls into
   finished step, set its 1 to 0 in `progress.txt` (or delete its lines)
   and resume. A step that crashed leaves its output folder; delete
   it before `--resume`.
-- **What stops the run**: a failing setup step or a failing writer of
-  the working copies. A failing test is recorded and the run goes on.
+- **What stops the run** – Setup and updates to the run’s YAML copies
+  must succeed. Stage 6 requires the cache and
+  thread checks, paired timings and accuracy results before applying a
+  setting. If one fails, the run stops to avoid using an older result.
+  Independent diagnostic failures are recorded and the run continues.
 - **Settings**: `COCOA_RANKS` and `OMP_NUM_THREADS` (ranks and threads
   per rank of the steps that scale; Step two of Running the tests),
   `COCOA_RUN_NAME`, `LAST_STAGE`; the header of
@@ -4162,6 +4177,11 @@ into their published folders; copies the run's working yamls into
   with `working_changes.tsv`; `recommended_settings.tsv`;
   `baseline_report.tsv`; `tests/` (the run's copy of the published
   records).
+- **MPI timing** – In `logs/integration_scan.log`, search for
+  `MPI work for native rank` to see how many seconds each rank worked
+  before waiting for the others. The slowest trials split the broad
+  points across ranks. One rank times the first ten points in order.
+  These times do not affect the choice of settings.
 - **Working copies**: the scripts read the yamls from `COCOA_TEST_YAMLS`
   and the published records from `COCOA_TEST_RUN` (the run folder), so
   the run writes no file of the repository; check with `git status`
