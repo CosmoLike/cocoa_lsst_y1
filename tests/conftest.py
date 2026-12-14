@@ -55,7 +55,7 @@ def pytest_addoption(parser):
     """
     _cct.conftest_addoption(parser, tuple(u.FASTPT_MASK_DATASETS))
     parser.addoption("--mpi-classes", action="store_true",
-                     help="Distribute whole fiducial test classes over MPI ranks")
+                     help="Distribute isolated fiducial checks and whole shared fixtures over MPI ranks")
     parser.addoption("--mpi-fastpt", action="store_true",
                      help="Distribute FAST-PT probes and alignment points")
     parser.addoption("--mpi-nmodels", action="store_true",
