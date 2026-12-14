@@ -1,0 +1,74 @@
+# Limber at every multipole: lsst_y1 example2 (real space): the postprocessing decision from the broad points
+# script: tests/data_vector/nonlimber_limber_scan.py
+# configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example
+# points: tests/nmodels_points_example2.npz (sha256 16d68a50bb64ad770ceb4802ca30d48872b22ae06fb62efeefcc58db82c8b442), 50 points: 25 drawn, 25 held
+# CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0
+# baseline likelihood (MCMC settings, both switches 0): accuracyboost 1, integration_accuracy 0, nonlimber_accuracyboost 1.0, nonlimber_lowrank_gg 0, adopt_limber_gg 0, adopt_limber_gs 0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_gs 0.0002
+# the example ships adopt_limber_gs 0, adopt_limber_gg 0
+# threads: 5 OpenMP per process, 18 process(es); no times are measured
+# delta chi2 = (d_Limber - d)^T C^-1 (d_Limber - d): d the baseline, d_Limber the same with one switch at 1, C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
+# state checks at every point: each Limber vector differs from the baseline, and the restored switches give back the Cobaya vector bit for bit
+
+| point | sample | galaxy-galaxy lensing (adopt_limber_gs 1) | galaxy clustering (adopt_limber_gg 1) |
+|---|---|---|---|
+| 1 | drawn | 21.67 | 132.4 |
+| 2 | held | 2.333 | 156.5 |
+| 3 | drawn | 13.62 | 205.4 |
+| 4 | held | 1.365 | 175 |
+| 5 | drawn | 4.438 | 73.21 |
+| 6 | held | 5.344 | 117.8 |
+| 7 | drawn | 11.78 | 107.2 |
+| 8 | held | 2.683 | 144 |
+| 9 | drawn | 0.2007 | 43.13 |
+| 10 | held | 11.53 | 87.15 |
+| 11 | drawn | 10.28 | 138.2 |
+| 12 | held | 6.343 | 138.5 |
+| 13 | drawn | 2.895 | 243.8 |
+| 14 | held | 4.15 | 200.1 |
+| 15 | drawn | 66.64 | 290.8 |
+| 16 | held | 5.029 | 113.7 |
+| 17 | drawn | 0.3915 | 150.1 |
+| 18 | held | 6.137 | 193.7 |
+| 19 | drawn | 69.18 | 427.5 |
+| 20 | held | 5.54 | 111.4 |
+| 21 | drawn | 0.3972 | 199.4 |
+| 22 | held | 2.281 | 202.1 |
+| 23 | drawn | 3.491 | 804.9 |
+| 24 | held | 0.4262 | 159.9 |
+| 25 | drawn | 102.2 | 818.1 |
+| 26 | held | 3.579 | 118.7 |
+| 27 | drawn | 6.995 | 174.1 |
+| 28 | held | 5.582 | 100.5 |
+| 29 | drawn | 40.56 | 251.5 |
+| 30 | held | 22.92 | 156.8 |
+| 31 | drawn | 1.933 | 117.8 |
+| 32 | held | 5.094 | 177.4 |
+| 33 | drawn | 1.734 | 256.2 |
+| 34 | held | 0.5111 | 126.2 |
+| 35 | drawn | 1.147 | 71.69 |
+| 36 | held | 26.46 | 125 |
+| 37 | drawn | 35.14 | 222.3 |
+| 38 | held | 6.058 | 207.9 |
+| 39 | drawn | 3.391 | 31.65 |
+| 40 | held | 16 | 102.5 |
+| 41 | drawn | 3.859 | 220.6 |
+| 42 | held | 1.57 | 135.2 |
+| 43 | drawn | 28.11 | 153.5 |
+| 44 | held | 2.493 | 196.2 |
+| 45 | drawn | 10.75 | 112.8 |
+| 46 | held | 6.526 | 114 |
+| 47 | drawn | 27.58 | 191.8 |
+| 48 | held | 12.97 | 135.2 |
+| 49 | drawn | 0.1956 | 80.95 |
+| 50 | held | 3.589 | 156.2 |
+
+| observable | drawn: max / median / >= 0.2 | held: max / median / >= 0.2 | all: max |
+|---|---|---|---|
+| galaxy-galaxy lensing | 102 / 6.99 / 24 of 25 | 26.5 / 5.09 / 25 of 25 | 102 |
+| galaxy clustering | 818 / 174 / 25 of 25 | 208 / 139 / 25 of 25 | 818 |
+
+# rule: an observable needs the non-Limber calculation (its key 0) when delta chi2 >= 0.2 at any of the 50 points, or when the bound sets its key to 0
+# bound: adopt_limber_gs 0, adopt_limber_gg 0 (the MCMC decision of nonlimber_limber_scan_focused.txt)
+# galaxy-galaxy lensing: 49 of 50 points at or above 0.2; postprocessing: the non-Limber calculation is needed (adopt_limber_gs 0)
+# galaxy clustering: 50 of 50 points at or above 0.2; postprocessing: the non-Limber calculation is needed (adopt_limber_gg 0)
+# selected postprocessing setting: adopt_limber_gs 0, adopt_limber_gg 0

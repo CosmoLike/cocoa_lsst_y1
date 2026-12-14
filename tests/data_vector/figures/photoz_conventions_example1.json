@@ -1,14 +1,14 @@
 {
   "command": "python -m pytest -s -v projects/lsst_y1/tests/data_vector/test_photoz_conventions.py::TestPhotozConventions::test_photoz_conventions",
   "example": "frozen example1, NLA",
-  "openmp_threads": 4,
+  "openmp_threads": 5,
   "blas_threads": 1,
   "frozen_reference_chi2": 0.006801509080369614,
   "printed_default_chi2": 0.006802,
   "delta_chi2": {
-    "linear": 0.0006574515,
-    "steffen": 1.66239e-05,
-    "Z_MID": 2.59939
+    "linear": 0.0006574516957875153,
+    "steffen": 1.6623947816808278e-05,
+    "Z_MID": 2.599390399928607
   },
   "result": "passed"
 }

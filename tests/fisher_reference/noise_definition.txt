@@ -1,7 +1,7 @@
 pair=('w', 'w0pwa'); full default Fisher with nuisance priors.
-h: dlnFoM=0.00254898889225132; ratio=1.0025461818108705
-h: target w0_wa ('w', 'w0pwa'): dlnFoM=0.00254898889225132; ratio=1.0025461818108705
-h: target As_Om_w0wa ('As_1e9', 'omegam'): dlnFoM=0.0028467788596273913; ratio=1.002844459163944
-No As_Om_lcdm target: the fiducial {'w': -0.9, 'w0pwa': -0.9} is not w0 = -1, wa = 0; run the LCDM configuration separately.
+h: dlnFoM=0.0029276983538322975; ratio=1.002924092709728
+h: target w0_wa ('w', 'w0pwa'): dlnFoM=0.0029276983538322975; ratio=1.002924092709728
+h: target As_Om_w0wa ('As_1e9', 'omegam'): dlnFoM=0.0031594909120201201; ratio=1.003156315996798
+Skipped the ΛCDM constraint on primordial amplitude and matter density. Fixing dark energy here keeps w₀ = -0.9, wₐ = 0. ΛCDM needs a Fisher matrix computed at w₀ = −1, wₐ = 0.
 Analytic columns: LSST_M1, LSST_M2, LSST_M3, LSST_M4, LSST_M5
 Smooth curvature and correlated errors can invalidate the noise interpretation.

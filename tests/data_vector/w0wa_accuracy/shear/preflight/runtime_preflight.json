@@ -1,11 +1,11 @@
 {
   "provenance": {
     "raw_sources": {
-      "projects/lsst_y1/likelihood/combo_2x2pt.yaml": "166a2a502e8a8cdbee8358cacb2e86d23c94a7dc5efb5acb6af811be71ae9bdc",
-      "projects/lsst_y1/likelihood/combo_3x2pt.yaml": "d0e080586ad9f52b4161e7c347e2a70248845d655db1c804245dbc7016af2c36",
-      "projects/lsst_y1/likelihood/combo_xi_gg.yaml": "166a2a502e8a8cdbee8358cacb2e86d23c94a7dc5efb5acb6af811be71ae9bdc",
-      "projects/lsst_y1/likelihood/combo_xi_ggl.yaml": "8384b823b7300d002a4c6b026e446f539808e4b372d2e28c99fc4424248074f2",
-      "projects/lsst_y1/likelihood/cosmic_shear.yaml": "8cdc237ad8ec69c803646c200e43daacf00c803f6a9119da2a923e9bb1606817",
+      "projects/lsst_y1/likelihood/combo_2x2pt.yaml": "a58dbff5963ad43ea4bb3720e143ff66a9e2733d29c4170826b2d0cd77015d92",
+      "projects/lsst_y1/likelihood/combo_3x2pt.yaml": "60922833f08ab2e83a51bbbb073157eff222ef5c772053912e8a687b8aa84b27",
+      "projects/lsst_y1/likelihood/combo_xi_gg.yaml": "b3dd29f55b72d7a435eb2c39838a01cfc55047f5ecb9732bb81c5397d37ecc41",
+      "projects/lsst_y1/likelihood/combo_xi_ggl.yaml": "347101bfb5515060d7d03ab0b55f854d31ded7509b23f909e89591b5e78b775b",
+      "projects/lsst_y1/likelihood/cosmic_shear.yaml": "5ac0be15dacc1d4dbaf90fa68462b132e1a223bf56ba561b5591bb78bc38afb0",
       "projects/lsst_y1/likelihood/params_lens.yaml": "7affe9ec9ced091ececd6a720ab6f800f11e681f19644c4cc268b24a71fc8ac8",
       "projects/lsst_y1/likelihood/params_source.yaml": "b3be088d881118f266c5edf827f9e59e252e477e8f954aa6658fdb0496deab0d",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_MCMC1.yaml": "c6cae2d38a3e6c6f924f5d3c8117913b936eb38455d3145b820513eeae8992c0",
@@ -24,12 +24,12 @@
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/source.yaml": "a0a362bcc3b46c4d85afb41db01dfffb9433d89b94f0323fcd255824478c8021"
     },
     "files": {
-      "projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py": "7e10da810998e6eda1fe1ed8242dda1dcb3ffa55b4b22d9c8b2c257e80783a95",
-      "projects/lsst_y1/tests/cocoa_test_utils.py": "0b55f5e2e2a9e057f3eb2d2ce713684bab22a059248d11d40b24f0ddbcb139f7",
-      "projects/lsst_y1/tests/mcmc_w0wa_fisher.py": "e69271b4d2cb2c21eeefd8b53681b8a16b6d684f8fc8324eba98feeb6b494ca4",
+      "projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py": "cc5b12dfb55759cd2f9b0897017251b4fef53fcaa053b7a35f078a72cce55a0a",
+      "projects/lsst_y1/tests/cocoa_test_utils.py": "6b551460a359bca7f7f0070a812f760d05f6235d0c2492eb57d6015bb84ae6b8",
+      "projects/lsst_y1/tests/mcmc_w0wa_fisher.py": "c64b2d424a02f0af3dbb36a9071a4380cbe8f9a5c54a9ca6cb8cdbfc9740f9c2",
       "projects/lsst_y1/likelihood/.gitignore": "547bcdfbebb3aacfd59a831c1a87f7806e1bc693e9a794b77f03b3980256db5d",
       "projects/lsst_y1/likelihood/__init__.py": "fb3a82e10bccf30cbffa165d054363cd0f902debae758b8524b120e0ff375b0f",
-      "projects/lsst_y1/likelihood/_cosmolike_prototype_base.py": "aee32994b460a5777b2bb9ca8daf97d2c72a0bc03e35d7c7c567c70bf01872c5",
+      "projects/lsst_y1/likelihood/_cosmolike_prototype_base.py": "42de0941776ce0581f03220dbe610cf0de1b80dbaddc4ad457a0159be332e9c3",
       "projects/lsst_y1/likelihood/combo_2x2pt.py": "005f073643078e120e01520115e81d56860460933b4f5ce34636f709bcfbfabe",
       "projects/lsst_y1/likelihood/combo_3x2pt.py": "ff8d271afd05fe436b65e32345e8aa9f01b162fa18c2a235c62af4b398b8cb89",
       "projects/lsst_y1/likelihood/combo_xi_gg.py": "5135a594c77d0203874f6b36eddf09c74e3222edb194a339e485e52258a5453a",
@@ -39,7 +39,7 @@
       "projects/lsst_y1/interface/MakefileCosmolike": "d85d8115ec2a7c106a368e310cbde6c16239090613361bbe7e1bb1afe7b828db",
       "projects/lsst_y1/interface/cosmolike_lsst_y1_interface.py": "cde28bfaee7c36c843e8716fd40167812c3e60ef60db1be9d949dbca08349d87",
       "projects/lsst_y1/interface/cosmolike_lsst_y1_notebook_wrappers.py": "97381694c52fb6c4c15a13ae8cf5f19f1013d85fc8f4d9e7cf74c496b124c933",
-      "projects/lsst_y1/interface/interface.cpp": "23db819138c9dee9a44c11cc700e3d19b57ffaf87046e5f45206d6e4a887995c",
+      "projects/lsst_y1/interface/interface.cpp": "168efc70f2b2c580741098d2905807d7778076c608b37bec7d62ee863ed644a5",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py": "dccc36362ed0a86fc1dd67d13aeaafb631eb3b009fbaa0921bf3f9828346b5b2",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_NAUTILUS2.py": "4eee10199702613724e695d835d93b36097cf69e72ccaeda30cc24cc07c5ecca",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_NAUTILUS3.py": "0b9c8f91475fb33edfb213988739fbaa897e4c28dc074f781c230a8a48bb9b01",
@@ -49,7 +49,7 @@
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL_NAUTILUS2.py": "3805de67bb7b2f5a509ddaf67fb30f265f296f6787e33286491c133b2e35a0e7",
       "projects/lsst_y1/mcmc/EXAMPLE_MCMC1.covmat": "7c1c7fe22011851b4dac53fce376195702b38476c2687b78989390f6d3763b1e",
       "projects/lsst_y1/mcmc/EXAMPLE_MCMC2.covmat": "8626d6b85b344eac7487f1780c1455fa7428ec531062b482f5ffe91f79ea3ad6",
-      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/bank_provenance.json": "7050a6408bdfd8260d1523bb6c10abb5b9ba391f4452290e6b532ec4b0bc01e6",
+      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/bank_provenance.json": "f68e6002a15b66f7e524e24e7b75074e88732aa5e807d481549ce921dc2d3ec9",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/bounded_covariance.txt": "442d3b8d4de5f4a8b97a327d40661d90fdd7d9d38ce5cb86ebccf0e579d32a79",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/fisher/certified_accuracy/bounded_widths.txt": "8433f801626625d51b3e1c7a37cd51b606c1e77e11a8fe56b56442668bba1d0e",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/fisher/certified_accuracy/coarse_sampling_checks.txt": "04b59867961c2eb80eaaa932280b7a6070c0efc8cece190e8450cbcfcc264424",
@@ -99,30 +99,36 @@
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/fisher/top_accuracy/selected_noise_h.txt": "af26e385e843045f6c20ae5aa03f81510921019d8a8e53de010e2da10735e783",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/fisher/top_accuracy/selected_stencils.npz": "b677c4bfad198eed7676e3628782f386717599e4394b8ca0743a6c573de77f32",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/fisher.txt": "1328e357a12064f1eee9cd87022cbf7e9512b56607e1ce63e0a677828670c96d",
-      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/focused_25_joint.txt": "1b1f492491abf530ada5708e4f24a916c9042f338113905890a448dead1024e0",
+      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/focused_25_joint.txt": "aec8bbfae116a569bfa7bd9e7c5e1dead824631d910e5c309141c8972b98bddb",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/preflight.json": "369c847e2ae0bd4c26948ab3baf6bc9dac35a4f70a5a64df16a926f4c94c2023",
-      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/prior_50.txt": "f683953b070e4c805b0fac731b266bd2ecd371edf566797a0654e6eea813895b",
-      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/reference.json": "cb0847aed1fd19559db9081d39dfe0e658ca125522e0765837798aa8a59f486a",
-      "external_modules/code/cosmolike_core/shared_test_units/README.md": "cd4dda9f3e4817b322df11b322aa3507713c92d09c37f9aaf8a39d055994a23a",
-      "external_modules/code/cosmolike_core/shared_test_units/__init__.py": "b8b98fd2a6c4a4c9971713a4e76e09bee82e5887c7e58607303f5109089a11a0",
-      "external_modules/code/cosmolike_core/shared_test_units/accuracy_diagnostic.py": "e7b0e9b3bc73981507ccdefd92442e233ee5fccdb8a2e6709c280fd205686586",
-      "external_modules/code/cosmolike_core/shared_test_units/common.py": "aa8b9b77d798526e0520269a5caa05f471bbfe0db462b4c8094487ca265e7923",
+      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/prior_25.txt": "712f170c48f5578eae12f52fdf459662b399a9463f4b53cb0e9536bd7f5c9202",
+      "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/reference.json": "51f2c523f84412c3e784215f7b23fb6fb8bab50810cdf364331f1d6fc65d3dca",
+      "external_modules/code/cosmolike_core/shared_test_units/README.md": "84f01dce44bc52ac895ac9d6cfb3a47b00b8de8d932f6c24273b745696eeced7",
+      "external_modules/code/cosmolike_core/shared_test_units/__init__.py": "225f5ec75b8f1756960deb9410b9998739c73cb13d938590769ba2473dcbc374",
+      "external_modules/code/cosmolike_core/shared_test_units/accuracy_diagnostic.py": "bbadab96293c3c4aa8cbb4d92026690291070b5f3b5be76257861794f72bd18b",
+      "external_modules/code/cosmolike_core/shared_test_units/baseline_yamls.py": "228fb4ff62c3f14d422fa7eac8d6fe8edf8471bcab708e039dcd7ade0244615f",
+      "external_modules/code/cosmolike_core/shared_test_units/common.py": "03815ee90122ed35f5448b95e280550d96ea35f207283a4bc479b8d0ea7249ae",
       "external_modules/code/cosmolike_core/shared_test_units/covariance.py": "f7b14fff0a7ee5276aa444fe36321650b990ee611ed8327b696c755a76e8f8d5",
-      "external_modules/code/cosmolike_core/shared_test_units/ee2_benchmark.py": "47e2e0216756debd8404c471101db000777a8927ba2ef341037ece042f34371b",
-      "external_modules/code/cosmolike_core/shared_test_units/emulator.py": "e1133e0992d5adcd7ab72794fd46b57030b42a4f3d63c9ad0164158c4599eb70",
-      "external_modules/code/cosmolike_core/shared_test_units/figures.py": "f860be4da804af37e7de345483ee4ab7f068252be806ca12cc877d0454687d8d",
-      "external_modules/code/cosmolike_core/shared_test_units/fisher.py": "242a81ba1f71db42a2a4b4a32c8eeac6358f6b2f9ea8af81839108dfa8563110",
-      "external_modules/code/cosmolike_core/shared_test_units/freeze.py": "1336d72ac2fb1878ec612f9204053ad642d6be8b77a3ac1acd18f0c48f3067c9",
-      "external_modules/code/cosmolike_core/shared_test_units/harness.py": "eedc8157abe3266446fbd66f3c2b8811ae752cdb40be3577d122d4073b7d7ad3",
-      "external_modules/code/cosmolike_core/shared_test_units/nonlimber_bias.py": "8969b7a3ec4a702d8cfeab23eee2ccedd9f3c5c69ad2d582b4c058530c129cc8",
+      "external_modules/code/cosmolike_core/shared_test_units/ee2_benchmark.py": "2d2b8f6d5fafb18149db884a5bfbfdc747e11a40ff28119e6e4930a55c5e7d0c",
+      "external_modules/code/cosmolike_core/shared_test_units/emulator.py": "4428c63205dcda84db494efc0e9e2fd3b94e057ac3c579130567bd908a0fb027",
+      "external_modules/code/cosmolike_core/shared_test_units/figures.py": "d4c3d8d985036399c36bf652d3ecb5b06d61972194623807c97fc0e51541702a",
+      "external_modules/code/cosmolike_core/shared_test_units/fisher.py": "7186201ddaca7b96fd833213a52ffdf666efd09b2a929abf43a29dda528c8fb5",
+      "external_modules/code/cosmolike_core/shared_test_units/focused_tables.py": "d4e8c95257be3857f9b42281ad6d56912dd5e395af232568e0f58ade1cff265b",
+      "external_modules/code/cosmolike_core/shared_test_units/freeze.py": "82bf88c05dcb496878a45a41f484a547b3382e7fc5ab6feac73dcb2bfb41cee4",
+      "external_modules/code/cosmolike_core/shared_test_units/harness.py": "26a55db1dab1b94b4d80d75dfa5781b7373b0a497f08690f8482fee1abbf1d96",
+      "external_modules/code/cosmolike_core/shared_test_units/mpi_pytest.py": "7ca3262ec2e3b17bdd17aac2c9e77d619e87e714612ce4f533c6e17ba89828f5",
+      "external_modules/code/cosmolike_core/shared_test_units/nonlimber_bias.py": "1e12712651fc9bcfcca4250ddca3e58bce6a98bd68e3e330b2f77128109be59b",
       "external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.py": "044af1e65bf76097bcd08735efc4577b7e6555585fbf12c9641277a929d7150b",
-      "external_modules/code/cosmolike_core/shared_test_units/projection_suites.py": "79a75f675363bb33359fbd27fc6397e21ed67aedc0bd276d4aa8c0a5affdfffa",
+      "external_modules/code/cosmolike_core/shared_test_units/projection_suites.py": "4a1636d4702b7e43f0ce16cb5165ded7f3fc924588f31372136bb8c50b5614d3",
       "external_modules/code/cosmolike_core/shared_test_units/redshift.py": "f44ba5781d76f5df346c86c24bee068e8f680fbc7c4cb17303d43017a7572c07",
       "external_modules/code/cosmolike_core/shared_test_units/redshift_cache.py": "6ec4d9bdba8d99d23cfa1a799e5cd02a6357ed3fdc96d736d915aeeeaecbad91",
       "external_modules/code/cosmolike_core/shared_test_units/redshift_figures.py": "d782849a537169f8b0692036a8870d3a98fbcb51d01582c01035754b08b2e28f",
       "external_modules/code/cosmolike_core/shared_test_units/redshift_study.py": "e7e0af5f4bc5e5aea8f98eeffdc8727dee522abadf9362fb430d6196159af081",
-      "external_modules/code/cosmolike_core/shared_test_units/refined_cost.py": "062b9c730dda81ff371c529f7afd5aad8499ce61f8150f8c5ac16a17f656efdc",
-      "external_modules/code/cosmolike_core/shared_test_units/suites.py": "de00ec65f4bddc2fd1f02d22fcb275e17c4f1ee47007483300d1a2db6700aba4",
+      "external_modules/code/cosmolike_core/shared_test_units/reference_store.py": "326e340f4f2a3b828f92d669a19f3aea27a4c54a1871dd011734aab90e1657a3",
+      "external_modules/code/cosmolike_core/shared_test_units/refined_cost.py": "ef3e00a6da4ce7acd6ad91932609d71cfa1afa2147ad3de649ef62270cebf6d8",
+      "external_modules/code/cosmolike_core/shared_test_units/row_evaluations.py": "b657ffb8d2e95beaa333b67a4bec0fe3c37416c36fde0dbf66e1091f0156afd4",
+      "external_modules/code/cosmolike_core/shared_test_units/suites.py": "b6689fde68e764820636feae25c48ce0715b9b008943c7bccc6701fcf5d1c062",
+      "external_modules/code/cosmolike_core/shared_test_units/terminal_output.py": "8d43204813c6eacf082dd23c3b2ec2e39f32b6fe8a3b4d75c4585c7714bc254b",
       "external_modules/code/cosmolike_core/shared_test_units/tests/allocator_zero_check/README.md": "5a7b7ff9dbce819c267d7574f1eb06f2d88ddfbf80db1414a3b371249b0c3c75",
       "external_modules/code/cosmolike_core/shared_test_units/tests/allocator_zero_check/check_allocators.c": "b5a571628e62b36206c169d36bf508e39faf92f715d72ccac7cc05e1941e3f85",
       "external_modules/code/cosmolike_core/shared_test_units/tests/allocator_zero_check/run_checks.py": "95775c6d50280d6c249bead9550ae384b3da5919564e0eec4c61bf9e8753473f",
@@ -176,12 +182,22 @@
       "external_modules/code/cosmolike_core/shared_test_units/tests/supplied_baseline_check/reference/p2_production_t1.npz": "b705ef1bed33579b24d85f31018082962e0eac733b6f1b807d6d45b70dbc7f92",
       "external_modules/code/cosmolike_core/shared_test_units/tests/supplied_baseline_check/reference/reference_default.npz": "e96525cba7eea924589c0ba761380eccba902122d602ffefabd9c969d05b701b",
       "external_modules/code/cosmolike_core/shared_test_units/tests/supplied_baseline_check/validation.json": "679403c37c7485ef4a228c386363adee6a49e6fa6a3ce25b53b2de907e303169",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_accuracy_diagnostic_mpi.py": "b3b3e6184610c9c52d4f17be0ec1a3e27163b6fc77cb5f12211affaf09b5fd3a",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_accuracy_diagnostic_mpi.py": "c0b726455ad8d237daee9cf6e5cb6c27e1a172a6123b3589c7ce45ebe5843079",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_baseline_output.py": "ac4b05a42b25cd5dc37eb1ec4520952a56fe8df6f96bebe592a7c370b7539a37",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_bias_mpi.py": "8de00c33137ba54030ca45e207a13992b45c140dfc949536a6e817f42a20d9c0",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_fisher_mpi.py": "9d4dd4c9bec6732adfc522189fabea1d2659a784dcc2113255aa0243a6e3d434",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_fisher_windows.py": "79eca834b9214571feda26df9f30786fa00deab566be43c75a5991c50e63af7d",
       "external_modules/code/cosmolike_core/shared_test_units/tests/test_freeze.py": "fb84b5fc415387c88b95ef222a50d34f80622ddea3b1c4d86baa1b6150313566",
       "external_modules/code/cosmolike_core/shared_test_units/tests/test_hybrid_sampling.py": "bd89216f235ea0f2d4cfd3e96f578c5bff6b8bf3b289bdeecafdc3333d372b2a",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_matter_emulator_draws.py": "547e58c830378b7b70cd2b7161285f2155137f3fde3f584dc1a848f19bb7ec3b",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_native_mpi.py": "5037b766c9353fd5df812d29667c400bc0bf2fb5ad149501099349a08b948ae3",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_threads.py": "2fa1eb4989a438cd7b28506f675d4003343b15ea115b4df09b201b57153829b1",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_interface_logging.py": "96a146a694c01a8e62f446502ac849ebff3e1892258475e90557a19ec2990ef7",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_interpreter_guard.py": "ba73cdf9823705cd4ddc30fdc627bf72e1a851cf8005cdf48d1379a10c30c0da",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_matter_emulator_draws.py": "5188aefd17fa33f8458cea59271ca7e64ed709c5bf14b524d1a5a59d05994dd0",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_native_mpi.py": "bee6c94936855839c22f88ab69dd7b866a69d1054abe2b4fadfecbd054457378",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_native_output.py": "07d3da7d0d22d2f35855886aa688721cf27decb938699a402c82d33393498fed",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_point_distribution.py": "2ea2d85a8350e1fbd244db15582130ae30e79844eaa77c4174cd96504d032efe",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_reference_store.py": "8d6f0325d8110dbcad281d6e29c4d0fa0cc4f0b269a3585478756e4937845d23",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_terminal_output.py": "5710c834fcc4c6d73cacb5540f99b724518705e7495a887d1955574706fad18d",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_threads.py": "13bed93e2f5226281becde211823853037b1c78890c206baaacc66fc257ce9ed",
       "external_modules/code/cosmolike_core/shared_test_units/tests/threepcf_fft_plan_check/RUN_RECORD.md": "aad14923c8583d1eafae9f95f182ea8ee3f4f76513983837ea880976b74f6614",
       "external_modules/code/cosmolike_core/shared_test_units/tests/threepcf_fft_plan_check/build_validation.py": "839194ee48f7ed9b84f067bc2cf6cddef3cb27eda50f59fd6f8de8b18d9a591c",
       "external_modules/code/cosmolike_core/shared_test_units/tests/threepcf_fft_plan_check/test_retained_plan.py": "d10ec191b717fde118d6c5a82525629d48a7d6b252b6d0de38beb7e00bfa179d",
@@ -245,7 +261,7 @@
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/covariance/survey_cluster.py": "4150bbd147e47c4cca3e70c99068a6c8fd10b1379d88e41b9ca7b47a6b1436a8",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/covariance/transform_cluster.py": "aa50e1d839726e50f5caf3c11d9fcbbbf8b44821ab34fb451ea810b0375718cd",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/fisher.py": "7ccb2c4b1ba11e3b843ed60d30aec4d71b0848744eac99015c3be27d7e2bbef0",
-      "external_modules/code/cosmolike_core/cosmolike_notebook_utils/mpi_batching.py": "6cc7f5a6e3496a02f448b3f9c2944e648ed059abe7ad9bd50b47394ee1f82d43",
+      "external_modules/code/cosmolike_core/cosmolike_notebook_utils/mpi_batching.py": "ad4080aaab98326e2f17856032b264c43af1f63a27208e0f5243dc39ec38f32a",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_covariances.py": "044c2eb6901eef6ac48f4cc84608ecf623e1f0264a5d72f1f0c7887ad9b29c09",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_datavectors.py": "1cb0fce55ce0c456efcc3390b88e6176a695fe1c6df8012b540b2cd2cabb2ff3",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_datavectors_cluster.py": "cd4d808294754cc079989523889b0dcdb0dabc95e109b14aba77d2445838493e",
@@ -259,7 +275,7 @@
       "external_modules/code/cosmolike_core/cosmolike/3pcf/LICENSE.fastnc-TreeCorr.txt": "f53b03bcb3b59356ed1e35c8c410f826ec003f61c3c60bd98348c0f7e7ec510e",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/NUMERICS.md": "292e710efc758344ddc175fdc87b6bf3c60a296103f75ff5af93451eb0535da3",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/RADIAL_REUSE.md": "261efeb583433f9e6f6d31af2011efbf763449c07ee4786dac458a20db3658d7",
-      "external_modules/code/cosmolike_core/cosmolike/3pcf/README.md": "0900f65c66de705cde03416a7060328ec58c9641fe6c66084f31cf5869b6d66d",
+      "external_modules/code/cosmolike_core/cosmolike/3pcf/README.md": "4ce317acb5596a9a06b6de0d3654a568a6577e37ed2f60b20c6c45cbdc1cada0",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/aperture_3pcf.c": "ef186b19dc3a81cc896ed619eee44264f882db78a99fc32e92f93e269d48a5db",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/aperture_3pcf.h": "e75e68f460ae15a88fe28c2064073c031b27c73e5e7ba03a3f4b8205b46aabc7",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/baseline_3pcf.h": "80adc5d3283331590235696e52a475b0e881afcaf0d7d403a845c1f2e3468629",
@@ -277,8 +293,8 @@
       "external_modules/code/cosmolike_core/cosmolike/3pcf/feedback_3pcf.h": "0ad77c1498aabebff14245498a846a6676fc0551c7144111add40e461c82476f",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/fftlog_3pcf.c": "6f5128d22640aeabfe039745970709a48021473a80294f3fe35777bd60c1d7af",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/fftlog_3pcf.h": "c4b9b3750aedc7d067800d552224eb4d24e290ead77540b1b95843e814e7dd9d",
-      "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_3pcf.c": "a194a29bd675890b1d0e6a0a14fc3f5b3d9bc20b57b4945604f0d571589ad87c",
-      "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_3pcf.h": "d4646c5a0010052a20ffa0e611a92fa2c6afea0e1f6493556c5d84780ced1ba2",
+      "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_3pcf.c": "b61ada338e7af254a23a99ccecb0ee34f45f31c854c9476935e9568b1c7e325e",
+      "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_3pcf.h": "a211297ec3658d22d5e1260cd1520c78e526de959ec4f27a7b7bcbb3cd74e82b",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_grid_3pcf.c": "28e347d69872e27dc72ea53737925ab438f6034c7c76a276163b70f164653481",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_grid_3pcf.h": "71828529fdeaa938bc780e463c678ee0440a3a3aac18078beec88d32aadf84b4",
       "external_modules/code/cosmolike_core/cosmolike/3pcf/physics_interface.cpp": "bebfc1f573ba2276eff266ac1ee41f25c421769cd4f51407908b68a9b5bfc933",
@@ -375,8 +391,8 @@
       "external_modules/code/cosmolike_core/cosmolike/covariances/ssc_cov.h": "efcd12e4c4a352e5c61c959992498e6e1945d1d708ff32742946ef451d901a7e",
       "external_modules/code/cosmolike_core/cosmolike/figures/histogram_original_cubic_vs_three_five_seven_akima.png": "46c7087a632cad680d322fa68e65ae1b38ccb962cfcceb93225b7e25fdc3c24b",
       "external_modules/code/cosmolike_core/cosmolike/figures/histogram_three_five_seven_checks.json": "1a70fb81dc3686a242b2c36426a0d2ad465e0bc43c2b50312e0be2c095d2fa74",
-      "external_modules/code/cosmolike_core/cosmolike/generic_interface.cpp": "dedcbff3ddf9eabb91445858b9326cf892ab90bc24bac0ee265fa026140fbcff",
-      "external_modules/code/cosmolike_core/cosmolike/generic_interface.hpp": "fd6076fd72f6d289c81874be2a8fdb782b3e25bb88b15a6fc72a5f0e9fade372",
+      "external_modules/code/cosmolike_core/cosmolike/generic_interface.cpp": "5e2d2df35395d8774631f7092446fbb7f65801f47de62cf1f79b6d8241e0c45f",
+      "external_modules/code/cosmolike_core/cosmolike/generic_interface.hpp": "2993765e26e6a40bce9d263078c2036a91a18ba9e6ea9dd1dd452ab27c7ce1eb",
       "external_modules/code/cosmolike_core/cosmolike/generic_interface_cluster.cpp": "f11230640fbca759fd435152aa91b493e38d4aaa32e0df344b7c8428adea56c1",
       "external_modules/code/cosmolike_core/cosmolike/generic_interface_cluster.hpp": "db6e502de973da3b7fa5c4add22d49a771830ad9b2df0d850b95d77e7577c3c7",
       "external_modules/code/cosmolike_core/cosmolike/halo.c": "0a2eeb0b80080d6c8978350a94c20bdb3f585da6433306b4750b118385a8bea1",
@@ -407,7 +423,7 @@
       "external_modules/code/cosmolike_core/cosmolike/pk_1loop/rept_wrapper.cpp": "cf8ce3aa6a21eabc0f080b5f96c6e7cfc2082535df1a5d945bba9e41cfb7dceb",
       "external_modules/code/cosmolike_core/cosmolike/pk_1loop/rept_wrapper.hpp": "6f8ed0a0f093882e017f80dea279dd340688107c4e4d6caafec00bd79e33531e",
       "external_modules/code/cosmolike_core/cosmolike/pk_1loop/scratch_pk.h": "a130b3825421705d55afaa402dfc1be8c7ae626d7c8283578bd25f75b6897e03",
-      "external_modules/code/cosmolike_core/cosmolike/pt_cfastpt.c": "25323a2c35c8f7d4c6a24b93d3b3810f2587dfc09b4ecad08e5add918d292ccf",
+      "external_modules/code/cosmolike_core/cosmolike/pt_cfastpt.c": "9480e9326176de696d5f4c3e884f3d4a5555f4006dfe169c8f85bfbe613d0985",
       "external_modules/code/cosmolike_core/cosmolike/pt_cfastpt.h": "8d798f57c4d71231ac970a110e541996dff257bcc1377c68ede0b6a7e8614a34",
       "external_modules/code/cosmolike_core/cosmolike/radial_weights.c": "22127341ecccb9e2bc2a4a4d5ca687d70c12bed3a2668e95ef518bc40feffd10",
       "external_modules/code/cosmolike_core/cosmolike/radial_weights.h": "a5e17e2dd06728f62a7552bb7b4ba7236344e07142ec0a6c936563b1a9039809",
@@ -417,8 +433,8 @@
       "external_modules/code/cosmolike_core/cosmolike/redshift_spline.h": "c666c870b2afe2f78e84b493ae43ba27bc4d8127bd78ddc33bd00375f9aa9ad6",
       "external_modules/code/cosmolike_core/cosmolike/redshift_spline_cluster.c": "5d323963f29aa2390d362967334c5de81f0e8e0ac44994cca1cda074b6b6ba4a",
       "external_modules/code/cosmolike_core/cosmolike/redshift_spline_cluster.h": "0fb5cffe6be8736ae89eea62908d5592119d66d4fbb862b7108bc3c7a07969c5",
-      "external_modules/code/cosmolike_core/cosmolike/structs.c": "091d18bde97c64b419b0e71704c3c01f6bd55836143a90cbd1f7b20ca3b30a1c",
-      "external_modules/code/cosmolike_core/cosmolike/structs.h": "6c4a3b82f882743c82a48675fa43c769f9a1eab58c29d5a71d674fd711998487",
+      "external_modules/code/cosmolike_core/cosmolike/structs.c": "f65c7262e8d7bb3602a851480ea67db4b7bbb74e16512fab3f5325440b659565",
+      "external_modules/code/cosmolike_core/cosmolike/structs.h": "b90db57fb608cf1240f16a898b48fc33952cfdbe1ed83243fa83e1529745ad4e",
       "external_modules/code/cosmolike_core/cosmolike/structs_cluster.c": "86063b5e08d6453fdc6ad7b3d6e3c9933cc6ba7ab23eec447cbc9a5805e00cc8",
       "external_modules/code/cosmolike_core/cosmolike/structs_cluster.h": "fc40dbad943ea09aade8e8deb28b7d3daf04aba126e3b9e19f2e9f92f0b6aa68",
       "external_modules/code/cosmolike_core/cosmolike/tinker_emulator.c": "424e9bba55b7dadeae55d112e631737af26e2dd051c632ba6d9d1ff0fbe69008",
@@ -473,7 +489,7 @@
       "cobaya/cobaya/input.py": "58ccc02ec027d1d87a442d44e7cfc92e107b2f3475164944841bf7b1163a8e39",
       "cobaya/cobaya/install.py": "a97fc454b7c34f6f0cf618e6f9e976eca1295b69c9b9baa9e9485627ee725c77",
       "cobaya/cobaya/likelihood.py": "d425ed312c4252791581f696f7954f88931fd2344f4a1e10a03f2dd4e46c0a15",
-      "cobaya/cobaya/likelihoods/.gitignore": "243debb2ca0e03ee4fd73270fe73fe6a42af1f4260f488dabe65bd4e7b399e52",
+      "cobaya/cobaya/likelihoods/.gitignore": "f89bc6bdf4041eea6b16193fd3454e94d30abcdc91e3a22799c195e7dea8b249",
       "cobaya/cobaya/likelihoods/H0/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "cobaya/cobaya/likelihoods/H0/freedman2020.bibtex": "d3dbaefcd980b0b8af2af617a43d5b5329a9c88fc0658a0ba786b9e84c306005",
       "cobaya/cobaya/likelihoods/H0/freedman2020.py": "ddd987d9a55620212b561f865e360cb2fd887a17ae4879ec247f050e651915cc",
@@ -595,6 +611,7 @@
       "cobaya/cobaya/likelihoods/base_classes/planck_calib.yaml": "0e1a0bc0ad7ae18736f23ebce88d037cd1fb4e7648dffeaea2c2f65626477a14",
       "cobaya/cobaya/likelihoods/base_classes/planck_clik.patch": "3ef41b50eaad9627907171b3610f76c81456ec7b2a4aad1154e20c4ef4f5d2c5",
       "cobaya/cobaya/likelihoods/base_classes/planck_clik.py": "9a6816dc519d1c7a2380da537472147c21f463009c5e1104e08dfe78221046f6",
+      "cobaya/cobaya/likelihoods/base_classes/planck_clik.py.orig": "1fc12a37ddbf5ff18976b7d4ef3579b87af45582c4037c67fb9514239a98ef77",
       "cobaya/cobaya/likelihoods/base_classes/planck_pliklite.py": "7731c6c180541b2a22831843a798823e94e7be6c853d940a06b3a315b489c1f4",
       "cobaya/cobaya/likelihoods/base_classes/sn.py": "8cc3d74570eb7fdf30c6a10e10b0ea83b344a6149988a0413407872faf332fa0",
       "cobaya/cobaya/likelihoods/bicep_keck_2018/__init__.py": "1e3a2c3596449c6ff6996a80583a1e4ae1a01928364194e9378d928fa4586b1e",
@@ -729,10 +746,11 @@
       "cobaya/cobaya/log.py": "ba0ab5e7e49ded061b3339d59e803c544c946f05c5b7c69d5592b6164d3fe1a5",
       "cobaya/cobaya/model.patch": "6b277f2635af15f4e1b67c6d22ae065ba424e056653e9e74eac013ec23f4fdbd",
       "cobaya/cobaya/model.py": "8a3e17b0df90e06c86de80326cef7fd2a51248f66bc1ab08a6d8e4877a8d7a5b",
+      "cobaya/cobaya/model.py.orig": "3dc3e2b703fe496148c3a197a19191ffdaa67e4793540e560051a462da1fa8a8",
       "cobaya/cobaya/mpi.py": "b5c9d20a6934ece1c2eb2a583685a63a02ef6cdbd7f3105b038c6b5ba9dd74e1",
       "cobaya/cobaya/output.py": "c6956f89ca9eab2fd6918f51bab4fcf73f77648020e43d782cb4264385e2a05a",
       "cobaya/cobaya/parameterization.py": "26200981c9af2abb04729b12375f7e57a278fcd706860e6a8e80daa05d93366f",
-      "cobaya/cobaya/post.py": "1123a120d1be80090f2822b52bcaa0ff5628b49018537fb19923b46ee678b83f",
+      "cobaya/cobaya/post.py": "456e819c01006e13325367f0fda07f9a74429dd20631980351e91992237832bf",
       "cobaya/cobaya/prior.py": "adbd8d4c79763bee72a77d9934776be998af6e66c7541b0646a22fb60b1d934d",
       "cobaya/cobaya/run.py": "ca0b3484b0df10ff24ee0ac93d2d5d7388500bbccb87a48ae082c3a51a8021e5",
       "cobaya/cobaya/sampler.py": "895126b12856d884db185c602ea736b0165c1b68e27710336c8dde20c8475518",
@@ -861,8 +879,8 @@
       "external_modules/code/CAMB/fortran/InitialPower.f90": "ad1d25b3803bbeab268d7db35b1ebba55ed669d8e5d193de6d2e45f7463812a9",
       "external_modules/code/CAMB/fortran/Makefile": "4c5c84bdfdf44d48ba182747193c02b8ee1b7b5c7ab5eaef0b9daf0d3f796271",
       "external_modules/code/CAMB/fortran/Makefile.patch": "39aef88f9ad79d2c0986cf88359932794df7c2ba7728aa43cc1243d638f6e01a",
-      "external_modules/code/CAMB/fortran/Makefile_main": "24a257a53925bda8f60e3389360d6a8d837d04dae6960724c9d26e34f911726b",
-      "external_modules/code/CAMB/fortran/Makefile_main_osx.patch": "8489d8c5eb68139e8e649bc19ed383359675af1399bdb33098130e6777049939",
+      "external_modules/code/CAMB/fortran/Makefile_main": "a60105592bd383812d172a855e565d6d1663df256c52a1496123c7caa67513b7",
+      "external_modules/code/CAMB/fortran/Makefile_main.patch": "28b5dcd9ec35e56d976ac6b858053f56a41ccbda47c6117da96aec65753bbdc1",
       "external_modules/code/CAMB/fortran/MathUtils.f90": "9ea00db27cd93dbb1938ee04793202325661021878e414afe6f0ca8c9bd04874",
       "external_modules/code/CAMB/fortran/PowellMinimize.f90": "11c9555bdf7bb2dd92033c4578801e3ae183ef21db032b46a1e280dd4d656ebd",
       "external_modules/code/CAMB/fortran/SecondOrderPK.f90": "a13b6fe3d39c0494c01bfc8005ca2d2882d4093dc9de8e1dc3a0e99a052e8697",
@@ -967,14 +985,15 @@
       "external_modules/data/lsst_y1/pca.txt": "52b50538e307c1ee8787266fc022dc9366c75b3a92045ddd01c455a4d0d75de5"
     },
     "prior_physics_sha256": "9a361795b7d13dde7d9b64f57d6ee9ce27454c871361b5d0e03be03146a855fa",
-    "candidates": "27b8a226717360384ac291f955e84386ffe259c0fe2d184cd04abe3a4f7eb419",
-    "finer": "3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a",
+    "candidates": "5771b1c7d2040616d40cfa6120c8609d42101571b0fc86a012cc4145c68bdd70",
+    "finer": "9c17079eac0ac0ed2b8bf8a9884f811d7dc4d3dd1b13f9db52b58d7e7982d0d9",
     "omp_threads": 5,
     "blas_threads": 1
   },
   "runtime": {
     "base": {
-      "settings_sha256": "48c3202439440dc020e1b74db519d3079f560ac630760d59ddc95abc61efe8c2",
+      "settings_sha256": "b21059b6ada4188b529f1f946f40f64ec25f609fd84e89f33ceb134a881047b2",
+      "method": "cosmolike_threads_v1",
       "readback": {
         "native": {
           "accuracyboost": 1.0,
@@ -1002,19 +1021,36 @@
           "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
           "halofit_version": "mead2020"
         },
-        "omp_threads": 5
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 5,
+        "native_maxima": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "before_theory": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "native_calls": 5,
+        "camb_calls": {
+          "camb.transfers": 2,
+          "camb": 2
+        }
       },
-      "mask_sha256": "5d5bf2a714f770dc3a7be5b81fa8472b208dda2de84e38864d8b59255972fad2",
-      "vector_shape": [
-        4,
-        1560
-      ],
-      "repeat_change_revisit_bitwise": true,
-      "cross_thread_bitwise": true
-    },
-    "kmax10": {
-      "settings_sha256": "c1a0cd5a72bc8ae22085a4abfec35e3394faef296f7f69c10f87b82c13f46a01",
-      "readback": {
+      "other_readback": {
         "native": {
           "accuracyboost": 1.0,
           "internal_accuracyboost": 1.0,
@@ -1023,7 +1059,7 @@
           "integration_accuracy_gs": 1.0,
           "integration_accuracy_gg": 1.0,
           "lmax": 50000,
-          "kmax_boltzmann": 10.0,
+          "kmax_boltzmann": 5.0,
           "nonlimber_tolerance_gg": 0.0001,
           "nonlimber_tolerance_gs": 0.0001,
           "lmax_nonlimber": 225,
@@ -1041,7 +1077,25 @@
           "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
           "halofit_version": "mead2020"
         },
-        "omp_threads": 5
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 1,
+        "native_maxima": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "before_theory": [
+          5,
+          5
+        ],
+        "native_calls": 2,
+        "camb_calls": {
+          "camb.transfers": 1,
+          "camb": 1
+        }
       },
       "mask_sha256": "5d5bf2a714f770dc3a7be5b81fa8472b208dda2de84e38864d8b59255972fad2",
       "vector_shape": [
@@ -1049,10 +1103,12 @@
         1560
       ],
       "repeat_change_revisit_bitwise": true,
-      "cross_thread_bitwise": true
+      "cross_thread_bitwise": true,
+      "other_threads": 1
     },
     "camb2": {
-      "settings_sha256": "1a4c1b05460fc94d9cc977551e6fe1635df2443e63c39c89a5c5ddec38277637",
+      "settings_sha256": "1edea5ed1814ccc97ebd702ffad651063ac695cf674c33ec043d83ca6143ed13",
+      "method": "cosmolike_threads_v1",
       "readback": {
         "native": {
           "accuracyboost": 1.0,
@@ -1062,7 +1118,7 @@
           "integration_accuracy_gs": 1.0,
           "integration_accuracy_gg": 1.0,
           "lmax": 50000,
-          "kmax_boltzmann": 10.0,
+          "kmax_boltzmann": 5.0,
           "nonlimber_tolerance_gg": 0.0001,
           "nonlimber_tolerance_gs": 0.0001,
           "lmax_nonlimber": 225,
@@ -1080,7 +1136,81 @@
           "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
           "halofit_version": "mead2020"
         },
-        "omp_threads": 5
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 5,
+        "native_maxima": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "before_theory": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "native_calls": 5,
+        "camb_calls": {
+          "camb.transfers": 2,
+          "camb": 2
+        }
+      },
+      "other_readback": {
+        "native": {
+          "accuracyboost": 1.0,
+          "internal_accuracyboost": 1.0,
+          "integration_accuracy": 0,
+          "integration_accuracy_ss": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_gg": 1.0,
+          "lmax": 50000,
+          "kmax_boltzmann": 5.0,
+          "nonlimber_tolerance_gg": 0.0001,
+          "nonlimber_tolerance_gs": 0.0001,
+          "lmax_nonlimber": 225,
+          "use_emulator": 0,
+          "non_linear_emul": 2,
+          "IA_model": 0,
+          "data_file": "lsst_y1_M1_GGL0.05.dataset",
+          "path": "./external_modules/data/lsst_y1"
+        },
+        "CAMB": {
+          "AccuracyBoost": 2.0,
+          "k_per_logint": 50,
+          "effective_kmax": 50.0,
+          "nnu": 3.0460000000000003,
+          "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
+          "halofit_version": "mead2020"
+        },
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 1,
+        "native_maxima": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "before_theory": [
+          5,
+          5
+        ],
+        "native_calls": 2,
+        "camb_calls": {
+          "camb.transfers": 1,
+          "camb": 1
+        }
       },
       "mask_sha256": "5d5bf2a714f770dc3a7be5b81fa8472b208dda2de84e38864d8b59255972fad2",
       "vector_shape": [
@@ -1088,10 +1218,12 @@
         1560
       ],
       "repeat_change_revisit_bitwise": true,
-      "cross_thread_bitwise": true
+      "cross_thread_bitwise": true,
+      "other_threads": 1
     },
     "high": {
-      "settings_sha256": "f9e4a0686676beea3f42be5e2a01b692acab441fec1fda65fe5a55ec33ff272a",
+      "settings_sha256": "29c63e23330dbeda480872aa9219f97798ca691e687d64f2073b8b821666a09f",
+      "method": "cosmolike_threads_v1",
       "readback": {
         "native": {
           "accuracyboost": 3,
@@ -1119,7 +1251,81 @@
           "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
           "halofit_version": "mead2020"
         },
-        "omp_threads": 5
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 5,
+        "native_maxima": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "before_theory": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "native_calls": 5,
+        "camb_calls": {
+          "camb.transfers": 2,
+          "camb": 2
+        }
+      },
+      "other_readback": {
+        "native": {
+          "accuracyboost": 3,
+          "internal_accuracyboost": 2,
+          "integration_accuracy": 10,
+          "integration_accuracy_ss": 1.0,
+          "integration_accuracy_gs": 1.0,
+          "integration_accuracy_gg": 1.0,
+          "lmax": 200000,
+          "kmax_boltzmann": 40,
+          "nonlimber_tolerance_gg": 0.0001,
+          "nonlimber_tolerance_gs": 0.0001,
+          "lmax_nonlimber": 225,
+          "use_emulator": 0,
+          "non_linear_emul": 2,
+          "IA_model": 0,
+          "data_file": "lsst_y1_M1_GGL0.05.dataset",
+          "path": "./external_modules/data/lsst_y1"
+        },
+        "CAMB": {
+          "AccuracyBoost": 2.0,
+          "k_per_logint": 50,
+          "effective_kmax": 120.0,
+          "nnu": 3.0460000000000003,
+          "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
+          "halofit_version": "mead2020"
+        },
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 1,
+        "native_maxima": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "before_theory": [
+          5,
+          5
+        ],
+        "native_calls": 2,
+        "camb_calls": {
+          "camb.transfers": 1,
+          "camb": 1
+        }
       },
       "mask_sha256": "5d5bf2a714f770dc3a7be5b81fa8472b208dda2de84e38864d8b59255972fad2",
       "vector_shape": [
@@ -1127,10 +1333,12 @@
         1560
       ],
       "repeat_change_revisit_bitwise": true,
-      "cross_thread_bitwise": true
+      "cross_thread_bitwise": true,
+      "other_threads": 1
     },
     "finer": {
-      "settings_sha256": "3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a",
+      "settings_sha256": "9c17079eac0ac0ed2b8bf8a9884f811d7dc4d3dd1b13f9db52b58d7e7982d0d9",
+      "method": "cosmolike_threads_v1",
       "readback": {
         "native": {
           "accuracyboost": 3,
@@ -1158,7 +1366,81 @@
           "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
           "halofit_version": "mead2020"
         },
-        "omp_threads": 5
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 5,
+        "native_maxima": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "before_theory": [
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "native_calls": 5,
+        "camb_calls": {
+          "camb.transfers": 2,
+          "camb": 2
+        }
+      },
+      "other_readback": {
+        "native": {
+          "accuracyboost": 3,
+          "internal_accuracyboost": 2,
+          "integration_accuracy": 10,
+          "integration_accuracy_ss": 2.0,
+          "integration_accuracy_gs": 2.0,
+          "integration_accuracy_gg": 2.0,
+          "lmax": 200000,
+          "kmax_boltzmann": 60.0,
+          "nonlimber_tolerance_gg": 0.0001,
+          "nonlimber_tolerance_gs": 0.0001,
+          "lmax_nonlimber": 225,
+          "use_emulator": 0,
+          "non_linear_emul": 2,
+          "IA_model": 0,
+          "data_file": "lsst_y1_M1_GGL0.05.dataset",
+          "path": "./external_modules/data/lsst_y1"
+        },
+        "CAMB": {
+          "AccuracyBoost": 3.0,
+          "k_per_logint": 70,
+          "effective_kmax": 180.0,
+          "nnu": 3.0460000000000003,
+          "nonlinear_model": "<class 'camb.nonlinear.Halofit'>",
+          "halofit_version": "mead2020"
+        },
+        "omp_threads": 5,
+        "method": "cosmolike_threads_v1",
+        "allocated_threads": 5,
+        "cosmolike_threads": 1,
+        "native_maxima": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "before_theory": [
+          5,
+          5
+        ],
+        "native_calls": 2,
+        "camb_calls": {
+          "camb.transfers": 1,
+          "camb": 1
+        }
       },
       "mask_sha256": "5d5bf2a714f770dc3a7be5b81fa8472b208dda2de84e38864d8b59255972fad2",
       "vector_shape": [
@@ -1166,7 +1448,8 @@
         1560
       ],
       "repeat_change_revisit_bitwise": true,
-      "cross_thread_bitwise": true
+      "cross_thread_bitwise": true,
+      "other_threads": 1
     }
   }
 }

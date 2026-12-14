@@ -2,16 +2,17 @@
 # Same selected stencil columns and full ordinary Fisher at every setting.
 # Unmeasured higher-accuracy contributions are unknown.
 # One block per FoM target; the verdict compares the last two settings (relative tolerance 0.01).
+# selected Fisher setting: Higher (refined_accuracy); the first setting above Default from which every more accurate setting differs by less than 0.01 in every estimated FoM
 target	pair	setting	stage	likelihood_accuracyboost	integration_accuracy	nonlimber_accuracyboost	CAMB_AccuracyBoost	k_per_logint	estimated_FoM_over_ordinary	estimated_fractional_change_from_previous	verdict	numerical_settings_file
 w0_wa	w,w0pwa	Default	default_accuracy	1.0	0	1.0	1.05	10	1	0	-	numerical_settings.txt
-w0_wa	w,w0pwa	Higher	refined_accuracy	2.0	4	1	2.0	50	1.0000270867672882	2.7086767288242442e-05	-	refined_accuracy/numerical_settings.txt
-w0_wa	w,w0pwa	Highest	confirmation_accuracy	3.0	5	1	3.0	75	1.0000312006056866	4.1137269708446667e-06	-	confirmation_accuracy/numerical_settings.txt
-w0_wa	w,w0pwa	Highest+1	top_accuracy	4.0	6	1	4.0	100	1.000029233558019	-1.9669862965088214e-06	passed	top_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	Higher	refined_accuracy	2.0	4	1	2.0	50	1.0000270669939206	2.7066993920632498e-05	-	refined_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	Highest	confirmation_accuracy	3.0	5	1	3.0	75	1.000031210104803	4.142998743850157e-06	-	confirmation_accuracy/numerical_settings.txt
+w0_wa	w,w0pwa	Highest+1	top_accuracy	4.0	6	1	4.0	100	1.0000292333735139	-1.9766695970035997e-06	passed	top_accuracy/numerical_settings.txt
 As_Om_w0wa	As_1e9,omegam	Default	default_accuracy	1.0	0	1.0	1.05	10	1	0	-	numerical_settings.txt
-As_Om_w0wa	As_1e9,omegam	Higher	refined_accuracy	2.0	4	1	2.0	50	1.0000867043789807	8.6704378980728691e-05	-	refined_accuracy/numerical_settings.txt
-As_Om_w0wa	As_1e9,omegam	Highest	confirmation_accuracy	3.0	5	1	3.0	75	1.0001177461558215	3.1039085616191286e-05	-	confirmation_accuracy/numerical_settings.txt
-As_Om_w0wa	As_1e9,omegam	Highest+1	top_accuracy	4.0	6	1	4.0	100	1.0001132238774548	-4.5217459484492295e-06	passed	top_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Higher	refined_accuracy	2.0	4	1	2.0	50	1.000086700562874	8.670056287396477e-05	-	refined_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Highest	confirmation_accuracy	3.0	5	1	3.0	75	1.0001177701754356	3.1066919042199714e-05	-	confirmation_accuracy/numerical_settings.txt
+As_Om_w0wa	As_1e9,omegam	Highest+1	top_accuracy	4.0	6	1	4.0	100	1.0001132326897171	-4.5369514009019341e-06	passed	top_accuracy/numerical_settings.txt
 As_Om_lcdm	As_1e9,omegam	Default	default_accuracy	1.0	0	1.0	1.05	10	1	0	-	numerical_settings.txt
-As_Om_lcdm	As_1e9,omegam	Higher	refined_accuracy	2.0	4	1	2.0	50	1.0000871813024121	8.7181302412142614e-05	-	refined_accuracy/numerical_settings.txt
-As_Om_lcdm	As_1e9,omegam	Highest	confirmation_accuracy	3.0	5	1	3.0	75	1.0001180608927491	3.0876898448717327e-05	-	confirmation_accuracy/numerical_settings.txt
-As_Om_lcdm	As_1e9,omegam	Highest+1	top_accuracy	4.0	6	1	4.0	100	1.0001158967688106	-2.1638684702951494e-06	passed	top_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Higher	refined_accuracy	2.0	4	1	2.0	50	1.0000871985629272	8.7198562927159884e-05	-	refined_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Highest	confirmation_accuracy	3.0	5	1	3.0	75	1.0001180817718565	3.0880516192599572e-05	-	confirmation_accuracy/numerical_settings.txt
+As_Om_lcdm	As_1e9,omegam	Highest+1	top_accuracy	4.0	6	1	4.0	100	1.0001159092156326	-2.1722997147755052e-06	passed	top_accuracy/numerical_settings.txt

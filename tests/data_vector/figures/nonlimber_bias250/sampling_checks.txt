@@ -1,4 +1,4 @@
-maximum_relative_seed_width_spread=0.00803279; limit=0.2
-maximum_seed_mean_spread_in_sigma=0.0066222077; limit=0.25
+maximum_relative_seed_width_spread=0.0080327895; limit=0.2
+maximum_seed_mean_spread_in_sigma=0.0066222075; limit=0.25
 relative_seed_normalization_spread=0.0057948376; limit=0.25
 minimum_effective=200; sampling_valid=True

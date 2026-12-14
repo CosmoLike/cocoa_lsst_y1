@@ -1,112 +1,56 @@
 {
-  "scope": "LSST Y1 3x2pt NLA CPL benchmark, full retained covariance, native integration level 0 with unit local factors. Compare the whitened fourth difference of five matched predictions along each coordinate. Values are reproduced to the four significant figures printed by pytest.",
-  "command_from_Cocoa": ".local/bin/python -m pytest -s -v projects/lsst_y1/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -k 'test_1 or test_4 or test_5 or test_6 or test_9' --tb=short -p no:cacheprovider",
-  "threads": {
-    "actual_OpenMP": 2,
-    "BLAS_limit": 1
-  },
-  "inputs": {
-    "benchmark": {
-      "path_from_Cocoa": "projects/lsst_y1/tests/fisher_reference/3x2pt/benchmark.yaml",
-      "sha256": "78533778cee0e1c7c3ed4b167222547e1c7153bee6d3aa8172d20aedcb6850bf"
-    },
-    "project_test": {
-      "path_from_Cocoa": "projects/lsst_y1/tests/data_vector/test_nonlimber.py",
-      "sha256": "c39f836b44de27cfda5e93a3f7326dff91e9a528793c2847f2a3ea98052705d8"
-    },
-    "shared_test": {
-      "path_from_Cocoa": "external_modules/code/cosmolike_core/shared_test_units/projection_suites.py",
-      "sha256": "f6e65b0b260dcd5adb519232a782c882bab732a6e1e52995e9fa9e2f6cfc27db"
-    },
-    "native_interface": {
-      "path_from_Cocoa": "projects/lsst_y1/interface/cosmolike_lsst_y1_interface.so",
-      "sha256": "38a211f839da259315b04d5de9e40d955ffe6f70b564c7a914b0bbab399382a9"
-    }
-  },
+  "command": "python -m pytest -s -v projects/lsst_y1/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -k 'stencil or handoff or svd_noise'",
+  "openmp_threads": 5,
+  "blas_threads": 1,
   "configuration": {
-    "w0": -0.9,
-    "wa": 0,
-    "step_fraction_or_absolute_at_zero": 0.025,
+    "step": 0.025,
     "integration_accuracy": 0,
-    "local_ss_gs_gg": [
-      1,
-      1,
-      1
-    ],
     "ordinary_cap": 225,
     "ordinary_early_exits_gg_gs": [
-      0.0001,
-      0.0001
+      0.001,
+      0.0002
     ],
     "stencil_early_exits_gg_gs": [
-      0,
-      0
+      0.0,
+      0.0
     ],
-    "CAMB_AccuracyBoost": 1.05,
-    "CAMB_k_per_logint": 10,
-    "CAMB_kmax": 10,
-    "nonlinear": "mead2020",
-    "N_eff": 3.046,
     "SVD_rank": 5
   },
   "coordinate_order": [
-    "w0",
+    "w",
     "wa",
     "LSST_B1_5"
   ],
   "whitened_fourth_difference_divided_by_sqrt70": {
     "FKEM_cap_150": [
-      0.0006389,
-      0.001455,
-      7.039e-13
+      0.000638865354010301,
+      0.0014543443935513202,
+      4.2887101796800625e-13
     ],
     "FKEM_cap_200": [
-      0.0006395,
-      0.001455,
-      6.471e-13
-    ],
-    "SVD_cap_150": [
-      0.0006405,
-      0.001455,
-      6.864e-13
-    ],
-    "SVD_cap_200": [
-      0.0006897,
-      0.00145,
-      6.408e-13
+      0.0006394683002691376,
+      0.0014546852989307105,
+      4.276922549765887e-13
     ],
     "FKEM_cap_225": [
-      0.0005931,
-      0.001455,
-      6.343e-13
+      0.0005930809629523905,
+      0.0014543109361900843,
+      4.3026596517658227e-13
+    ],
+    "SVD_cap_150": [
+      0.0006404431223915853,
+      0.0014543745597970844,
+      4.290694383387504e-13
+    ],
+    "SVD_cap_200": [
+      0.0006897136648094452,
+      0.001449499394314157,
+      4.243751074160088e-13
     ]
   },
   "checks": {
     "absolute_bound": 0.002,
-    "svd_relative_bound": "sigma_SVD <= 1.15*sigma_FKEM + 1e-6 at the same cap",
-    "restored_production_vector_bitwise": true,
-    "pytest_passed": 5,
-    "pytest_deselected": 5,
-    "pytest_log_sha256": "a44b13dca39dcf473be4c572a0875f89899360ae1741e46f133cea62db9c4817"
-  },
-  "ordinary_example2_NLA_regressions": {
-    "command_from_Cocoa": ".local/bin/python -m pytest -s -v projects/lsst_y1/tests/data_vector/test_nonlimber.py::TestNonLimberGG projects/lsst_y1/tests/data_vector/test_nonlimber.py::TestNonLimberGGL projects/lsst_y1/tests/data_vector/test_nonlimber.py::TestNonLimberLowrankGG --tb=short -p no:cacheprovider",
-    "test_names": [
-      "TestNonLimberGG",
-      "TestNonLimberGGL",
-      "TestNonLimberLowrankGG"
-    ],
-    "prediction_distances_in_test_order": [
-      144.1236,
-      1.8861,
-      0.001884201
-    ],
-    "comparison_in_test_order": [
-      "non-Limber to Limber clustering",
-      "non-Limber to Limber galaxy\u2013galaxy lensing",
-      "FKEM cap 225 to rank-5 SVD cap 200 for clustering"
-    ],
-    "pytest_passed": 3,
-    "pytest_log_sha256": "85f7781a61e5321668127716ade3ebd63873b1239d48562ccdc4e7e4ee8045d6"
+    "svd_rule": "not_larger",
+    "svd_margin": 0.15
   }
 }

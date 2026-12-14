@@ -1628,7 +1628,7 @@
       ],
       [
         0.2572306630400689,
-        2.0226566508342487
+        2.0226566508342483
       ],
       [
         0.2576191015692977,
@@ -1928,7 +1928,7 @@
       ],
       [
         0.3261559022819088,
-        1.773140389803203
+        1.7731403898032028
       ],
       [
         0.32705944970900647,
@@ -1948,7 +1948,7 @@
       ],
       [
         0.3305053499782064,
-        1.7964945876400555
+        1.7964945876400558
       ],
       [
         0.331322157927533,
@@ -1963,7 +1963,7 @@
         1.8127237147313786
       ],
       [
-        0.33365746705119564,
+        0.3336574670511957,
         1.8184839646903468
       ],
       [
@@ -2015,7 +2015,7 @@
         1.899743678297241
       ],
       [
-        0.34152768472513295,
+        0.341527684725133,
         1.9074028478148208
       ],
       [
@@ -2209,7 +2209,7 @@
         2.4274063557679764
       ],
       [
-        0.3545743142401463,
+        0.35457431424014624,
         2.4395859255617984
       ],
       [
@@ -2486,7 +2486,7 @@
       ],
       [
         0.2442282329824833,
-        2.546852653398364
+        2.5468526533983638
       ],
       [
         0.24306437503212358,
@@ -2977,7 +2977,7 @@
         1.599691775598755
       ],
       [
-        0.3494632752127179,
+        0.34946327521271786,
         1.6078774132788358
       ],
       [
@@ -3124,11 +3124,11 @@
   ],
   "provenance": {
     "raw_sources": {
-      "projects/lsst_y1/likelihood/combo_2x2pt.yaml": "65c68bcb458392772be487eccfd9d98a97ef58b79e7b8b185036c0095aebbf6d",
-      "projects/lsst_y1/likelihood/combo_3x2pt.yaml": "3c9e360c2c1fbd0c5eb3bf56e3bcd0047cd2be4a828830b856a56b304264c685",
-      "projects/lsst_y1/likelihood/combo_xi_gg.yaml": "166a2a502e8a8cdbee8358cacb2e86d23c94a7dc5efb5acb6af811be71ae9bdc",
-      "projects/lsst_y1/likelihood/combo_xi_ggl.yaml": "8384b823b7300d002a4c6b026e446f539808e4b372d2e28c99fc4424248074f2",
-      "projects/lsst_y1/likelihood/cosmic_shear.yaml": "8cdc237ad8ec69c803646c200e43daacf00c803f6a9119da2a923e9bb1606817",
+      "projects/lsst_y1/likelihood/combo_2x2pt.yaml": "a58dbff5963ad43ea4bb3720e143ff66a9e2733d29c4170826b2d0cd77015d92",
+      "projects/lsst_y1/likelihood/combo_3x2pt.yaml": "60922833f08ab2e83a51bbbb073157eff222ef5c772053912e8a687b8aa84b27",
+      "projects/lsst_y1/likelihood/combo_xi_gg.yaml": "b3dd29f55b72d7a435eb2c39838a01cfc55047f5ecb9732bb81c5397d37ecc41",
+      "projects/lsst_y1/likelihood/combo_xi_ggl.yaml": "347101bfb5515060d7d03ab0b55f854d31ded7509b23f909e89591b5e78b775b",
+      "projects/lsst_y1/likelihood/cosmic_shear.yaml": "5ac0be15dacc1d4dbaf90fa68462b132e1a223bf56ba561b5591bb78bc38afb0",
       "projects/lsst_y1/likelihood/params_lens.yaml": "7affe9ec9ced091ececd6a720ab6f800f11e681f19644c4cc268b24a71fc8ac8",
       "projects/lsst_y1/likelihood/params_source.yaml": "b3be088d881118f266c5edf827f9e59e252e477e8f954aa6658fdb0496deab0d",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_MCMC1.yaml": "c6cae2d38a3e6c6f924f5d3c8117913b936eb38455d3145b820513eeae8992c0",
@@ -3147,12 +3147,12 @@
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/source.yaml": "a0a362bcc3b46c4d85afb41db01dfffb9433d89b94f0323fcd255824478c8021"
     },
     "files": {
-      "projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py": "6a8b58ac78e8f2873a44261118e000d772c8395cd89e708beeb941a7c19f1852",
-      "projects/lsst_y1/tests/cocoa_test_utils.py": "f6e04379437be854d8c91f7cb689b70d967dbf348f1cccbd6ae8fca01882b700",
-      "projects/lsst_y1/tests/mcmc_w0wa_fisher.py": "3dd21020baf469b6d39fcde3b4c5f51da6bc3cb252d2fdb381cdb766cb0f977d",
+      "projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py": "cc5b12dfb55759cd2f9b0897017251b4fef53fcaa053b7a35f078a72cce55a0a",
+      "projects/lsst_y1/tests/cocoa_test_utils.py": "6b551460a359bca7f7f0070a812f760d05f6235d0c2492eb57d6015bb84ae6b8",
+      "projects/lsst_y1/tests/mcmc_w0wa_fisher.py": "c64b2d424a02f0af3dbb36a9071a4380cbe8f9a5c54a9ca6cb8cdbfc9740f9c2",
       "projects/lsst_y1/likelihood/.gitignore": "547bcdfbebb3aacfd59a831c1a87f7806e1bc693e9a794b77f03b3980256db5d",
       "projects/lsst_y1/likelihood/__init__.py": "fb3a82e10bccf30cbffa165d054363cd0f902debae758b8524b120e0ff375b0f",
-      "projects/lsst_y1/likelihood/_cosmolike_prototype_base.py": "aee32994b460a5777b2bb9ca8daf97d2c72a0bc03e35d7c7c567c70bf01872c5",
+      "projects/lsst_y1/likelihood/_cosmolike_prototype_base.py": "42de0941776ce0581f03220dbe610cf0de1b80dbaddc4ad457a0159be332e9c3",
       "projects/lsst_y1/likelihood/combo_2x2pt.py": "005f073643078e120e01520115e81d56860460933b4f5ce34636f709bcfbfabe",
       "projects/lsst_y1/likelihood/combo_3x2pt.py": "ff8d271afd05fe436b65e32345e8aa9f01b162fa18c2a235c62af4b398b8cb89",
       "projects/lsst_y1/likelihood/combo_xi_gg.py": "5135a594c77d0203874f6b36eddf09c74e3222edb194a339e485e52258a5453a",
@@ -3162,7 +3162,7 @@
       "projects/lsst_y1/interface/MakefileCosmolike": "d85d8115ec2a7c106a368e310cbde6c16239090613361bbe7e1bb1afe7b828db",
       "projects/lsst_y1/interface/cosmolike_lsst_y1_interface.py": "cde28bfaee7c36c843e8716fd40167812c3e60ef60db1be9d949dbca08349d87",
       "projects/lsst_y1/interface/cosmolike_lsst_y1_notebook_wrappers.py": "97381694c52fb6c4c15a13ae8cf5f19f1013d85fc8f4d9e7cf74c496b124c933",
-      "projects/lsst_y1/interface/interface.cpp": "23db819138c9dee9a44c11cc700e3d19b57ffaf87046e5f45206d6e4a887995c",
+      "projects/lsst_y1/interface/interface.cpp": "168efc70f2b2c580741098d2905807d7778076c608b37bec7d62ee863ed644a5",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_NAUTILUS1.py": "dccc36362ed0a86fc1dd67d13aeaafb631eb3b009fbaa0921bf3f9828346b5b2",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_NAUTILUS2.py": "4eee10199702613724e695d835d93b36097cf69e72ccaeda30cc24cc07c5ecca",
       "projects/lsst_y1/mcmc/EXAMPLE_EMUL2_NAUTILUS3.py": "0b9c8f91475fb33edfb213988739fbaa897e4c28dc074f781c230a8a48bb9b01",
@@ -3226,35 +3226,32 @@
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/preflight.json": "369c847e2ae0bd4c26948ab3baf6bc9dac35a4f70a5a64df16a926f4c94c2023",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/prior_25.txt": "712f170c48f5578eae12f52fdf459662b399a9463f4b53cb0e9536bd7f5c9202",
       "projects/lsst_y1/tests/fisher_reference/mcmc_w0wa/shear/reference.json": "51f2c523f84412c3e784215f7b23fb6fb8bab50810cdf364331f1d6fc65d3dca",
-      "external_modules/code/cosmolike_core/shared_test_units/README.md": "59b8ebce8b059001d9fd8d4c9e1cf6b5757f1fba58046b54c12c1f6dcf5156f2",
+      "external_modules/code/cosmolike_core/shared_test_units/README.md": "84f01dce44bc52ac895ac9d6cfb3a47b00b8de8d932f6c24273b745696eeced7",
       "external_modules/code/cosmolike_core/shared_test_units/__init__.py": "225f5ec75b8f1756960deb9410b9998739c73cb13d938590769ba2473dcbc374",
-      "external_modules/code/cosmolike_core/shared_test_units/accuracy_diagnostic.py": "ee9208d706caa11f036fddf0a6d49e61392f752a0c7550f2cf830f12c1569dba",
-      "external_modules/code/cosmolike_core/shared_test_units/baseline_yamls.py": "4b62347b06c641b0e35c489f0d99210c7a43849b098c3e79f08dc16a31bacebb",
-      "external_modules/code/cosmolike_core/shared_test_units/common.py": "b2c72e52e36d243356450056e7a339d8c806765187b72fdf0fcded7d19295d72",
+      "external_modules/code/cosmolike_core/shared_test_units/accuracy_diagnostic.py": "bbadab96293c3c4aa8cbb4d92026690291070b5f3b5be76257861794f72bd18b",
+      "external_modules/code/cosmolike_core/shared_test_units/baseline_yamls.py": "228fb4ff62c3f14d422fa7eac8d6fe8edf8471bcab708e039dcd7ade0244615f",
+      "external_modules/code/cosmolike_core/shared_test_units/common.py": "03815ee90122ed35f5448b95e280550d96ea35f207283a4bc479b8d0ea7249ae",
       "external_modules/code/cosmolike_core/shared_test_units/covariance.py": "f7b14fff0a7ee5276aa444fe36321650b990ee611ed8327b696c755a76e8f8d5",
-      "external_modules/code/cosmolike_core/shared_test_units/ee2_benchmark.py": "47e2e0216756debd8404c471101db000777a8927ba2ef341037ece042f34371b",
-      "external_modules/code/cosmolike_core/shared_test_units/emulator.py": "ab2fd3edc3a14283f531e15155c5988bdde0f20d769615b2d0f07107268023ad",
-      "external_modules/code/cosmolike_core/shared_test_units/figures.py": "469271373636e8eb1984ed3082312e230f0668e0eb60c520c845603bdfc78a25",
-      "external_modules/code/cosmolike_core/shared_test_units/fisher.py": "eca81f9ee01bc0afb785b78f9efafc3518ccc5a64054478bc9bd25a08ea8461c",
-      "external_modules/code/cosmolike_core/shared_test_units/focused_tables.py": "0f63671a9fa995df47f06457fcfd92c3c83acbd1c02dec10a0374daf1c7983e1",
-      "external_modules/code/cosmolike_core/shared_test_units/freeze.py": "63ff44f2cfdf6d64d2e68151c2ca776b40575275ad2fb0c667790e65e38c8e90",
-      "external_modules/code/cosmolike_core/shared_test_units/harness.py": "9b3d9bf65073ee9910c91dd9dbb4547384552ce1fd86e6f61795a92f550ff4c1",
-      "external_modules/code/cosmolike_core/shared_test_units/nonlimber_bias.py": "6c1daa2c399dd333bac7cfcef525942990bf892f5d2e1ec29dc6eb7bdef21596",
+      "external_modules/code/cosmolike_core/shared_test_units/ee2_benchmark.py": "2d2b8f6d5fafb18149db884a5bfbfdc747e11a40ff28119e6e4930a55c5e7d0c",
+      "external_modules/code/cosmolike_core/shared_test_units/emulator.py": "4428c63205dcda84db494efc0e9e2fd3b94e057ac3c579130567bd908a0fb027",
+      "external_modules/code/cosmolike_core/shared_test_units/figures.py": "d4c3d8d985036399c36bf652d3ecb5b06d61972194623807c97fc0e51541702a",
+      "external_modules/code/cosmolike_core/shared_test_units/fisher.py": "7186201ddaca7b96fd833213a52ffdf666efd09b2a929abf43a29dda528c8fb5",
+      "external_modules/code/cosmolike_core/shared_test_units/focused_tables.py": "d4e8c95257be3857f9b42281ad6d56912dd5e395af232568e0f58ade1cff265b",
+      "external_modules/code/cosmolike_core/shared_test_units/freeze.py": "82bf88c05dcb496878a45a41f484a547b3382e7fc5ab6feac73dcb2bfb41cee4",
+      "external_modules/code/cosmolike_core/shared_test_units/harness.py": "26a55db1dab1b94b4d80d75dfa5781b7373b0a497f08690f8482fee1abbf1d96",
+      "external_modules/code/cosmolike_core/shared_test_units/mpi_pytest.py": "7ca3262ec2e3b17bdd17aac2c9e77d619e87e714612ce4f533c6e17ba89828f5",
+      "external_modules/code/cosmolike_core/shared_test_units/nonlimber_bias.py": "1e12712651fc9bcfcca4250ddca3e58bce6a98bd68e3e330b2f77128109be59b",
       "external_modules/code/cosmolike_core/shared_test_units/plot_fastpt_sweep.py": "044af1e65bf76097bcd08735efc4577b7e6555585fbf12c9641277a929d7150b",
-      "external_modules/code/cosmolike_core/shared_test_units/projection_suites.py": "e82183329c452f349377d7eb83374473d7e84c2d9500264d8baa8b9ce60b5869",
+      "external_modules/code/cosmolike_core/shared_test_units/projection_suites.py": "4a1636d4702b7e43f0ce16cb5165ded7f3fc924588f31372136bb8c50b5614d3",
       "external_modules/code/cosmolike_core/shared_test_units/redshift.py": "f44ba5781d76f5df346c86c24bee068e8f680fbc7c4cb17303d43017a7572c07",
       "external_modules/code/cosmolike_core/shared_test_units/redshift_cache.py": "6ec4d9bdba8d99d23cfa1a799e5cd02a6357ed3fdc96d736d915aeeeaecbad91",
       "external_modules/code/cosmolike_core/shared_test_units/redshift_figures.py": "d782849a537169f8b0692036a8870d3a98fbcb51d01582c01035754b08b2e28f",
       "external_modules/code/cosmolike_core/shared_test_units/redshift_study.py": "e7e0af5f4bc5e5aea8f98eeffdc8727dee522abadf9362fb430d6196159af081",
       "external_modules/code/cosmolike_core/shared_test_units/reference_store.py": "326e340f4f2a3b828f92d669a19f3aea27a4c54a1871dd011734aab90e1657a3",
-      "external_modules/code/cosmolike_core/shared_test_units/refined_cost.py": "2385f529d900644584dc3b003f8e24bc4a42e5c53b0c99b3b989cab846bfd6c4",
-      "external_modules/code/cosmolike_core/shared_test_units/suites.py": "de58c1957eb92bf4befe9c04bd2cb66624a5d77390a85de3222d7238016c9b71",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/.pytest_cache/.gitignore": "3ed731b65d06150c138e2dadb0be0697550888a6b47eb8c45ecc9adba8b8e9bd",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/.pytest_cache/CACHEDIR.TAG": "37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/.pytest_cache/README.md": "73fd6fccdd802c419a6b2d983d6c3173b7da97558ac4b589edec2dfe443db9ad",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/.pytest_cache/v/cache/lastfailed": "843ae4a763bb1bab95a1a415045caa826fae9e997bfc477b4b36cc587a95a179",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/.pytest_cache/v/cache/nodeids": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/.pytest_cache/v/cache/stepwise": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "external_modules/code/cosmolike_core/shared_test_units/refined_cost.py": "ef3e00a6da4ce7acd6ad91932609d71cfa1afa2147ad3de649ef62270cebf6d8",
+      "external_modules/code/cosmolike_core/shared_test_units/row_evaluations.py": "b657ffb8d2e95beaa333b67a4bec0fe3c37416c36fde0dbf66e1091f0156afd4",
+      "external_modules/code/cosmolike_core/shared_test_units/suites.py": "b6689fde68e764820636feae25c48ce0715b9b008943c7bccc6701fcf5d1c062",
+      "external_modules/code/cosmolike_core/shared_test_units/terminal_output.py": "8d43204813c6eacf082dd23c3b2ec2e39f32b6fe8a3b4d75c4585c7714bc254b",
       "external_modules/code/cosmolike_core/shared_test_units/tests/allocator_zero_check/README.md": "5a7b7ff9dbce819c267d7574f1eb06f2d88ddfbf80db1414a3b371249b0c3c75",
       "external_modules/code/cosmolike_core/shared_test_units/tests/allocator_zero_check/check_allocators.c": "b5a571628e62b36206c169d36bf508e39faf92f715d72ccac7cc05e1941e3f85",
       "external_modules/code/cosmolike_core/shared_test_units/tests/allocator_zero_check/run_checks.py": "95775c6d50280d6c249bead9550ae384b3da5919564e0eec4c61bf9e8753473f",
@@ -3308,14 +3305,22 @@
       "external_modules/code/cosmolike_core/shared_test_units/tests/supplied_baseline_check/reference/p2_production_t1.npz": "b705ef1bed33579b24d85f31018082962e0eac733b6f1b807d6d45b70dbc7f92",
       "external_modules/code/cosmolike_core/shared_test_units/tests/supplied_baseline_check/reference/reference_default.npz": "e96525cba7eea924589c0ba761380eccba902122d602ffefabd9c969d05b701b",
       "external_modules/code/cosmolike_core/shared_test_units/tests/supplied_baseline_check/validation.json": "679403c37c7485ef4a228c386363adee6a49e6fa6a3ce25b53b2de907e303169",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_accuracy_diagnostic_mpi.py": "3fd298e99805fdc8367c3d47732be5525b915c450051645713a6199a5829cd78",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_accuracy_diagnostic_mpi.py": "c0b726455ad8d237daee9cf6e5cb6c27e1a172a6123b3589c7ce45ebe5843079",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_baseline_output.py": "ac4b05a42b25cd5dc37eb1ec4520952a56fe8df6f96bebe592a7c370b7539a37",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_bias_mpi.py": "8de00c33137ba54030ca45e207a13992b45c140dfc949536a6e817f42a20d9c0",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_fisher_mpi.py": "9d4dd4c9bec6732adfc522189fabea1d2659a784dcc2113255aa0243a6e3d434",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_fisher_windows.py": "79eca834b9214571feda26df9f30786fa00deab566be43c75a5991c50e63af7d",
       "external_modules/code/cosmolike_core/shared_test_units/tests/test_freeze.py": "fb84b5fc415387c88b95ef222a50d34f80622ddea3b1c4d86baa1b6150313566",
       "external_modules/code/cosmolike_core/shared_test_units/tests/test_hybrid_sampling.py": "bd89216f235ea0f2d4cfd3e96f578c5bff6b8bf3b289bdeecafdc3333d372b2a",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_interface_logging.py": "96a146a694c01a8e62f446502ac849ebff3e1892258475e90557a19ec2990ef7",
       "external_modules/code/cosmolike_core/shared_test_units/tests/test_interpreter_guard.py": "ba73cdf9823705cd4ddc30fdc627bf72e1a851cf8005cdf48d1379a10c30c0da",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_matter_emulator_draws.py": "e4266a3cbaf807e9892d62fa8bb63b74d99602e61404bd4c299fff4d9c89ef0d",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_native_mpi.py": "2c9026d516541d842f8489cb3f7ef160a9fcf8e130187411a7f357d0490eb85b",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_matter_emulator_draws.py": "5188aefd17fa33f8458cea59271ca7e64ed709c5bf14b524d1a5a59d05994dd0",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_native_mpi.py": "bee6c94936855839c22f88ab69dd7b866a69d1054abe2b4fadfecbd054457378",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_native_output.py": "07d3da7d0d22d2f35855886aa688721cf27decb938699a402c82d33393498fed",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_point_distribution.py": "2ea2d85a8350e1fbd244db15582130ae30e79844eaa77c4174cd96504d032efe",
       "external_modules/code/cosmolike_core/shared_test_units/tests/test_reference_store.py": "8d6f0325d8110dbcad281d6e29c4d0fa0cc4f0b269a3585478756e4937845d23",
-      "external_modules/code/cosmolike_core/shared_test_units/tests/test_threads.py": "2fa1eb4989a438cd7b28506f675d4003343b15ea115b4df09b201b57153829b1",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_terminal_output.py": "5710c834fcc4c6d73cacb5540f99b724518705e7495a887d1955574706fad18d",
+      "external_modules/code/cosmolike_core/shared_test_units/tests/test_threads.py": "13bed93e2f5226281becde211823853037b1c78890c206baaacc66fc257ce9ed",
       "external_modules/code/cosmolike_core/shared_test_units/tests/threepcf_fft_plan_check/RUN_RECORD.md": "aad14923c8583d1eafae9f95f182ea8ee3f4f76513983837ea880976b74f6614",
       "external_modules/code/cosmolike_core/shared_test_units/tests/threepcf_fft_plan_check/build_validation.py": "839194ee48f7ed9b84f067bc2cf6cddef3cb27eda50f59fd6f8de8b18d9a591c",
       "external_modules/code/cosmolike_core/shared_test_units/tests/threepcf_fft_plan_check/test_retained_plan.py": "d10ec191b717fde118d6c5a82525629d48a7d6b252b6d0de38beb7e00bfa179d",
@@ -3379,7 +3384,7 @@
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/covariance/survey_cluster.py": "4150bbd147e47c4cca3e70c99068a6c8fd10b1379d88e41b9ca7b47a6b1436a8",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/covariance/transform_cluster.py": "aa50e1d839726e50f5caf3c11d9fcbbbf8b44821ab34fb451ea810b0375718cd",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/fisher.py": "7ccb2c4b1ba11e3b843ed60d30aec4d71b0848744eac99015c3be27d7e2bbef0",
-      "external_modules/code/cosmolike_core/cosmolike_notebook_utils/mpi_batching.py": "6cc7f5a6e3496a02f448b3f9c2944e648ed059abe7ad9bd50b47394ee1f82d43",
+      "external_modules/code/cosmolike_core/cosmolike_notebook_utils/mpi_batching.py": "ad4080aaab98326e2f17856032b264c43af1f63a27208e0f5243dc39ec38f32a",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_covariances.py": "044c2eb6901eef6ac48f4cc84608ecf623e1f0264a5d72f1f0c7887ad9b29c09",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_datavectors.py": "1cb0fce55ce0c456efcc3390b88e6176a695fe1c6df8012b540b2cd2cabb2ff3",
       "external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_datavectors_cluster.py": "cd4d808294754cc079989523889b0dcdb0dabc95e109b14aba77d2445838493e",
@@ -3509,8 +3514,8 @@
       "external_modules/code/cosmolike_core/cosmolike/covariances/ssc_cov.h": "efcd12e4c4a352e5c61c959992498e6e1945d1d708ff32742946ef451d901a7e",
       "external_modules/code/cosmolike_core/cosmolike/figures/histogram_original_cubic_vs_three_five_seven_akima.png": "46c7087a632cad680d322fa68e65ae1b38ccb962cfcceb93225b7e25fdc3c24b",
       "external_modules/code/cosmolike_core/cosmolike/figures/histogram_three_five_seven_checks.json": "1a70fb81dc3686a242b2c36426a0d2ad465e0bc43c2b50312e0be2c095d2fa74",
-      "external_modules/code/cosmolike_core/cosmolike/generic_interface.cpp": "dedcbff3ddf9eabb91445858b9326cf892ab90bc24bac0ee265fa026140fbcff",
-      "external_modules/code/cosmolike_core/cosmolike/generic_interface.hpp": "fd6076fd72f6d289c81874be2a8fdb782b3e25bb88b15a6fc72a5f0e9fade372",
+      "external_modules/code/cosmolike_core/cosmolike/generic_interface.cpp": "5e2d2df35395d8774631f7092446fbb7f65801f47de62cf1f79b6d8241e0c45f",
+      "external_modules/code/cosmolike_core/cosmolike/generic_interface.hpp": "2993765e26e6a40bce9d263078c2036a91a18ba9e6ea9dd1dd452ab27c7ce1eb",
       "external_modules/code/cosmolike_core/cosmolike/generic_interface_cluster.cpp": "f11230640fbca759fd435152aa91b493e38d4aaa32e0df344b7c8428adea56c1",
       "external_modules/code/cosmolike_core/cosmolike/generic_interface_cluster.hpp": "db6e502de973da3b7fa5c4add22d49a771830ad9b2df0d850b95d77e7577c3c7",
       "external_modules/code/cosmolike_core/cosmolike/halo.c": "0a2eeb0b80080d6c8978350a94c20bdb3f585da6433306b4750b118385a8bea1",
@@ -3541,7 +3546,7 @@
       "external_modules/code/cosmolike_core/cosmolike/pk_1loop/rept_wrapper.cpp": "cf8ce3aa6a21eabc0f080b5f96c6e7cfc2082535df1a5d945bba9e41cfb7dceb",
       "external_modules/code/cosmolike_core/cosmolike/pk_1loop/rept_wrapper.hpp": "6f8ed0a0f093882e017f80dea279dd340688107c4e4d6caafec00bd79e33531e",
       "external_modules/code/cosmolike_core/cosmolike/pk_1loop/scratch_pk.h": "a130b3825421705d55afaa402dfc1be8c7ae626d7c8283578bd25f75b6897e03",
-      "external_modules/code/cosmolike_core/cosmolike/pt_cfastpt.c": "25323a2c35c8f7d4c6a24b93d3b3810f2587dfc09b4ecad08e5add918d292ccf",
+      "external_modules/code/cosmolike_core/cosmolike/pt_cfastpt.c": "9480e9326176de696d5f4c3e884f3d4a5555f4006dfe169c8f85bfbe613d0985",
       "external_modules/code/cosmolike_core/cosmolike/pt_cfastpt.h": "8d798f57c4d71231ac970a110e541996dff257bcc1377c68ede0b6a7e8614a34",
       "external_modules/code/cosmolike_core/cosmolike/radial_weights.c": "22127341ecccb9e2bc2a4a4d5ca687d70c12bed3a2668e95ef518bc40feffd10",
       "external_modules/code/cosmolike_core/cosmolike/radial_weights.h": "a5e17e2dd06728f62a7552bb7b4ba7236344e07142ec0a6c936563b1a9039809",
@@ -3551,8 +3556,8 @@
       "external_modules/code/cosmolike_core/cosmolike/redshift_spline.h": "c666c870b2afe2f78e84b493ae43ba27bc4d8127bd78ddc33bd00375f9aa9ad6",
       "external_modules/code/cosmolike_core/cosmolike/redshift_spline_cluster.c": "5d323963f29aa2390d362967334c5de81f0e8e0ac44994cca1cda074b6b6ba4a",
       "external_modules/code/cosmolike_core/cosmolike/redshift_spline_cluster.h": "0fb5cffe6be8736ae89eea62908d5592119d66d4fbb862b7108bc3c7a07969c5",
-      "external_modules/code/cosmolike_core/cosmolike/structs.c": "091d18bde97c64b419b0e71704c3c01f6bd55836143a90cbd1f7b20ca3b30a1c",
-      "external_modules/code/cosmolike_core/cosmolike/structs.h": "6c4a3b82f882743c82a48675fa43c769f9a1eab58c29d5a71d674fd711998487",
+      "external_modules/code/cosmolike_core/cosmolike/structs.c": "f65c7262e8d7bb3602a851480ea67db4b7bbb74e16512fab3f5325440b659565",
+      "external_modules/code/cosmolike_core/cosmolike/structs.h": "b90db57fb608cf1240f16a898b48fc33952cfdbe1ed83243fa83e1529745ad4e",
       "external_modules/code/cosmolike_core/cosmolike/structs_cluster.c": "86063b5e08d6453fdc6ad7b3d6e3c9933cc6ba7ab23eec447cbc9a5805e00cc8",
       "external_modules/code/cosmolike_core/cosmolike/structs_cluster.h": "fc40dbad943ea09aade8e8deb28b7d3daf04aba126e3b9e19f2e9f92f0b6aa68",
       "external_modules/code/cosmolike_core/cosmolike/tinker_emulator.c": "424e9bba55b7dadeae55d112e631737af26e2dd051c632ba6d9d1ff0fbe69008",
@@ -3607,7 +3612,7 @@
       "cobaya/cobaya/input.py": "58ccc02ec027d1d87a442d44e7cfc92e107b2f3475164944841bf7b1163a8e39",
       "cobaya/cobaya/install.py": "a97fc454b7c34f6f0cf618e6f9e976eca1295b69c9b9baa9e9485627ee725c77",
       "cobaya/cobaya/likelihood.py": "d425ed312c4252791581f696f7954f88931fd2344f4a1e10a03f2dd4e46c0a15",
-      "cobaya/cobaya/likelihoods/.gitignore": "243debb2ca0e03ee4fd73270fe73fe6a42af1f4260f488dabe65bd4e7b399e52",
+      "cobaya/cobaya/likelihoods/.gitignore": "f89bc6bdf4041eea6b16193fd3454e94d30abcdc91e3a22799c195e7dea8b249",
       "cobaya/cobaya/likelihoods/H0/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "cobaya/cobaya/likelihoods/H0/freedman2020.bibtex": "d3dbaefcd980b0b8af2af617a43d5b5329a9c88fc0658a0ba786b9e84c306005",
       "cobaya/cobaya/likelihoods/H0/freedman2020.py": "ddd987d9a55620212b561f865e360cb2fd887a17ae4879ec247f050e651915cc",
@@ -3729,6 +3734,7 @@
       "cobaya/cobaya/likelihoods/base_classes/planck_calib.yaml": "0e1a0bc0ad7ae18736f23ebce88d037cd1fb4e7648dffeaea2c2f65626477a14",
       "cobaya/cobaya/likelihoods/base_classes/planck_clik.patch": "3ef41b50eaad9627907171b3610f76c81456ec7b2a4aad1154e20c4ef4f5d2c5",
       "cobaya/cobaya/likelihoods/base_classes/planck_clik.py": "9a6816dc519d1c7a2380da537472147c21f463009c5e1104e08dfe78221046f6",
+      "cobaya/cobaya/likelihoods/base_classes/planck_clik.py.orig": "1fc12a37ddbf5ff18976b7d4ef3579b87af45582c4037c67fb9514239a98ef77",
       "cobaya/cobaya/likelihoods/base_classes/planck_pliklite.py": "7731c6c180541b2a22831843a798823e94e7be6c853d940a06b3a315b489c1f4",
       "cobaya/cobaya/likelihoods/base_classes/sn.py": "8cc3d74570eb7fdf30c6a10e10b0ea83b344a6149988a0413407872faf332fa0",
       "cobaya/cobaya/likelihoods/bicep_keck_2018/__init__.py": "1e3a2c3596449c6ff6996a80583a1e4ae1a01928364194e9378d928fa4586b1e",
@@ -3863,10 +3869,11 @@
       "cobaya/cobaya/log.py": "ba0ab5e7e49ded061b3339d59e803c544c946f05c5b7c69d5592b6164d3fe1a5",
       "cobaya/cobaya/model.patch": "6b277f2635af15f4e1b67c6d22ae065ba424e056653e9e74eac013ec23f4fdbd",
       "cobaya/cobaya/model.py": "8a3e17b0df90e06c86de80326cef7fd2a51248f66bc1ab08a6d8e4877a8d7a5b",
+      "cobaya/cobaya/model.py.orig": "3dc3e2b703fe496148c3a197a19191ffdaa67e4793540e560051a462da1fa8a8",
       "cobaya/cobaya/mpi.py": "b5c9d20a6934ece1c2eb2a583685a63a02ef6cdbd7f3105b038c6b5ba9dd74e1",
       "cobaya/cobaya/output.py": "c6956f89ca9eab2fd6918f51bab4fcf73f77648020e43d782cb4264385e2a05a",
       "cobaya/cobaya/parameterization.py": "26200981c9af2abb04729b12375f7e57a278fcd706860e6a8e80daa05d93366f",
-      "cobaya/cobaya/post.py": "1123a120d1be80090f2822b52bcaa0ff5628b49018537fb19923b46ee678b83f",
+      "cobaya/cobaya/post.py": "456e819c01006e13325367f0fda07f9a74429dd20631980351e91992237832bf",
       "cobaya/cobaya/prior.py": "adbd8d4c79763bee72a77d9934776be998af6e66c7541b0646a22fb60b1d934d",
       "cobaya/cobaya/run.py": "ca0b3484b0df10ff24ee0ac93d2d5d7388500bbccb87a48ae082c3a51a8021e5",
       "cobaya/cobaya/sampler.py": "895126b12856d884db185c602ea736b0165c1b68e27710336c8dde20c8475518",
@@ -3995,8 +4002,8 @@
       "external_modules/code/CAMB/fortran/InitialPower.f90": "ad1d25b3803bbeab268d7db35b1ebba55ed669d8e5d193de6d2e45f7463812a9",
       "external_modules/code/CAMB/fortran/Makefile": "4c5c84bdfdf44d48ba182747193c02b8ee1b7b5c7ab5eaef0b9daf0d3f796271",
       "external_modules/code/CAMB/fortran/Makefile.patch": "39aef88f9ad79d2c0986cf88359932794df7c2ba7728aa43cc1243d638f6e01a",
-      "external_modules/code/CAMB/fortran/Makefile_main": "24a257a53925bda8f60e3389360d6a8d837d04dae6960724c9d26e34f911726b",
-      "external_modules/code/CAMB/fortran/Makefile_main_osx.patch": "8489d8c5eb68139e8e649bc19ed383359675af1399bdb33098130e6777049939",
+      "external_modules/code/CAMB/fortran/Makefile_main": "a60105592bd383812d172a855e565d6d1663df256c52a1496123c7caa67513b7",
+      "external_modules/code/CAMB/fortran/Makefile_main.patch": "28b5dcd9ec35e56d976ac6b858053f56a41ccbda47c6117da96aec65753bbdc1",
       "external_modules/code/CAMB/fortran/MathUtils.f90": "9ea00db27cd93dbb1938ee04793202325661021878e414afe6f0ca8c9bd04874",
       "external_modules/code/CAMB/fortran/PowellMinimize.f90": "11c9555bdf7bb2dd92033c4578801e3ae183ef21db032b46a1e280dd4d656ebd",
       "external_modules/code/CAMB/fortran/SecondOrderPK.f90": "a13b6fe3d39c0494c01bfc8005ca2d2882d4093dc9de8e1dc3a0e99a052e8697",
@@ -4101,8 +4108,8 @@
       "external_modules/data/lsst_y1/pca.txt": "52b50538e307c1ee8787266fc022dc9366c75b3a92045ddd01c455a4d0d75de5"
     },
     "prior_physics_sha256": "9a361795b7d13dde7d9b64f57d6ee9ce27454c871361b5d0e03be03146a855fa",
-    "candidates": "27b8a226717360384ac291f955e84386ffe259c0fe2d184cd04abe3a4f7eb419",
-    "finer": "3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a",
+    "candidates": "5771b1c7d2040616d40cfa6120c8609d42101571b0fc86a012cc4145c68bdd70",
+    "finer": "9c17079eac0ac0ed2b8bf8a9884f811d7dc4d3dd1b13f9db52b58d7e7982d0d9",
     "omp_threads": 5,
     "blas_threads": 1
   },
@@ -4118,6 +4125,9 @@
         "nonlimber_accuracyboost": 1.0,
         "nonlimber_zmax": 4.5,
         "pk_z_refinement": 1,
+        "pk_k_refinement": 1,
+        "fastpt_refinement": 1,
+        "lensing_efficiency_refinement": 1,
         "nonlimber_tolerance_gg": 0.0001,
         "nonlimber_tolerance_gs": 0.0001,
         "lmax_nonlimber": 225,
@@ -4426,323 +4436,6 @@
         "lens_k_eta_reference": 18000.0
       }
     },
-    "kmax10": {
-      "likelihood": {
-        "path": "./external_modules/data/lsst_y1",
-        "data_file": "lsst_y1_M1_GGL0.05.dataset",
-        "accuracyboost": 1.0,
-        "internal_accuracyboost": 1.0,
-        "nonlimber_accuracyboost": 1.0,
-        "nonlimber_zmax": 4.5,
-        "pk_z_refinement": 1,
-        "nonlimber_tolerance_gg": 0.0001,
-        "nonlimber_tolerance_gs": 0.0001,
-        "lmax_nonlimber": 225,
-        "integration_accuracy": 0,
-        "integration_accuracy_ss": 1.0,
-        "integration_accuracy_gs": 1.0,
-        "integration_accuracy_gg": 1.0,
-        "photoz_histogram_akima": 0,
-        "photoz_histogram_akima_factor": 3,
-        "photoz_interpolation_type": 0,
-        "photoz_zmid_convention": 0,
-        "adopt_limber_gs": 0,
-        "adopt_limber_gg": 0,
-        "include_HOD_GX": 0,
-        "include_halo_IA": 0,
-        "nonlimber_lowrank_gg": 0,
-        "nonlimber_lowrank_rank": 5,
-        "nonlimber_lowrank_lmax": 150,
-        "lmax": 50000,
-        "kmax_boltzmann": 10.0,
-        "growth_k": 0.05,
-        "speed": 1,
-        "use_emulator": 0,
-        "debug": false,
-        "non_linear_emul": 2,
-        "external_nz_modeling": 0,
-        "IA_redshift_evolution": 3,
-        "IA_model": 0,
-        "IA_code": 0,
-        "use_baryon_pca": false,
-        "add_baryons_on_dv": false,
-        "which_bsims_add_on_dv": "antilles-2",
-        "create_baryon_pca": false,
-        "baryon_pca_select_sims": "antilles-2-99/antilles-101-378/antilles-380-400",
-        "filename_baryon_pca": "./projects/lsst_y1/chains/pca.txt",
-        "external_baryon_suppression": false,
-        "print_datavector": false,
-        "print_datavector_file": "./projects/lsst_y1/chains/theory.modelvector",
-        "params": {
-          "LSST_DZ_S1": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "proposal": 0.002,
-            "latex": "\\Delta z_\\mathrm{s,LSST}^1"
-          },
-          "LSST_DZ_S2": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "proposal": 0.002,
-            "latex": "\\Delta z_\\mathrm{s,LSST}^2"
-          },
-          "LSST_DZ_S3": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "proposal": 0.002,
-            "latex": "\\Delta z_\\mathrm{s,LSST}^3"
-          },
-          "LSST_DZ_S4": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "proposal": 0.002,
-            "latex": "\\Delta z_\\mathrm{s,LSST}^4"
-          },
-          "LSST_DZ_S5": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.002
-            },
-            "proposal": 0.002,
-            "latex": "\\Delta z_\\mathrm{s,LSST}^5"
-          },
-          "LSST_A1_1": {
-            "prior": {
-              "min": -5,
-              "max": 5
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.7,
-              "scale": 0.5
-            },
-            "proposal": 0.5,
-            "latex": "A_\\mathrm{1-IA,LSST}^1"
-          },
-          "LSST_A1_2": {
-            "prior": {
-              "min": -5,
-              "max": 5
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": -1.7,
-              "scale": 0.5
-            },
-            "proposal": 0.5,
-            "latex": "A_\\mathrm{1-IA,LSST}^2"
-          },
-          "LSST_A1_3": {
-            "value": 0,
-            "latex": "A_\\mathrm{1-IA,LSST}^3"
-          },
-          "LSST_A1_4": {
-            "value": 0,
-            "latex": "A_\\mathrm{1-IA,LSST}^4"
-          },
-          "LSST_A1_5": {
-            "value": 0,
-            "latex": "A_\\mathrm{1-IA,LSST}^5"
-          },
-          "LSST_A2_1": {
-            "value": 0.0,
-            "latex": "A_\\mathrm{2-IA,LSST}^1"
-          },
-          "LSST_A2_2": {
-            "value": 0.0,
-            "latex": "A_\\mathrm{2-IA,LSST}^2"
-          },
-          "LSST_A2_3": {
-            "value": 0,
-            "latex": "A_\\mathrm{2-IA,LSST}^3"
-          },
-          "LSST_A2_4": {
-            "value": 0,
-            "latex": "A_\\mathrm{2-IA,LSST}^4"
-          },
-          "LSST_A2_5": {
-            "value": 0,
-            "latex": "A_\\mathrm{2-IA,LSST}^5"
-          },
-          "LSST_BTA_1": {
-            "value": 0.0,
-            "latex": "A_\\mathrm{BTA-IA,LSST}^1"
-          },
-          "LSST_BTA_2": {
-            "value": 0,
-            "latex": "A_\\mathrm{BTA-IA,LSST}^2"
-          },
-          "LSST_BTA_3": {
-            "value": 0,
-            "latex": "A_\\mathrm{BTA-IA,LSST}^3"
-          },
-          "LSST_BTA_4": {
-            "value": 0,
-            "latex": "A_\\mathrm{BTA-IA,LSST}^4"
-          },
-          "LSST_BTA_5": {
-            "value": 0,
-            "latex": "A_\\mathrm{BTA-IA,LSST}^5"
-          },
-          "LSST_M1": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "proposal": 0.005,
-            "latex": "m_\\mathrm{LSST}^1"
-          },
-          "LSST_M2": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "proposal": 0.005,
-            "latex": "m_\\mathrm{LSST}^2"
-          },
-          "LSST_M3": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "proposal": 0.005,
-            "latex": "m_\\mathrm{LSST}^3"
-          },
-          "LSST_M4": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "proposal": 0.005,
-            "latex": "m_\\mathrm{LSST}^4"
-          },
-          "LSST_M5": {
-            "prior": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "ref": {
-              "dist": "norm",
-              "loc": 0.0,
-              "scale": 0.005
-            },
-            "proposal": 0.005,
-            "latex": "m_\\mathrm{LSST}^5"
-          },
-          "LSST_BARYON_Q1": {
-            "value": 0.0,
-            "latex": "Q1_\\mathrm{LSST}^1"
-          },
-          "LSST_BARYON_Q2": {
-            "value": 0.0,
-            "latex": "Q2_\\mathrm{LSST}^2"
-          },
-          "LSST_BARYON_Q3": {
-            "value": 0.0,
-            "latex": "Q3_\\mathrm{LSST}^3"
-          },
-          "LSST_BARYON_Q4": {
-            "value": 0.0,
-            "latex": "Q4_\\mathrm{LSST}^4"
-          }
-        },
-        "type": [],
-        "stop_at_error": false,
-        "version": null
-      },
-      "camb": {
-        "halofit_version": "mead2020",
-        "AccuracyBoost": 1.05,
-        "lens_potential_accuracy": 1.0,
-        "kmax": 10,
-        "k_per_logint": 10,
-        "nnu": 3.046,
-        "standard_neutrino_neff": 3.046,
-        "num_massive_neutrinos": 1,
-        "dark_energy_model": "ppf",
-        "accurate_massive_neutrino_transfers": false,
-        "neutrino_hierarchy": "degenerate",
-        "MassiveNuMethod": "Nu_best",
-        "meffsterile": 0.0,
-        "TCMB": 2.7255,
-        "bbn_predictor": "PRIMAT_Yp_DH_ErrorMC_2021.dat",
-        "Alens": 1.0,
-        "omk": 0.0,
-        "recombination_model": "Recfast",
-        "reionization_model": "TanhReionization",
-        "non_linear_model": "Halofit",
-        "initial_power_model": "InitialPowerLaw",
-        "lSampleBoost": 1.0,
-        "lAccuracyBoost": 1.0,
-        "DoLateRadTruncation": true,
-        "lens_margin": 150,
-        "k_eta_fac": 2.5,
-        "lens_k_eta_reference": 18000.0
-      }
-    },
     "camb2": {
       "likelihood": {
         "path": "./external_modules/data/lsst_y1",
@@ -4752,6 +4445,9 @@
         "nonlimber_accuracyboost": 1.0,
         "nonlimber_zmax": 4.5,
         "pk_z_refinement": 1,
+        "pk_k_refinement": 1,
+        "fastpt_refinement": 1,
+        "lensing_efficiency_refinement": 1,
         "nonlimber_tolerance_gg": 0.0001,
         "nonlimber_tolerance_gs": 0.0001,
         "lmax_nonlimber": 225,
@@ -4771,7 +4467,7 @@
         "nonlimber_lowrank_rank": 5,
         "nonlimber_lowrank_lmax": 150,
         "lmax": 50000,
-        "kmax_boltzmann": 10.0,
+        "kmax_boltzmann": 5.0,
         "growth_k": 0.05,
         "speed": 1,
         "use_emulator": 0,
@@ -5069,6 +4765,9 @@
         "nonlimber_accuracyboost": 1.0,
         "nonlimber_zmax": 4.5,
         "pk_z_refinement": 1,
+        "pk_k_refinement": 1,
+        "fastpt_refinement": 1,
+        "lensing_efficiency_refinement": 1,
         "nonlimber_tolerance_gg": 0.0001,
         "nonlimber_tolerance_gs": 0.0001,
         "lmax_nonlimber": 225,
@@ -5387,6 +5086,9 @@
       "nonlimber_accuracyboost": 1.0,
       "nonlimber_zmax": 4.5,
       "pk_z_refinement": 1,
+      "pk_k_refinement": 1,
+      "fastpt_refinement": 1,
+      "lensing_efficiency_refinement": 1,
       "nonlimber_tolerance_gg": 0.0001,
       "nonlimber_tolerance_gs": 0.0001,
       "lmax_nonlimber": 225,
@@ -5724,6 +5426,9 @@
       "nonlimber_accuracyboost": 1.0,
       "nonlimber_zmax": 4.5,
       "pk_z_refinement": 1,
+      "pk_k_refinement": 1,
+      "fastpt_refinement": 1,
+      "lensing_efficiency_refinement": 1,
       "nonlimber_tolerance_gg": 0.0001,
       "nonlimber_tolerance_gs": 0.0001,
       "lmax_nonlimber": 225,
@@ -6042,6 +5747,9 @@
       "nonlimber_accuracyboost": 1.0,
       "nonlimber_zmax": 4.5,
       "pk_z_refinement": 1,
+      "pk_k_refinement": 1,
+      "fastpt_refinement": 1,
+      "lensing_efficiency_refinement": 1,
       "nonlimber_tolerance_gg": 0.0001,
       "nonlimber_tolerance_gs": 0.0001,
       "lmax_nonlimber": 225,
@@ -6353,585 +6061,544 @@
   "post_warning": "",
   "focused_delta_chi2": {
     "base": [
-      0.00889317860448414,
-      0.007717862393553869,
-      0.007239529043277483,
-      0.007935079888310347,
-      0.007252177232886084,
-      0.007632457445470229,
-      0.006382542487770452,
-      0.008520382280682606,
-      0.00785814185874846,
-      0.006797674654755671,
-      0.007063357050983134,
-      0.00890802618662663,
-      0.008207387519936512,
-      0.007491748289164546,
-      0.007463825426273529,
-      0.006526574174691665,
-      0.009098156560849783,
-      0.008222713989522849,
-      0.007787685373185555,
-      0.00897507642117647,
-      0.008633003086888701,
-      0.008640986541688864,
-      0.007709755768514403,
-      0.007199808357200917,
-      0.006649463809696218
-    ],
-    "kmax10": [
-      0.00889317860448414,
-      0.007717862393553869,
-      0.007239529043277483,
-      0.007935079888310347,
-      0.007252177232886084,
-      0.007632457445470229,
-      0.006382542487770452,
-      0.008520382280682606,
-      0.00785814185874846,
-      0.006797674654755671,
-      0.007063357050983134,
-      0.00890802618662663,
-      0.008207387519936512,
-      0.007491748289164546,
-      0.007463825426273529,
-      0.006526574174691665,
-      0.009098156560849783,
-      0.008222713989522849,
-      0.007787685373185555,
-      0.00897507642117647,
-      0.008633003086888701,
-      0.008640986541688864,
-      0.007709755768514403,
-      0.007199808357200917,
-      0.006649463809696218
+      0.008893187813691628,
+      0.007717867518189239,
+      0.00723953137680725,
+      0.007935082760175313,
+      0.007252183486779567,
+      0.007632455394816663,
+      0.006382538558831245,
+      0.008520381567871726,
+      0.007858140302253644,
+      0.006797673934374589,
+      0.007063392844321142,
+      0.008908026177307656,
+      0.008207387143852383,
+      0.007491748795301122,
+      0.007463823860205088,
+      0.006526573836697731,
+      0.009098156966810053,
+      0.008222712643805504,
+      0.007787685365057051,
+      0.00897507692910825,
+      0.008633000215738075,
+      0.008640985567365443,
+      0.007709752500513915,
+      0.007199809314238248,
+      0.006649463418224311
     ],
     "camb2": [
-      0.006437443288384159,
-      0.006287944157105685,
-      0.005708706214188225,
-      0.005624896766537264,
-      0.005684781649382503,
-      0.00543360129452989,
-      0.0052163389867572775,
-      0.006193562866514635,
-      0.0056746749227261995,
-      0.004857040269329946,
-      0.0057464828351882005,
-      0.0066051173074303865,
-      0.006462433540087322,
-      0.005348109993347327,
-      0.005527645960633076,
-      0.004490432301287284,
-      0.006670127595141541,
-      0.0064469729609935795,
-      0.0060062227274533895,
-      0.006578034234744917,
-      0.006782847984681178,
-      0.006582949220985804,
-      0.006021445201747328,
-      0.005616064049711755,
-      0.0053927882059275675
+      0.006437443278446555,
+      0.006287949711271977,
+      0.0057087071849268945,
+      0.0056248970186238145,
+      0.005684781318679216,
+      0.005433599127443963,
+      0.005216339298704183,
+      0.006193564402462813,
+      0.005674673722448188,
+      0.004857041574611242,
+      0.00574648290810725,
+      0.006605117328042319,
+      0.006462433558190482,
+      0.005348110011924928,
+      0.0055276470657585385,
+      0.004490431785489429,
+      0.006670127523486326,
+      0.006446973400580132,
+      0.006006222739890423,
+      0.00657803623567576,
+      0.0067828485795354086,
+      0.006582948767742733,
+      0.006021444381012826,
+      0.005616064076465884,
+      0.005392788032987894
     ],
     "high": [
-      1.276003083038044e-06,
-      1.9629619204773196e-06,
-      2.2093834210558113e-06,
-      1.3939994354901152e-06,
-      1.6231615009619909e-06,
-      1.4010342529313212e-06,
-      3.2621239773070627e-06,
-      1.4022393434610178e-06,
-      1.4074971820193867e-06,
-      1.0084479843943683e-06,
-      2.255843086220655e-06,
-      1.476633413402129e-06,
-      1.620035164643736e-06,
-      1.152350178425176e-06,
-      1.5684311880681008e-06,
-      1.6009817244439827e-06,
-      1.5901035153891614e-06,
-      1.758880577352701e-06,
-      1.3008600454856977e-06,
-      1.5279414883167094e-06,
-      1.653556962861435e-06,
-      1.388226521019272e-06,
-      1.7473060905413841e-06,
-      1.8232634569549881e-06,
-      2.1425187935928122e-06
+      1.2759999127859725e-06,
+      1.962895801001967e-06,
+      2.209390051613198e-06,
+      1.3940003177014253e-06,
+      1.623147064071962e-06,
+      1.401009257895867e-06,
+      3.2621286854912036e-06,
+      1.4022212662429027e-06,
+      1.4074749145376348e-06,
+      1.008477165783837e-06,
+      2.255843872002697e-06,
+      1.476632589655759e-06,
+      1.6200394569607627e-06,
+      1.1523493777779297e-06,
+      1.5684296766673152e-06,
+      1.6009641602245523e-06,
+      1.5901012053885788e-06,
+      1.7588830088267664e-06,
+      1.3008600181362507e-06,
+      1.5279350409266363e-06,
+      1.653571996202714e-06,
+      1.388214868051402e-06,
+      1.7473059129880786e-06,
+      1.8233138227499913e-06,
+      2.1425185055700137e-06
     ]
   },
   "broad": {
     "base": {
       "delta_chi2": [
-        0.006493127579410861,
-        0.08279327902165623,
-        0.8442814243561557,
-        0.07547037156606341,
-        0.40609215450192226,
-        0.1971592787364105,
-        0.007017393642290705,
-        0.03510798827050849,
-        0.006410017396734456,
-        0.016982007161371278,
-        0.09404753410415216,
-        0.019408140709486984,
-        0.005177136785358444,
-        0.020693889923820794,
-        0.003854353410312164,
-        0.0873721115461739,
-        0.02639110626830431,
-        0.020615572919359632,
-        0.12742457496435008,
-        0.5870820220403435,
-        0.00782551654364751,
-        0.00770934567407047,
-        0.17291488340512318,
-        0.0011902382755767389,
-        0.09296294231502095
+        0.0064931274986341995,
+        0.08279328848695183,
+        0.8442814023146146,
+        0.07546950485042604,
+        0.4060924191028886,
+        0.19715928753501294,
+        0.0070174129552496465,
+        0.03510795743330657,
+        0.0064100196893601144,
+        0.01698200818246491,
+        0.09404753016640097,
+        0.01940810434464233,
+        0.005177144176051076,
+        0.02069388987222934,
+        0.0038543524232453204,
+        0.08737211241843437,
+        0.026391107498358504,
+        0.020615568968842795,
+        0.12742458007301602,
+        0.5870819780012222,
+        0.007825528553170551,
+        0.007709345550954999,
+        0.17291488257105828,
+        0.0011902386135873822,
+        0.09296288598992578
       ],
       "failures": 3,
       "paired_seconds": [
         [
-          0.02823924971744418,
-          1.6440707077272236
+          0.04970271186903119,
+          2.7257805224508047
         ],
         [
-          0.026502750348299742,
-          1.62737699970603
+          0.049058348406106234,
+          2.7103658197447658
         ],
         [
-          0.02519183373078704,
-          1.6411281661130488
+          0.04795173881575465,
+          2.8113735099323094
         ],
         [
-          0.02737733395770192,
-          1.5422687912359834
+          0.047789691016077995,
+          2.5975462151691318
         ],
         [
-          0.026231708005070686,
-          1.6265372084453702
+          0.04880001116544008,
+          2.787570519372821
         ],
         [
-          0.0251608332619071,
-          1.5834018313325942
+          0.047838610131293535,
+          2.605881475843489
         ],
         [
-          0.02568612527102232,
-          1.6334352078847587
+          0.0473983152769506,
+          2.689205205067992
         ],
         [
-          0.025221957825124264,
-          1.6069257496856153
+          0.04735624464228749,
+          2.662742168176919
         ],
         [
-          0.025173999834805727,
-          1.6590295410715044
+          0.04750028299167752,
+          2.770392504055053
         ],
         [
-          0.026513666845858097,
-          1.6114767496474087
+          0.04708458809182048,
+          2.6708302022889256
         ],
         [
-          0.02644716715440154,
-          1.6209028759039938
+          0.0473177251406014,
+          2.7511947080492973
         ],
         [
-          0.026464625261723995,
-          1.7120296247303486
+          0.048311805818229914,
+          2.8333802479319274
         ],
         [
-          0.026295415591448545,
-          1.582371833268553
+          0.04941307520493865,
+          2.644904219545424
         ],
         [
-          0.02728633303195238,
-          1.5188538329675794
+          0.04743937402963638,
+          2.567240146920085
         ],
         [
-          0.029024166986346245,
-          1.6459773341193795
+          0.04841135488823056,
+          2.70795063348487
         ],
         [
-          0.024954500142484903,
-          1.6094264588318765
+          0.04818229703232646,
+          2.706302409991622
         ],
         [
-          0.026668791193515062,
-          1.6930887079797685
+          0.048133498057723045,
+          2.8791733593679965
         ],
         [
-          0.026267583016306162,
-          1.547680334188044
+          0.04780218796804547,
+          2.5923532070592046
         ],
         [
-          0.027044750284403563,
-          1.5497687081806362
+          0.04800601676106453,
+          2.616812123451382
         ],
         [
-          0.026307332795113325,
-          1.6701667509041727
+          0.0483688130043447,
+          2.7551270937547088
         ],
         [
-          0.02615500008687377,
-          1.680716207716614
+          0.04596636490896344,
+          2.7834046785719693
         ],
         [
-          0.026289124973118305,
-          1.5647280844859779
+          0.046460309997200966,
+          2.6228791791945696
         ],
         [
-          0.02670308295637369,
-          1.5740052503533661
+          0.04650125978514552,
+          2.7111374004743993
         ],
         [
-          0.026076583191752434,
-          1.6371321664191782
+          0.04711226420477033,
+          2.7473178636282682
         ],
         [
-          0.024420166853815317,
-          1.603758584242314
+          0.04700356535613537,
+          2.741449865978211
         ]
       ]
     },
     "selected": {
       "delta_chi2": [
-        0.006493127579410861,
-        0.08279327902165623,
-        0.8442814243561557,
-        0.07547037156606341,
-        0.40609215450192226,
-        0.1971592787364105,
-        0.007017393642290705,
-        0.03510798827050849,
-        0.006410017396734456,
-        0.016982007161371278,
-        0.09404753410415216,
-        0.019408140709486984,
-        0.005177136785358444,
-        0.020693889923820794,
-        0.003854353410312164,
-        0.0873721115461739,
-        0.02639110626830431,
-        0.020615572919359632,
-        0.12742457496435008,
-        0.5870820220403435,
-        0.00782551654364751,
-        0.00770934567407047,
-        0.17291488340512318,
-        0.0011902382755767389,
-        0.09296294231502095
+        0.0064931274986341995,
+        0.08279328848695183,
+        0.8442814023146146,
+        0.07546950485042604,
+        0.4060924191028886,
+        0.19715928753501294,
+        0.0070174129552496465,
+        0.03510795743330657,
+        0.0064100196893601144,
+        0.01698200818246491,
+        0.09404753016640097,
+        0.01940810434464233,
+        0.005177144176051076,
+        0.02069388987222934,
+        0.0038543524232453204,
+        0.08737211241843437,
+        0.026391107498358504,
+        0.020615568968842795,
+        0.12742458007301602,
+        0.5870819780012222,
+        0.007825528553170551,
+        0.007709345550954999,
+        0.17291488257105828,
+        0.0011902386135873822,
+        0.09296288598992578
       ],
       "failures": 3,
       "paired_seconds": [
         [
-          0.02823924971744418,
-          1.6440707077272236
+          0.04970271186903119,
+          2.7257805224508047
         ],
         [
-          0.026502750348299742,
-          1.62737699970603
+          0.049058348406106234,
+          2.7103658197447658
         ],
         [
-          0.02519183373078704,
-          1.6411281661130488
+          0.04795173881575465,
+          2.8113735099323094
         ],
         [
-          0.02737733395770192,
-          1.5422687912359834
+          0.047789691016077995,
+          2.5975462151691318
         ],
         [
-          0.026231708005070686,
-          1.6265372084453702
+          0.04880001116544008,
+          2.787570519372821
         ],
         [
-          0.0251608332619071,
-          1.5834018313325942
+          0.047838610131293535,
+          2.605881475843489
         ],
         [
-          0.02568612527102232,
-          1.6334352078847587
+          0.0473983152769506,
+          2.689205205067992
         ],
         [
-          0.025221957825124264,
-          1.6069257496856153
+          0.04735624464228749,
+          2.662742168176919
         ],
         [
-          0.025173999834805727,
-          1.6590295410715044
+          0.04750028299167752,
+          2.770392504055053
         ],
         [
-          0.026513666845858097,
-          1.6114767496474087
+          0.04708458809182048,
+          2.6708302022889256
         ],
         [
-          0.02644716715440154,
-          1.6209028759039938
+          0.0473177251406014,
+          2.7511947080492973
         ],
         [
-          0.026464625261723995,
-          1.7120296247303486
+          0.048311805818229914,
+          2.8333802479319274
         ],
         [
-          0.026295415591448545,
-          1.582371833268553
+          0.04941307520493865,
+          2.644904219545424
         ],
         [
-          0.02728633303195238,
-          1.5188538329675794
+          0.04743937402963638,
+          2.567240146920085
         ],
         [
-          0.029024166986346245,
-          1.6459773341193795
+          0.04841135488823056,
+          2.70795063348487
         ],
         [
-          0.024954500142484903,
-          1.6094264588318765
+          0.04818229703232646,
+          2.706302409991622
         ],
         [
-          0.026668791193515062,
-          1.6930887079797685
+          0.048133498057723045,
+          2.8791733593679965
         ],
         [
-          0.026267583016306162,
-          1.547680334188044
+          0.04780218796804547,
+          2.5923532070592046
         ],
         [
-          0.027044750284403563,
-          1.5497687081806362
+          0.04800601676106453,
+          2.616812123451382
         ],
         [
-          0.026307332795113325,
-          1.6701667509041727
+          0.0483688130043447,
+          2.7551270937547088
         ],
         [
-          0.02615500008687377,
-          1.680716207716614
+          0.04596636490896344,
+          2.7834046785719693
         ],
         [
-          0.026289124973118305,
-          1.5647280844859779
+          0.046460309997200966,
+          2.6228791791945696
         ],
         [
-          0.02670308295637369,
-          1.5740052503533661
+          0.04650125978514552,
+          2.7111374004743993
         ],
         [
-          0.026076583191752434,
-          1.6371321664191782
+          0.04711226420477033,
+          2.7473178636282682
         ],
         [
-          0.024420166853815317,
-          1.603758584242314
+          0.04700356535613537,
+          2.741449865978211
         ]
       ]
     },
     "post": {
       "delta_chi2": [
-        2.0204283685479987e-06,
-        6.272771027304747e-06,
-        4.418640052930219e-05,
-        1.1092709279981844e-05,
-        2.5553573899872033e-05,
-        5.727834597328084e-06,
-        3.182118525910754e-06,
-        4.811725184706681e-06,
-        2.6088815742541294e-06,
-        1.4360796655863297e-06,
-        5.562315657895344e-06,
-        9.75217325541112e-06,
-        3.884669805059465e-06,
-        3.2727391445786515e-06,
-        7.797097607913408e-07,
-        7.039374137119519e-06,
-        1.2834814144525907e-06,
-        6.373424930834863e-06,
-        1.5694373220720373e-05,
-        0.00010580374933062583,
-        4.873817004747028e-06,
-        2.7838265589351484e-06,
-        6.427613881976609e-05,
-        1.0004159888565254e-06,
-        1.1055815531257102e-05
+        2.020447869837309e-06,
+        6.2727479659854605e-06,
+        4.418654584777555e-05,
+        1.1092823356180867e-05,
+        2.555352832027646e-05,
+        5.727808237240554e-06,
+        3.1821203988222217e-06,
+        4.81172512103791e-06,
+        2.6089452177565615e-06,
+        1.4360796640668292e-06,
+        5.562276789968672e-06,
+        9.752278093361997e-06,
+        3.884759479809937e-06,
+        3.27273900787071e-06,
+        7.797431277880321e-07,
+        7.039319686377511e-06,
+        1.2834854302608122e-06,
+        6.3734540932100255e-06,
+        1.5694133896086197e-05,
+        0.00010580224082428749,
+        4.8738122759274735e-06,
+        2.7838047493874944e-06,
+        6.427608957093375e-05,
+        1.0004170332854544e-06,
+        1.1056039614718416e-05
       ],
       "failures": 0,
       "paired_seconds": [
         [
-          0.3495556670241058,
-          23.23754925141111
+          0.934383736923337,
+          35.09868955332786
         ],
         [
-          0.342222458217293,
-          21.84669154183939
+          1.290767818223685,
+          33.551033220719546
         ],
         [
-          0.34686929220333695,
-          22.78488862607628
+          1.218326412141323,
+          35.15535602811724
         ],
         [
-          0.3413870418444276,
-          17.475590916816145
+          0.991199909709394,
+          27.16761091724038
         ],
         [
-          0.34652841556817293,
-          19.937936916947365
+          1.3817180590704083,
+          30.608459550887346
         ],
         [
-          0.3534355419687927,
-          20.122682207729667
+          0.9829643815755844,
+          30.502021414227784
         ],
         [
-          0.2963530826382339,
-          22.152615958359092
+          1.378648609854281,
+          33.67293722415343
         ],
         [
-          0.33511087484657764,
-          21.824398290831596
+          1.2970196064561605,
+          33.795404750388116
         ],
         [
-          0.3005829998292029,
-          24.689188874792308
+          2.5603093979880214,
+          38.634652477223426
         ],
         [
-          0.29349737521260977,
-          22.528908709064126
+          1.2851645238697529,
+          35.21070311544463
         ],
         [
-          0.33970845816656947,
-          19.456518249586225
+          1.6262895870022476,
+          30.07457883330062
         ],
         [
-          0.3322974587790668,
-          24.921316999942064
+          1.3172828331589699,
+          38.119417584035546
         ],
         [
-          0.3321193750016391,
-          21.292460249736905
+          1.3637401293963194,
+          33.359119198750705
         ],
         [
-          0.28164041601121426,
-          17.246838791295886
+          1.3548655579797924,
+          29.274568791966885
         ],
         [
-          0.2955966670997441,
-          19.20988337462768
+          1.3682079538702965,
+          33.85851009003818
         ],
         [
-          0.29146979190409184,
-          17.375492167193443
+          1.3251172048039734,
+          30.587361501995474
         ],
         [
-          0.2855621250346303,
-          21.379725584294647
+          0.9230180713348091,
+          37.507594423834234
         ],
         [
-          0.29060187516734004,
-          17.154135541524738
+          1.0124179380945861,
+          30.291865922976285
         ],
         [
-          0.29859533393755555,
-          16.79570291796699
+          0.9720655363053083,
+          27.38036787416786
         ],
         [
-          0.3039676658809185,
-          20.837532666046172
+          1.189440289977938,
+          33.44635844649747
         ],
         [
-          0.29390270821750164,
-          21.81785662472248
+          1.2422408438287675,
+          35.18766481988132
         ],
         [
-          0.2828604578971863,
-          17.99598712613806
+          1.2525691408663988,
+          29.44630081532523
         ],
         [
-          0.29139108397066593,
-          15.329711583442986
+          1.488424900919199,
+          25.25755180697888
         ],
         [
-          0.29415029194206,
-          20.690928751137108
+          1.2609486966393888,
+          33.61283560609445
         ],
         [
-          0.29335316689684987,
-          18.017413791734725
+          1.2427253290079534,
+          29.163451986387372
         ]
       ]
     }
   },
-  "affordable": [
-    "kmax10"
-  ],
-  "median_gain": {
-    "kmax10": 0.0
-  },
+  "affordable": [],
+  "median_gain": {},
   "gain_limit": 0.1,
   "reference_stability": [
-    1.276003083038044e-06,
-    1.9629619204773196e-06,
-    2.2093834210558113e-06,
-    1.3939994354901152e-06,
-    1.6231615009619909e-06,
-    1.4010342529313212e-06,
-    3.2621239773070627e-06,
-    1.4022393434610178e-06,
-    1.4074971820193867e-06,
-    1.0084479843943683e-06,
-    2.255843086220655e-06,
-    1.476633413402129e-06,
-    1.620035164643736e-06,
-    1.152350178425176e-06,
-    1.5684311880681008e-06,
-    1.6009817244439827e-06,
-    1.5901035153891614e-06,
-    1.758880577352701e-06,
-    1.3008600454856977e-06,
-    1.5279414883167094e-06,
-    1.653556962861435e-06,
-    1.388226521019272e-06,
-    1.7473060905413841e-06,
-    1.8232634569549881e-06,
-    2.1425187935928122e-06
+    1.2759999127859725e-06,
+    1.962895801001967e-06,
+    2.209390051613198e-06,
+    1.3940003177014253e-06,
+    1.623147064071962e-06,
+    1.401009257895867e-06,
+    3.2621286854912036e-06,
+    1.4022212662429027e-06,
+    1.4074749145376348e-06,
+    1.008477165783837e-06,
+    2.255843872002697e-06,
+    1.476632589655759e-06,
+    1.6200394569607627e-06,
+    1.1523493777779297e-06,
+    1.5684296766673152e-06,
+    1.6009641602245523e-06,
+    1.5901012053885788e-06,
+    1.7588830088267664e-06,
+    1.3008600181362507e-06,
+    1.5279350409266363e-06,
+    1.653571996202714e-06,
+    1.388214868051402e-06,
+    1.7473059129880786e-06,
+    1.8233138227499913e-06,
+    2.1425185055700137e-06
   ],
   "threshold": 0.2,
   "reference_store": [
     {
-      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_finer-c5e41b440944112a.npz",
-      "name": "test_w0wa_accuracy/shear/lsst_y1.cosmic_shear/finer",
-      "key_sha256": "1d5004c988dd3ef183832ef30cca65c84695fc433c6784021c883cb70d72642a",
-      "setting_sha256": "3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a",
-      "points_sha256": "e6db52d4270b3d3359d845bf8379bbf65c21c297dba092966ce08e19ebe5b23f",
-      "identity_sha256": "f5a0e01f25f1ddc931b01e7b6e751a882c8752a4fb7c6c360807e8ecb1a56a89",
-      "status": "reused",
-      "reason": "the key, the file and the manifest digest match; row 10 passed its check with today's sources"
-    },
-    {
-      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_high-179a3317d54c2b68.npz",
+      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_high-6750beba4bfd315b.npz",
       "name": "test_w0wa_accuracy/shear/lsst_y1.cosmic_shear/high",
-      "key_sha256": "179a3317d54c2b687a9e725ea28b1d7d8a1eb3be74af1addf67a89bc3ae61987",
-      "setting_sha256": "f9e4a0686676beea3f42be5e2a01b692acab441fec1fda65fe5a55ec33ff272a",
+      "key_sha256": "6750beba4bfd315b43ca0fba1170e485c928dbf2d32073e1a5d7ee614a16a693",
+      "setting_sha256": "29c63e23330dbeda480872aa9219f97798ca691e687d64f2073b8b821666a09f",
       "points_sha256": "e6db52d4270b3d3359d845bf8379bbf65c21c297dba092966ce08e19ebe5b23f",
-      "identity_sha256": "f5a0e01f25f1ddc931b01e7b6e751a882c8752a4fb7c6c360807e8ecb1a56a89",
+      "identity_sha256": "6564b936c8d9917ade572cd54dc1045f2c8b80223fb246a1975adea03cc2d04b",
       "status": "recomputed",
-      "reason": "test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_high-19431fa6e1b797dc.npz was computed with other sources and this step runs no row check"
+      "reason": "no stored entry with this key"
     },
     {
-      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-1bca10aa79addab1.npz",
-      "name": "test_w0wa_accuracy/shear/lsst_y1.cosmic_shear/broad_finer",
-      "key_sha256": "f25dcb7a6df85c40aad8b74664d3ecef4907327314d23bc78e8382d94ac99da2",
-      "setting_sha256": "3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a",
-      "points_sha256": "957f800df4cf0f5f66544190a29a1cc0074852c0965ae6f226daf453dc4b1e7a",
-      "identity_sha256": "f5a0e01f25f1ddc931b01e7b6e751a882c8752a4fb7c6c360807e8ecb1a56a89",
-      "status": "reused",
-      "reason": "the key, the file and the manifest digest match; row 6 passed its check with today's sources"
+      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_finer-db68cb0b29252abc.npz",
+      "name": "test_w0wa_accuracy/shear/lsst_y1.cosmic_shear/finer",
+      "key_sha256": "db68cb0b29252abce35c3974f9311a11add078d270cb6f86321c9e9a5226cc03",
+      "setting_sha256": "9c17079eac0ac0ed2b8bf8a9884f811d7dc4d3dd1b13f9db52b58d7e7982d0d9",
+      "points_sha256": "e6db52d4270b3d3359d845bf8379bbf65c21c297dba092966ce08e19ebe5b23f",
+      "identity_sha256": "6564b936c8d9917ade572cd54dc1045f2c8b80223fb246a1975adea03cc2d04b",
+      "status": "recomputed",
+      "reason": "no stored entry with this key"
     },
     {
-      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-9f960ba6db619fd1.npz",
+      "file": "projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-893e9bf5b32283dc.npz",
       "name": "test_w0wa_accuracy/shear/lsst_y1.cosmic_shear/broad_finer",
-      "key_sha256": "9f960ba6db619fd17c037a7734b9a25031a5cb23f34354bfe2ef2283261148cc",
-      "setting_sha256": "3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a",
+      "key_sha256": "893e9bf5b32283dc693c20ccfa1459ee049ec3ea7422066fdc3f98107ca771e5",
+      "setting_sha256": "9c17079eac0ac0ed2b8bf8a9884f811d7dc4d3dd1b13f9db52b58d7e7982d0d9",
       "points_sha256": "150fb5dcbf43110ab311e7b29c688cc5f5936ecc0cfc35cfad76eb44fc477c6e",
-      "identity_sha256": "f5a0e01f25f1ddc931b01e7b6e751a882c8752a4fb7c6c360807e8ecb1a56a89",
+      "identity_sha256": "6564b936c8d9917ade572cd54dc1045f2c8b80223fb246a1975adea03cc2d04b",
       "status": "recomputed",
       "reason": "no stored entry with this key"
     }

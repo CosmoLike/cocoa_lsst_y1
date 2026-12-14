@@ -5,7 +5,7 @@
 # points: tests/nmodels_focused_example2.npz (sha256 3e10dcee1bbe6ee8b4e607475396297e342efce060607ff77a7c3af7cf87f5e7), 25 points: 25 drawn, 0 held
 # CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
 # likelihood before the trial setters: accuracyboost 1, integration_accuracy 0, nonlimber_accuracyboost 1.0, adopt_limber_gg 0, adopt_limber_gs 0, nonlimber_lowrank_gg 0, lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
-# threads: 5 OpenMP per process, 1 process(es)
+# threads: 5 OpenMP per process, 18 process(es)
 # reference: lmax_nonlimber 800, tolerances (gs, gg) = (0, 0), the exit off
 # delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
 # time: one cosmolike data-vector computation after a table refresh, mean +- standard error over the 25 points; reported only, the selection does not read it
@@ -18,6 +18,9 @@
 # setting likelihood lsst_y1.combo_3x2pt nonlimber_accuracyboost = 1.0
 # setting likelihood lsst_y1.combo_3x2pt nonlimber_zmax = 4.5
 # setting likelihood lsst_y1.combo_3x2pt pk_z_refinement = 1
+# setting likelihood lsst_y1.combo_3x2pt pk_k_refinement = 1
+# setting likelihood lsst_y1.combo_3x2pt fastpt_refinement = 1
+# setting likelihood lsst_y1.combo_3x2pt lensing_efficiency_refinement = 1
 # setting likelihood lsst_y1.combo_3x2pt nonlimber_tolerance_gg = 0.001
 # setting likelihood lsst_y1.combo_3x2pt nonlimber_tolerance_gs = 0.0002
 # setting likelihood lsst_y1.combo_3x2pt lmax_nonlimber = 225
@@ -100,26 +103,26 @@
 
 | cap | tol gs | tol gg | tol in use gg/gs | held: max / median / >= 0.2 | drawn: max / median / >= 0.2 | all: max | time [ms] | passes | note |
 |---|---|---|---|---|---|---|---|---|---|
-| 225 | 0 | 0 | 0/0 | no held points | 0.0039 / 0.00222 / 0 of 25 | 0.0039 | 78.0 +- 0.7 | yes |  |
-| 300 | 0 | 0 | 0/0 | no held points | 0.00224 / 0.00047 / 0 of 25 | 0.00224 | 89.7 +- 0.7 | yes |  |
-| 400 | 0 | 0 | 0/0 | no held points | 0.00063 / 0.000322 / 0 of 25 | 0.00063 | 106.6 +- 0.8 | yes |  |
-| 600 | 0 | 0 | 0/0 | no held points | 0.000612 / 0.000111 / 0 of 25 | 0.000612 | 142.8 +- 1.2 | yes |  |
-| 800 | 0 | 0 | 0/0 | no held points | 0 / 0 / 0 of 25 | 0 | 179.1 +- 1.4 | yes | reference |
-| 225 | 0 | 0.001 | 0.001/0 | no held points | 0.00696 / 0.00569 / 0 of 25 | 0.00696 | 73.2 +- 0.5 | yes |  |
-| 225 | 0 | 0.0005 | 0.0005/0 | no held points | 0.00675 / 0.00537 / 0 of 25 | 0.00675 | 72.5 +- 0.4 | yes |  |
-| 225 | 0 | 0.0001 | 0.0001/0 | no held points | 0.00524 / 0.00397 / 0 of 25 | 0.00524 | 74.3 +- 0.4 | yes |  |
-| 225 | 0.001 | 0 | 0/0.001 | no held points | 0.0185 / 0.0154 / 0 of 25 | 0.0185 | 76.3 +- 0.5 | yes |  |
-| 225 | 0.0005 | 0 | 0/0.0005 | no held points | 0.0153 / 0.0124 / 0 of 25 | 0.0153 | 77.2 +- 1.0 | yes |  |
-| 225 | 0.0001 | 0 | 0/0.0001 | no held points | 0.00825 / 0.00536 / 0 of 25 | 0.00825 | 77.4 +- 0.8 | yes |  |
-| 225 | 0.0005 | 0.0005 | 0.0005/0.0005 | no held points | 0.0177 / 0.0148 / 0 of 25 | 0.0177 | 71.1 +- 0.5 | yes |  |
-| 225 | 0.0002 | 0.0002 | 0.0002/0.0002 | no held points | 0.0134 / 0.00859 / 0 of 25 | 0.0134 | 76.7 +- 3.5 | yes |  |
-| 225 | 0.0001 | 0.0001 | 0.0001/0.0001 | no held points | 0.0092 / 0.00635 / 0 of 25 | 0.0092 | 74.4 +- 0.6 | yes |  |
-| 225 | 0.0002 | 0.001 | 0.001/0.0002 | no held points | 0.0143 / 0.0101 / 0 of 25 | 0.0143 | 71.0 +- 0.4 | yes | selected for MCMC |
-| 225 | 0.0001 | 0.0005 | 0.0005/0.0001 | no held points | 0.0101 / 0.00758 / 0 of 25 | 0.0101 | 71.9 +- 0.5 | yes |  |
+| 225 | 0 | 0 | 0/0 | no held points | 0.0039 / 0.00222 / 0 of 25 | 0.0039 | 129.9 +- 1.8 | yes |  |
+| 300 | 0 | 0 | 0/0 | no held points | 0.00224 / 0.00047 / 0 of 25 | 0.00224 | 149.2 +- 2.2 | yes |  |
+| 400 | 0 | 0 | 0/0 | no held points | 0.00063 / 0.000322 / 0 of 25 | 0.00063 | 177.9 +- 2.5 | yes |  |
+| 600 | 0 | 0 | 0/0 | no held points | 0.000612 / 0.000111 / 0 of 25 | 0.000612 | 230.6 +- 3.0 | yes |  |
+| 800 | 0 | 0 | 0/0 | no held points | 0 / 0 / 0 of 25 | 0 | 285.3 +- 3.7 | yes | reference |
+| 225 | 0 | 0.001 | 0.001/0 | no held points | 0.00696 / 0.00569 / 0 of 25 | 0.00696 | 125.0 +- 2.0 | yes |  |
+| 225 | 0 | 0.0005 | 0.0005/0 | no held points | 0.00675 / 0.00537 / 0 of 25 | 0.00675 | 124.9 +- 2.1 | yes |  |
+| 225 | 0 | 0.0001 | 0.0001/0 | no held points | 0.00524 / 0.00397 / 0 of 25 | 0.00524 | 126.7 +- 1.9 | yes |  |
+| 225 | 0.001 | 0 | 0/0.001 | no held points | 0.0185 / 0.0154 / 0 of 25 | 0.0185 | 128.6 +- 1.9 | yes |  |
+| 225 | 0.0005 | 0 | 0/0.0005 | no held points | 0.0153 / 0.0124 / 0 of 25 | 0.0153 | 128.0 +- 1.7 | yes |  |
+| 225 | 0.0001 | 0 | 0/0.0001 | no held points | 0.00825 / 0.00536 / 0 of 25 | 0.00825 | 129.2 +- 1.8 | yes |  |
+| 225 | 0.0005 | 0.0005 | 0.0005/0.0005 | no held points | 0.0177 / 0.0148 / 0 of 25 | 0.0177 | 123.9 +- 2.2 | yes |  |
+| 225 | 0.0002 | 0.0002 | 0.0002/0.0002 | no held points | 0.0134 / 0.00859 / 0 of 25 | 0.0134 | 124.5 +- 1.8 | yes |  |
+| 225 | 0.0001 | 0.0001 | 0.0001/0.0001 | no held points | 0.0092 / 0.00635 / 0 of 25 | 0.0092 | 126.5 +- 1.9 | yes |  |
+| 225 | 0.0002 | 0.001 | 0.001/0.0002 | no held points | 0.0143 / 0.0101 / 0 of 25 | 0.0143 | 122.7 +- 1.9 | yes | selected for MCMC |
+| 225 | 0.0001 | 0.0005 | 0.0005/0.0001 | no held points | 0.0101 / 0.00758 / 0 of 25 | 0.0101 | 122.3 +- 1.9 | yes |  |
 
 # rule: walk the selection order of the eligible rows and select the first with delta chi2 < 0.2 at every one of the 25 points; when none passes, select the eligible row with the smallest median delta chi2 over the points (a tie goes to the earlier row of the order) and warn
 # selected MCMC setting: lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
-# reference store: projects/lsst_y1/tests/data_vector/references/nonlimber_settings_scan_example2_lsst_y1.combo_3x2pt_referen-a0b361f736299cc8.npz recomputed key a0b361f736299cc82ddd901597c6da0e1316716401c66973d0aa8daada00bbf6 (setting ad4985a51b3f94e3, points 617f1ef9fb0f4ada, identity 0d520a9da76568e9; nonlimber_settings_scan_example2_lsst_y1.combo_3x2pt_referen-67b8fd148d926e5f.npz was computed with other sources and this step runs no row check)
+# reference store: projects/lsst_y1/tests/data_vector/references/nonlimber_settings_scan_example2_lsst_y1.combo_3x2pt_referen-7234c9b25daa0f27.npz recomputed key 7234c9b25daa0f2778ad5439387f04024139b9dc7841dcdde08aa3bb01c47814 (setting 606bd77a8b053412, points 4805f723493c8732, identity 363541c302622bcd; no stored entry with this key)
 # Lambda-CDM example, the shipped MCMC setting (likelihood/combo_3x2pt.yaml + tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml): lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
 # Lambda-CDM example setting: maximum delta chi2 0.01426 over the 25 focused points against cap 800 with both exits off
 # reference stability: cap 600 against the reference cap 800 (both exits off): maximum delta chi2 0.0006121 over the 25 points, median 0.0001107

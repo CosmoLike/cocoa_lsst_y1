@@ -2,134 +2,131 @@
 # reference: accuracyboost 3, integration_accuracy 7, integration_accuracy_gg 2.0, integration_accuracy_gs 2.0, integration_accuracy_ss 2.0, internal_accuracyboost 2, kmax_boltzmann 1.6666666666666667, lmax 200000, lmax_nonlimber 800, nonlimber_tolerance_gg 0.0, nonlimber_tolerance_gs 0.0; every other control and CAMB at the MCMC setting of the w0wa example (in every row too)
 # the k range asked of CAMB, kmax_boltzmann x accuracyboost, is 5 in every row and in both references (kmax_boltzmann is lowered where accuracyboost is raised), so CAMB computes the same in all
 # reference stability (report only, no limit): the reference against (7,4,4,4): maximum delta chi2 1.26674e-07, median 2.02651e-12
-# reference stability per broad row: 1.74904e-13 2.12206e-11 1.69315e-13 1.42417e-12 2.02651e-12 9.70459e-09 1.73258e-12 3.6582e-10 2.22873e-12 3.96467e-10 1.02794e-10 7.25219e-14 1.83246e-12 6.86054e-13 2.57708e-13 1.26674e-07 1.46517e-13 3.07049e-12 2.75959e-13 3.18501e-12 4.23042e-10 1.85679e-12 2.63032e-10 5.08366e-13 1.48075e-09
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_reference-e9912a185b84a861.npz reused key 574be85b275cea945b21d00d63f0f3349746ccb58fed12f678ff2f3b70e85e58 (setting 5b6f7791aa182731, points 8e9589cf05b46e0f, identity 6a38927ee8e98462; row 13 of test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_reference-e9912a185b84a861.npz computed again with today's sources: delta chi2 0 < 0.0001)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_finer-a6202d1b774e1c94.npz reused key 676acd4f2f6109cc592269c091003ebed831d19da9317f92e150b42b961410e0 (setting 05135a2325b4b4a3, points 8e9589cf05b46e0f, identity 6a38927ee8e98462; row 13 of test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_finer-a6202d1b774e1c94.npz computed again with today's sources: delta chi2 0 < 0.0001)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_reference-c49798abdf86fc42.npz recomputed key c49798abdf86fc421162aa676288a009adff37ebe4b14193cf4041058093d385 (setting 5b6f7791aa182731, points 9c2f5203b099a842, identity 6a38927ee8e98462; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_finer-60932657fdd9f593.npz recomputed key 60932657fdd9f5939da8e221839868a0e7f2a8cd8e444925261ae778ba55c2c5 (setting 05135a2325b4b4a3, points 9c2f5203b099a842, identity 6a38927ee8e98462; no stored entry with this key)
-# choice reselected (--reselect, no model evaluated) from the stored distances of cosmolike_postprocessing.json (sha256 c97960f542f114fbe4d2288e704895176f329b9062a725f40e7d2cace8e6a1a0) with the current eligibility rules; distances, times and references are those of that run
+# reference stability per broad row: 1.74904e-13 2.12206e-11 1.69315e-13 1.42417e-12 2.02651e-12 9.70459e-09 1.73258e-12 3.65819e-10 2.22873e-12 3.96467e-10 1.02794e-10 7.2522e-14 1.83246e-12 6.86054e-13 2.57711e-13 1.26674e-07 1.46516e-13 3.0705e-12 2.75959e-13 3.185e-12 4.23042e-10 1.85679e-12 2.63032e-10 5.08367e-13 1.48075e-09
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_reference-cbe1d3d005f83c63.npz recomputed key cbe1d3d005f83c63e7fd231dd1f3970a40da850dd393f1425e635854b948f0eb (setting 5bf70a124a110d04, points 9c2f5203b099a842, identity 26e9ea97b455e0cb; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_3x2pt_lsst_y1.combo_3x2pt_post_finer-d6d7b0fd5b819c84.npz recomputed key d6d7b0fd5b819c8460d97267a03a8c7f341827a5cd25e328787571888ad302b2 (setting b0083042ad79923b, points 9c2f5203b099a842, identity 26e9ea97b455e0cb; no stored entry with this key)
 # selection order: the grid rows with the fewest galaxy-rule then shear-rule Gauss-Legendre nodes first, then the rungs, then the combined rows in the grid order, then (3x2pt) the non-Limber caps in ascending order, then the non-Limber combined rows cap by cap in the grid order: (0,1,1,1) | (0,2,1,1) | (0,4,1,1) | (0,8,1,1) | (0,1,2,2) | (1,1,1,1) | (0,4,2,2) | (0,8,2,2) | (0,16,2,2) | (0,1,4,2) | (0,2,4,2) | (0,1,4,4) | (1,1,2,2) | (2,1,1,1) | (3,1,1,1) | (4,1,1,1) | (5,1,1,1) | (6,1,1,1) | (7,1,1,1) | (7,3,3,3) | accuracyboost=2 | accuracyboost=3 | internal_accuracyboost=2 | lmax=200000 | accuracyboost=3+internal_accuracyboost=2+lmax=200000 | all three + (0,1,1,1) | all three + (0,2,1,1) | all three + (0,4,1,1) | all three + (0,8,1,1) | all three + (0,1,2,2) | all three + (1,1,1,1) | all three + (0,4,2,2) | all three + (0,8,2,2) | all three + (0,16,2,2) | all three + (0,1,4,2) | all three + (0,2,4,2) | all three + (0,1,4,4) | all three + (1,1,2,2) | all three + (2,1,1,1) | all three + (3,1,1,1) | all three + (4,1,1,1) | all three + (5,1,1,1) | all three + (6,1,1,1) | all three + (7,1,1,1) | all three + (7,3,3,3) | non-Limber 400 | non-Limber 600 | non-Limber 800 | all three + non-Limber 400 + (0,1,1,1) | all three + non-Limber 400 + (0,2,1,1) | all three + non-Limber 400 + (0,4,1,1) | all three + non-Limber 400 + (0,8,1,1) | all three + non-Limber 400 + (0,1,2,2) | all three + non-Limber 400 + (1,1,1,1) | all three + non-Limber 400 + (0,4,2,2) | all three + non-Limber 400 + (0,8,2,2) | all three + non-Limber 400 + (0,16,2,2) | all three + non-Limber 400 + (0,1,4,2) | all three + non-Limber 400 + (0,2,4,2) | all three + non-Limber 400 + (0,1,4,4) | all three + non-Limber 400 + (1,1,2,2) | all three + non-Limber 400 + (2,1,1,1) | all three + non-Limber 400 + (3,1,1,1) | all three + non-Limber 400 + (4,1,1,1) | all three + non-Limber 400 + (5,1,1,1) | all three + non-Limber 400 + (6,1,1,1) | all three + non-Limber 400 + (7,1,1,1) | all three + non-Limber 400 + (7,3,3,3) | all three + non-Limber 600 + (0,1,1,1) | all three + non-Limber 600 + (0,2,1,1) | all three + non-Limber 600 + (0,4,1,1) | all three + non-Limber 600 + (0,8,1,1) | all three + non-Limber 600 + (0,1,2,2) | all three + non-Limber 600 + (1,1,1,1) | all three + non-Limber 600 + (0,4,2,2) | all three + non-Limber 600 + (0,8,2,2) | all three + non-Limber 600 + (0,16,2,2) | all three + non-Limber 600 + (0,1,4,2) | all three + non-Limber 600 + (0,2,4,2) | all three + non-Limber 600 + (0,1,4,4) | all three + non-Limber 600 + (1,1,2,2) | all three + non-Limber 600 + (2,1,1,1) | all three + non-Limber 600 + (3,1,1,1) | all three + non-Limber 600 + (4,1,1,1) | all three + non-Limber 600 + (5,1,1,1) | all three + non-Limber 600 + (6,1,1,1) | all three + non-Limber 600 + (7,1,1,1) | all three + non-Limber 600 + (7,3,3,3) | all three + non-Limber 800 + (0,1,1,1) | all three + non-Limber 800 + (0,2,1,1) | all three + non-Limber 800 + (0,4,1,1) | all three + non-Limber 800 + (0,8,1,1) | all three + non-Limber 800 + (0,1,2,2) | all three + non-Limber 800 + (1,1,1,1) | all three + non-Limber 800 + (0,4,2,2) | all three + non-Limber 800 + (0,8,2,2) | all three + non-Limber 800 + (0,16,2,2) | all three + non-Limber 800 + (0,1,4,2) | all three + non-Limber 800 + (0,2,4,2) | all three + non-Limber 800 + (0,1,4,4) | all three + non-Limber 800 + (1,1,2,2) | all three + non-Limber 800 + (2,1,1,1) | all three + non-Limber 800 + (3,1,1,1) | all three + non-Limber 800 + (4,1,1,1) | all three + non-Limber 800 + (5,1,1,1) | all three + non-Limber 800 + (6,1,1,1) | all three + non-Limber 800 + (7,1,1,1) | all three + non-Limber 800 + (7,3,3,3)
 # MCMC floor, the integration controls of the w0wa example (level as absolute value): (0,1,1,1); a row below it in any control is not eligible
-# LCDM postprocessing floor: integration_accuracy 0, integration_accuracy_ss 4.0, integration_accuracy_gs 1.0, integration_accuracy_gg 1.0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.0002, nonlimber_tolerance_gs 0.0002, nonlimber_accuracyboost 1.0, accuracyboost 1.0, internal_accuracyboost 1.0, lmax 65000, kmax_boltzmann 5.0, pk_z_refinement 1, nonlimber_zmax 4.5; read from native_integration_selection.txt, nonlimber_settings_scan.txt, nonlimber_boost_scan.txt (the other keys at the LCDM example); a row looser than it in any key is not eligible (the tolerances no larger, kmax_boltzmann compared as kmax_boltzmann x accuracyboost)
+# LCDM postprocessing floor: integration_accuracy 0, integration_accuracy_ss 4.0, integration_accuracy_gs 1.0, integration_accuracy_gg 1.0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.0005, nonlimber_tolerance_gs 0.0001, nonlimber_accuracyboost 1.0, accuracyboost 1.0, internal_accuracyboost 1.0, lmax 65000, kmax_boltzmann 5.0, pk_z_refinement 1, nonlimber_zmax 4.5; read from native_integration_selection.txt, nonlimber_settings_scan.txt, nonlimber_boost_scan.txt (the other keys at the LCDM example); a row looser than it in any key is not eligible (the tolerances no larger, kmax_boltzmann compared as kmax_boltzmann x accuracyboost)
 # rule: the first eligible row of the selection order with delta chi2 < 0.2 at every broad point; if none passes, the eligible row of all of them with the smallest largest delta chi2 (ties: the smaller median, then the earlier row), with a warning
 # time_s = mean CosmoLike time per evaluation over the broad points (5 OpenMP threads; MPI ranks share the machine); for information only, the rule never reads it
 # for 3x2pt the grid, rung and combined rows keep the MCMC non-Limber cap and early exits; the non-Limber rows set the cap with both early exits off
 # grid rows: the integration setting on the MCMC setting
 # integration_accuracy integration_accuracy_ss integration_accuracy_gs integration_accuracy_gg max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-0 1 1 1 5.65459 0.0921922 11 0.0771054 0 0 0
-0 1 4 2 5.6554 0.0922003 11 0.1095 0 0 0
-0 1 2 2 5.65414 0.0922124 11 0.101728 0 0 0
-0 1 4 4 5.65543 0.0921999 11 0.114828 0 0 0
-0 2 4 2 11.919 0.0748689 7 0.106297 0 0 0
-1 1 1 1 29.6162 0.0797188 9 0.0973824 0 0 0
-1 1 2 2 29.6161 0.0797429 9 0.124176 0 0 0
-2 1 1 1 9.74795 0.0590179 6 0.127846 0 0 0
-3 1 1 1 0.461293 0.0475691 3 0.178954 0 0 0
-0 4 2 2 0.46378 0.0474594 3 0.0986314 0 0 0
-0 8 2 2 0.463224 0.0475099 3 0.0997337 0 0 0
-0 16 2 2 0.463257 0.0475214 3 0.113002 0 0 0
-4 1 1 1 0.461303 0.0475246 3 0.222965 0 0 0
-5 1 1 1 0.461277 0.0475278 3 0.373678 0 0 0
-6 1 1 1 0.461261 0.0475212 3 0.648455 0 0 0
-7 1 1 1 0.461283 0.0475237 3 1.21384 0 0 0
-7 3 3 3 0.461283 0.0475237 3 3.41717 0 0 0
-0 2 1 1 11.922 0.0748539 7 0.0892915 0 0 0
-0 4 1 1 0.462697 0.0474946 3 0.0858706 0 0 0
-0 8 1 1 0.462259 0.0475446 3 0.0935543 0 0 0
+0 1 1 1 5.65458 0.0921922 11 0.121725 0 0 0
+0 1 4 2 5.65539 0.0922003 11 0.156678 0 0 0
+0 1 2 2 5.65413 0.0922124 11 0.140226 0 0 0
+0 1 4 4 5.65542 0.0921999 11 0.201247 0 0 0
+0 2 4 2 11.919 0.0748689 7 0.159514 0 0 0
+1 1 1 1 29.6162 0.0797188 9 0.14379 0 0 0
+1 1 2 2 29.6161 0.0797429 9 0.203552 0 0 0
+2 1 1 1 9.74795 0.0590179 6 0.204556 0 0 0
+3 1 1 1 0.461293 0.0475691 3 0.324707 0 0 0
+0 4 2 2 0.46378 0.0474594 3 0.145176 0 0 0
+0 8 2 2 0.463224 0.0475098 3 0.155997 0 0 0
+0 16 2 2 0.463257 0.0475214 3 0.163507 0 0 0
+4 1 1 1 0.461303 0.0475246 3 0.381093 0 0 0
+5 1 1 1 0.461277 0.0475278 3 0.675842 0 0 0
+6 1 1 1 0.461261 0.0475212 3 1.44838 0 0 0
+7 1 1 1 0.461283 0.0475237 3 3.76576 0 0 0
+7 3 3 3 0.461283 0.0475237 3 11.7212 0 0 0
+0 2 1 1 11.922 0.0748539 7 0.122321 0 0 0
+0 4 1 1 0.462697 0.0474946 3 0.125573 0 0 0
+0 8 1 1 0.462259 0.0475446 3 0.12324 0 0 0
 # rungs: single CosmoLike controls changed on the MCMC setting, in this order (accuracyboost lowers kmax_boltzmann as above); the last is all three: accuracyboost 3, internal_accuracyboost 2, lmax 200000
 # control integration max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-accuracyboost=2 (0,1,1,1) 5.33364 0.0713975 10 0.146965 0 0 0
-accuracyboost=3 (0,1,1,1) 5.26432 0.0639757 9 0.260406 0 0 0
-internal_accuracyboost=2 (0,1,1,1) 5.65459 0.0921922 11 0.0875723 0 0 0
-lmax=200000 (0,1,1,1) 5.71676 0.0927897 11 0.146636 0 0 0
-accuracyboost=3+internal_accuracyboost=2+lmax=200000 (0,1,1,1) 5.29032 0.0626767 9 0.30516 0 0 0
+accuracyboost=2 (0,1,1,1) 5.33364 0.0713975 10 0.224602 0 0 0
+accuracyboost=3 (0,1,1,1) 5.26432 0.0639757 9 0.404042 0 0 0
+internal_accuracyboost=2 (0,1,1,1) 5.65458 0.0921922 11 0.121034 0 0 0
+lmax=200000 (0,1,1,1) 5.71677 0.0927897 11 0.162416 0 0 0
+accuracyboost=3+internal_accuracyboost=2+lmax=200000 (0,1,1,1) 5.29032 0.0626767 9 0.446222 0 0 0
 # combined rows: all three (accuracyboost 3, internal_accuracyboost 2, lmax 200000) with each grid setting, in the grid row order
 # control integration max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-all_three+(0,1,1,1) (0,1,1,1) 5.29032 0.0626767 9 0.306156 0 0 0
-all_three+(0,1,4,2) (0,1,4,2) 5.29056 0.0629384 9 0.36816 0 0 0
-all_three+(0,1,2,2) (0,1,2,2) 5.29044 0.0629171 9 0.317543 0 0 0
-all_three+(0,1,4,4) (0,1,4,4) 5.29059 0.0629301 9 0.389625 0 0 0
-all_three+(0,2,4,2) (0,2,4,2) 11.0092 0.0418463 4 0.330777 0 0 0
-all_three+(1,1,1,1) (1,1,1,1) 28.29 0.0442422 6 0.33024 0 0 0
-all_three+(1,1,2,2) (1,1,2,2) 28.2904 0.0442565 6 0.386037 0 0 0
-all_three+(2,1,1,1) (2,1,1,1) 10.5708 0.031842 3 0.395896 0 0 0
-all_three+(3,1,1,1) (3,1,1,1) 0.198047 0.0153898 0 0.523728 0 0 0
-all_three+(0,4,2,2) (0,4,2,2) 0.198028 0.0154041 0 0.353112 0 0 0
-all_three+(0,8,2,2) (0,8,2,2) 0.198026 0.0154004 0 0.346563 0 0 0
-all_three+(0,16,2,2) (0,16,2,2) 0.198025 0.0154006 0 0.398031 0 0 0
-all_three+(4,1,1,1) (4,1,1,1) 0.198046 0.015383 0 0.575695 0 0 0
-all_three+(5,1,1,1) (5,1,1,1) 0.198044 0.0153832 0 0.958705 0 0 0
-all_three+(6,1,1,1) (6,1,1,1) 0.198044 0.0153834 0 1.49915 0 0 0
-all_three+(7,1,1,1) (7,1,1,1) 0.198043 0.0153834 0 2.99498 0 0 0
-all_three+(7,3,3,3) (7,3,3,3) 0.198043 0.0153834 0 7.72527 0 0 0
-all_three+(0,2,1,1) (0,2,1,1) 11.0118 0.0416003 4 0.331746 0 0 0
-all_three+(0,4,1,1) (0,4,1,1) 0.199754 0.0153055 0 0.326247 0 0 0
-all_three+(0,8,1,1) (0,8,1,1) 0.199751 0.0150292 0 0.299943 0 0 0
+all_three+(0,1,1,1) (0,1,1,1) 5.29032 0.0626767 9 0.453165 0 0 0
+all_three+(0,1,4,2) (0,1,4,2) 5.29056 0.0629384 9 0.519946 0 0 0
+all_three+(0,1,2,2) (0,1,2,2) 5.29044 0.0629171 9 0.500881 0 0 0
+all_three+(0,1,4,4) (0,1,4,4) 5.29059 0.0629301 9 0.645763 0 0 0
+all_three+(0,2,4,2) (0,2,4,2) 11.0092 0.0418463 4 0.543331 0 0 0
+all_three+(1,1,1,1) (1,1,1,1) 28.29 0.0442422 6 0.529748 0 0 0
+all_three+(1,1,2,2) (1,1,2,2) 28.2904 0.0442565 6 0.659394 0 0 0
+all_three+(2,1,1,1) (2,1,1,1) 10.5708 0.031842 3 0.659741 0 0 0
+all_three+(3,1,1,1) (3,1,1,1) 0.198047 0.0153898 0 0.927777 0 0 0
+all_three+(0,4,2,2) (0,4,2,2) 0.198028 0.0154041 0 0.530585 0 0 0
+all_three+(0,8,2,2) (0,8,2,2) 0.198026 0.0154004 0 0.576069 0 0 0
+all_three+(0,16,2,2) (0,16,2,2) 0.198025 0.0154006 0 0.62297 0 0 0
+all_three+(4,1,1,1) (4,1,1,1) 0.198046 0.0153831 0 1.06854 0 0 0
+all_three+(5,1,1,1) (5,1,1,1) 0.198044 0.0153832 0 1.75784 0 0 0
+all_three+(6,1,1,1) (6,1,1,1) 0.198044 0.0153834 0 3.50814 0 0 0
+all_three+(7,1,1,1) (7,1,1,1) 0.198043 0.0153834 0 8.13765 0 0 0
+all_three+(7,3,3,3) (7,3,3,3) 0.198043 0.0153834 0 24.1783 0 0 0
+all_three+(0,2,1,1) (0,2,1,1) 11.0118 0.0416003 4 0.43375 0 0 0
+all_three+(0,4,1,1) (0,4,1,1) 0.199754 0.0153055 0 0.455783 0 0 0
+all_three+(0,8,1,1) (0,8,1,1) 0.199751 0.0150292 0 0.495235 0 0 0
 # non-Limber rows: one cap with both early exits off on the MCMC setting, caps ascending
 # control integration max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-non-Limber_400 (0,1,1,1) 5.62073 0.0131289 8 0.131946 0 0 0
-non-Limber_600 (0,1,1,1) 5.61849 0.0131233 8 0.155935 0 0 0
-non-Limber_800 (0,1,1,1) 5.61753 0.0131042 8 0.227413 0 0 0
+non-Limber_400 (0,1,1,1) 5.62072 0.0131289 8 0.170945 0 0 0
+non-Limber_600 (0,1,1,1) 5.61848 0.0131233 8 0.221597 0 0 0
+non-Limber_800 (0,1,1,1) 5.61752 0.0131042 8 0.275798 0 0 0
 # non-Limber combined rows: all three (accuracyboost 3, internal_accuracyboost 2, lmax 200000) + one cap with both early exits off, with each grid setting; caps ascending, grid row order
 # control integration max_delta_chi2 median_delta_chi2 points_ge_0.2 time_s eligible passes selected
-all_three+non-Limber_400+(0,1,1,1) (0,1,1,1) 5.26164 0.0129979 8 0.410742 0 0 0
-all_three+non-Limber_400+(0,1,4,2) (0,1,4,2) 5.26165 0.0129925 8 0.487947 0 0 0
-all_three+non-Limber_400+(0,1,2,2) (0,1,2,2) 5.26166 0.012991 8 0.509838 0 0 0
-all_three+non-Limber_400+(0,1,4,4) (0,1,4,4) 5.26165 0.0129922 8 0.526003 0 0 0
-all_three+non-Limber_400+(0,2,4,2) (0,2,4,2) 11.0754 0.00233223 4 0.541796 0 0 0
-all_three+non-Limber_400+(1,1,1,1) (1,1,1,1) 28.4002 0.0122181 6 0.49157 0 0 0
-all_three+non-Limber_400+(1,1,2,2) (1,1,2,2) 28.4001 0.0122178 6 0.522822 0 0 0
-all_three+non-Limber_400+(2,1,1,1) (2,1,1,1) 10.4781 0.000761431 3 0.573163 0 0 0
-all_three+non-Limber_400+(3,1,1,1) (3,1,1,1) 0.00166848 0.000118731 0 0.645292 0 0 0
-all_three+non-Limber_400+(0,4,2,2) (0,4,2,2) 0.00888585 0.000118529 0 0.504486 1 1 0
-all_three+non-Limber_400+(0,8,2,2) (0,8,2,2) 0.00166563 0.000118551 0 0.456548 1 1 0
-all_three+non-Limber_400+(0,16,2,2) (0,16,2,2) 0.00164685 0.000118452 0 0.511688 1 1 0
-all_three+non-Limber_400+(4,1,1,1) (4,1,1,1) 0.00166021 0.000118712 0 0.768635 0 0 0
-all_three+non-Limber_400+(5,1,1,1) (5,1,1,1) 0.00165083 0.000118764 0 1.15804 0 0 0
-all_three+non-Limber_400+(6,1,1,1) (6,1,1,1) 0.00165077 0.000118688 0 1.88152 0 0 0
-all_three+non-Limber_400+(7,1,1,1) (7,1,1,1) 0.00165083 0.000118717 0 3.52447 0 0 0
-all_three+non-Limber_400+(7,3,3,3) (7,3,3,3) 0.00165091 0.000118718 0 9.18993 0 0 0
-all_three+non-Limber_400+(0,2,1,1) (0,2,1,1) 11.0743 0.00232803 4 0.486541 0 0 0
-all_three+non-Limber_400+(0,4,1,1) (0,4,1,1) 0.00882475 0.000122478 0 0.470277 1 1 1
-all_three+non-Limber_400+(0,8,1,1) (0,8,1,1) 0.00163946 0.000122522 0 0.533495 1 1 0
-all_three+non-Limber_600+(0,1,1,1) (0,1,1,1) 5.2592 0.0129886 8 0.603178 0 0 0
-all_three+non-Limber_600+(0,1,4,2) (0,1,4,2) 5.25917 0.012983 8 0.681954 0 0 0
-all_three+non-Limber_600+(0,1,2,2) (0,1,2,2) 5.25919 0.0129823 8 0.63541 0 0 0
-all_three+non-Limber_600+(0,1,4,4) (0,1,4,4) 5.25917 0.0129831 8 0.648833 0 0 0
-all_three+non-Limber_600+(0,2,4,2) (0,2,4,2) 11.0656 0.00182175 4 0.677374 0 0 0
-all_three+non-Limber_600+(1,1,1,1) (1,1,1,1) 28.3849 0.0122018 5 0.657619 0 0 0
-all_three+non-Limber_600+(1,1,2,2) (1,1,2,2) 28.385 0.012202 5 0.664995 0 0 0
-all_three+non-Limber_600+(2,1,1,1) (2,1,1,1) 10.4873 0.000160993 3 0.652011 0 0 0
-all_three+non-Limber_600+(3,1,1,1) (3,1,1,1) 0.000949155 1.81815e-05 0 0.874838 0 0 0
-all_three+non-Limber_600+(0,4,2,2) (0,4,2,2) 0.00831541 1.73025e-05 0 0.647326 1 1 0
-all_three+non-Limber_600+(0,8,2,2) (0,8,2,2) 0.000235629 1.72797e-05 0 0.685754 1 1 0
-all_three+non-Limber_600+(0,16,2,2) (0,16,2,2) 0.000219113 1.73571e-05 0 0.670568 1 1 0
-all_three+non-Limber_600+(4,1,1,1) (4,1,1,1) 0.000222111 1.75764e-05 0 1.0481 0 0 0
-all_three+non-Limber_600+(5,1,1,1) (5,1,1,1) 0.000214973 1.76012e-05 0 1.35996 0 0 0
-all_three+non-Limber_600+(6,1,1,1) (6,1,1,1) 0.000214741 1.75628e-05 0 2.21519 0 0 0
-all_three+non-Limber_600+(7,1,1,1) (7,1,1,1) 0.000214708 1.7568e-05 0 3.77403 0 0 0
-all_three+non-Limber_600+(7,3,3,3) (7,3,3,3) 0.000214721 1.75684e-05 0 10.2539 0 0 0
-all_three+non-Limber_600+(0,2,1,1) (0,2,1,1) 11.0664 0.00182212 4 0.588171 0 0 0
-all_three+non-Limber_600+(0,4,1,1) (0,4,1,1) 0.00834337 1.99065e-05 0 0.640411 1 1 0
-all_three+non-Limber_600+(0,8,1,1) (0,8,1,1) 0.00025692 1.9875e-05 0 0.692895 1 1 0
-all_three+non-Limber_800+(0,1,1,1) (0,1,1,1) 5.25859 0.0129285 8 0.735242 0 0 0
-all_three+non-Limber_800+(0,1,4,2) (0,1,4,2) 5.25857 0.0129279 8 0.922965 0 0 0
-all_three+non-Limber_800+(0,1,2,2) (0,1,2,2) 5.2586 0.0129269 8 0.798673 0 0 0
-all_three+non-Limber_800+(0,1,4,4) (0,1,4,4) 5.25857 0.0129279 8 0.968866 0 0 0
-all_three+non-Limber_800+(0,2,4,2) (0,2,4,2) 11.0696 0.00179714 4 0.819115 0 0 0
-all_three+non-Limber_800+(1,1,1,1) (1,1,1,1) 28.3915 0.0122025 5 0.907769 0 0 0
-all_three+non-Limber_800+(1,1,2,2) (1,1,2,2) 28.3915 0.0122026 5 0.977258 0 0 0
-all_three+non-Limber_800+(2,1,1,1) (2,1,1,1) 10.483 4.86857e-05 3 0.808901 0 0 0
-all_three+non-Limber_800+(3,1,1,1) (3,1,1,1) 0.000925015 3.65742e-07 0 1.12513 0 0 0
-all_three+non-Limber_800+(0,4,2,2) (0,4,2,2) 0.00836451 8.61002e-07 0 0.743589 1 1 0
-all_three+non-Limber_800+(0,8,2,2) (0,8,2,2) 6.74778e-05 2.35581e-07 0 0.745286 1 1 0
-all_three+non-Limber_800+(0,16,2,2) (0,16,2,2) 4.442e-06 1.40483e-07 0 0.758114 1 1 0
-all_three+non-Limber_800+(4,1,1,1) (4,1,1,1) 0.000115146 1.2223e-08 0 1.13012 0 0 0
-all_three+non-Limber_800+(5,1,1,1) (5,1,1,1) 8.21365e-06 6.10307e-09 0 1.63384 0 0 0
-all_three+non-Limber_800+(6,1,1,1) (6,1,1,1) 1.71289e-06 4.3029e-09 0 2.3196 0 0 0
-all_three+non-Limber_800+(7,1,1,1) (7,1,1,1) 1.30451e-06 2.30845e-11 0 4.4419 0 0 0
-all_three+non-Limber_800+(7,3,3,3) (7,3,3,3) 5.67512e-08 4.926e-12 0 11.3154 0 0 0
-all_three+non-Limber_800+(0,2,1,1) (0,2,1,1) 11.0695 0.00179802 4 0.78886 0 0 0
-all_three+non-Limber_800+(0,4,1,1) (0,4,1,1) 0.00836352 8.82923e-07 0 0.574414 1 1 0
-all_three+non-Limber_800+(0,8,1,1) (0,8,1,1) 6.73192e-05 3.15247e-07 0 0.752969 1 1 0
+all_three+non-Limber_400+(0,1,1,1) (0,1,1,1) 5.26164 0.0129979 8 0.612662 0 0 0
+all_three+non-Limber_400+(0,1,4,2) (0,1,4,2) 5.26165 0.0129925 8 0.708979 0 0 0
+all_three+non-Limber_400+(0,1,2,2) (0,1,2,2) 5.26166 0.012991 8 0.674415 0 0 0
+all_three+non-Limber_400+(0,1,4,4) (0,1,4,4) 5.26165 0.0129922 8 0.772433 0 0 0
+all_three+non-Limber_400+(0,2,4,2) (0,2,4,2) 11.0754 0.00233223 4 0.727581 0 0 0
+all_three+non-Limber_400+(1,1,1,1) (1,1,1,1) 28.4002 0.0122181 6 0.668768 0 0 0
+all_three+non-Limber_400+(1,1,2,2) (1,1,2,2) 28.4001 0.0122178 6 0.845024 0 0 0
+all_three+non-Limber_400+(2,1,1,1) (2,1,1,1) 10.4781 0.000761431 3 0.801943 0 0 0
+all_three+non-Limber_400+(3,1,1,1) (3,1,1,1) 0.00166848 0.000118731 0 1.11183 0 0 0
+all_three+non-Limber_400+(0,4,2,2) (0,4,2,2) 0.00888585 0.000118529 0 0.702744 1 1 0
+all_three+non-Limber_400+(0,8,2,2) (0,8,2,2) 0.00166563 0.000118551 0 0.701025 1 1 0
+all_three+non-Limber_400+(0,16,2,2) (0,16,2,2) 0.00164685 0.000118452 0 0.795772 1 1 0
+all_three+non-Limber_400+(4,1,1,1) (4,1,1,1) 0.00166021 0.000118712 0 1.31223 0 0 0
+all_three+non-Limber_400+(5,1,1,1) (5,1,1,1) 0.00165083 0.000118764 0 2.14345 0 0 0
+all_three+non-Limber_400+(6,1,1,1) (6,1,1,1) 0.00165077 0.000118688 0 4.22055 0 0 0
+all_three+non-Limber_400+(7,1,1,1) (7,1,1,1) 0.00165083 0.000118717 0 9.13672 0 0 0
+all_three+non-Limber_400+(7,3,3,3) (7,3,3,3) 0.00165092 0.000118718 0 28.2017 0 0 0
+all_three+non-Limber_400+(0,2,1,1) (0,2,1,1) 11.0743 0.00232803 4 0.607182 0 0 0
+all_three+non-Limber_400+(0,4,1,1) (0,4,1,1) 0.00882475 0.000122478 0 0.575979 1 1 1
+all_three+non-Limber_400+(0,8,1,1) (0,8,1,1) 0.00163946 0.000122522 0 0.661128 1 1 0
+all_three+non-Limber_600+(0,1,1,1) (0,1,1,1) 5.2592 0.0129886 8 0.786345 0 0 0
+all_three+non-Limber_600+(0,1,4,2) (0,1,4,2) 5.25917 0.012983 8 0.901924 0 0 0
+all_three+non-Limber_600+(0,1,2,2) (0,1,2,2) 5.25919 0.0129823 8 0.837337 0 0 0
+all_three+non-Limber_600+(0,1,4,4) (0,1,4,4) 5.25917 0.0129831 8 1.03286 0 0 0
+all_three+non-Limber_600+(0,2,4,2) (0,2,4,2) 11.0656 0.00182175 4 0.91724 0 0 0
+all_three+non-Limber_600+(1,1,1,1) (1,1,1,1) 28.3849 0.0122018 5 0.865614 0 0 0
+all_three+non-Limber_600+(1,1,2,2) (1,1,2,2) 28.385 0.012202 5 1.03415 0 0 0
+all_three+non-Limber_600+(2,1,1,1) (2,1,1,1) 10.4873 0.000160993 3 1.03234 0 0 0
+all_three+non-Limber_600+(3,1,1,1) (3,1,1,1) 0.000949155 1.81815e-05 0 1.38058 0 0 0
+all_three+non-Limber_600+(0,4,2,2) (0,4,2,2) 0.0083154 1.73025e-05 0 0.891538 1 1 0
+all_three+non-Limber_600+(0,8,2,2) (0,8,2,2) 0.00023563 1.72797e-05 0 0.873632 1 1 0
+all_three+non-Limber_600+(0,16,2,2) (0,16,2,2) 0.000219114 1.73571e-05 0 0.982347 1 1 0
+all_three+non-Limber_600+(4,1,1,1) (4,1,1,1) 0.000222111 1.75764e-05 0 1.59205 0 0 0
+all_three+non-Limber_600+(5,1,1,1) (5,1,1,1) 0.000214973 1.76012e-05 0 2.559 0 0 0
+all_three+non-Limber_600+(6,1,1,1) (6,1,1,1) 0.000214742 1.75628e-05 0 4.9635 0 0 0
+all_three+non-Limber_600+(7,1,1,1) (7,1,1,1) 0.000214709 1.7568e-05 0 11.1783 0 0 0
+all_three+non-Limber_600+(7,3,3,3) (7,3,3,3) 0.000214722 1.75684e-05 0 32.5729 0 0 0
+all_three+non-Limber_600+(0,2,1,1) (0,2,1,1) 11.0664 0.00182212 4 0.791241 0 0 0
+all_three+non-Limber_600+(0,4,1,1) (0,4,1,1) 0.00834337 1.99065e-05 0 0.789687 1 1 0
+all_three+non-Limber_600+(0,8,1,1) (0,8,1,1) 0.00025692 1.9875e-05 0 0.77027 1 1 0
+all_three+non-Limber_800+(0,1,1,1) (0,1,1,1) 5.25859 0.0129285 8 0.915926 0 0 0
+all_three+non-Limber_800+(0,1,4,2) (0,1,4,2) 5.25857 0.0129279 8 1.08577 0 0 0
+all_three+non-Limber_800+(0,1,2,2) (0,1,2,2) 5.2586 0.0129269 8 1.01955 0 0 0
+all_three+non-Limber_800+(0,1,4,4) (0,1,4,4) 5.25857 0.0129279 8 1.21377 0 0 0
+all_three+non-Limber_800+(0,2,4,2) (0,2,4,2) 11.0696 0.00179714 4 1.06099 0 0 0
+all_three+non-Limber_800+(1,1,1,1) (1,1,1,1) 28.3915 0.0122025 5 1.00123 0 0 0
+all_three+non-Limber_800+(1,1,2,2) (1,1,2,2) 28.3915 0.0122026 5 1.25845 0 0 0
+all_three+non-Limber_800+(2,1,1,1) (2,1,1,1) 10.483 4.86857e-05 3 1.25093 0 0 0
+all_three+non-Limber_800+(3,1,1,1) (3,1,1,1) 0.000925015 3.65742e-07 0 1.6564 0 0 0
+all_three+non-Limber_800+(0,4,2,2) (0,4,2,2) 0.00836451 8.61002e-07 0 1.05403 1 1 0
+all_three+non-Limber_800+(0,8,2,2) (0,8,2,2) 6.74778e-05 2.35582e-07 0 1.10061 1 1 0
+all_three+non-Limber_800+(0,16,2,2) (0,16,2,2) 4.442e-06 1.40483e-07 0 1.07743 1 1 0
+all_three+non-Limber_800+(4,1,1,1) (4,1,1,1) 0.000115146 1.22229e-08 0 1.88059 0 0 0
+all_three+non-Limber_800+(5,1,1,1) (5,1,1,1) 8.21365e-06 6.10307e-09 0 2.86363 0 0 0
+all_three+non-Limber_800+(6,1,1,1) (6,1,1,1) 1.71289e-06 4.30289e-09 0 5.53513 0 0 0
+all_three+non-Limber_800+(7,1,1,1) (7,1,1,1) 1.30451e-06 2.30845e-11 0 12.5635 0 0 0
+all_three+non-Limber_800+(7,3,3,3) (7,3,3,3) 5.67512e-08 4.926e-12 0 37.1609 0 0 0
+all_three+non-Limber_800+(0,2,1,1) (0,2,1,1) 11.0695 0.00179802 4 0.914644 0 0 0
+all_three+non-Limber_800+(0,4,1,1) (0,4,1,1) 0.00836352 8.82923e-07 0 0.945193 1 1 0
+all_three+non-Limber_800+(0,8,1,1) (0,8,1,1) 6.73192e-05 3.15247e-07 0 0.959019 1 1 0
 # selected: all three + non-Limber 400 + (0,4,1,1)

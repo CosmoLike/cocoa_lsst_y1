@@ -1,11 +1,11 @@
 # focused native selection: 3x2pt; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
 # rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
 # reference (7,2,2,2); finer (7,4,4,4)
-# projects/lsst_y1/tests/fisher_reference/lcdm_forecast/focused_native_3x2pt.npz pin 52e537d2567a6ea549dcb4500c8829c7a0327177902ed5966aef35cad51b1ee9
+# projects/lsst_y1/tests/fisher_reference/lcdm_forecast/focused_native_3x2pt.npz pin be1ec62f930ad48130161df62faf6ef4d7289f07256e697346b25975f73a0c63
 # MCMC setting before the selection: (0,1,1,1)
 # node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
-# reference to finer, largest delta chi2: 3x2pt_nla 1.19802e-11
-# reference to finer, largest delta chi2: 3x2pt_tatt 1.41325e-11
+# reference to finer, largest delta chi2: 3x2pt_nla 1.19805e-11
+# reference to finer, largest delta chi2: 3x2pt_tatt 1.71737e-11
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt path = '$ROOTDIR/projects/lsst_y1/tests/frozen/data'
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt data_file = 'lsst_y1_M1_GGL0.05.dataset'
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt accuracyboost = 1
@@ -13,6 +13,9 @@
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt nonlimber_accuracyboost = 1.0
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt nonlimber_zmax = 4.5
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt pk_z_refinement = 1
+# 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt pk_k_refinement = 1
+# 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt fastpt_refinement = 1
+# 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt lensing_efficiency_refinement = 1
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt nonlimber_tolerance_gg = 0.001
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt nonlimber_tolerance_gs = 0.0002
 # 3x2pt_nla setting likelihood lsst_y1.combo_3x2pt lmax_nonlimber = 225
@@ -103,6 +106,9 @@
 # 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt nonlimber_accuracyboost = 1.0
 # 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt nonlimber_zmax = 4.5
 # 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt pk_z_refinement = 1
+# 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt pk_k_refinement = 1
+# 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt fastpt_refinement = 1
+# 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt lensing_efficiency_refinement = 1
 # 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt nonlimber_tolerance_gg = 0.001
 # 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt nonlimber_tolerance_gs = 0.0002
 # 3x2pt_tatt setting likelihood lsst_y1.combo_3x2pt lmax_nonlimber = 225
@@ -186,11 +192,11 @@
 # 3x2pt_tatt setting theory camb extra_args lens_margin = 150
 # 3x2pt_tatt setting theory camb extra_args k_eta_fac = 2.5
 # 3x2pt_tatt setting theory camb extra_args lens_k_eta_reference = 18000.0
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_nla__7_2_2_2_-3fac8d9fdaab4dec.npz recomputed key 3fac8d9fdaab4dec76098ecdb9ce6d70ef2c4a276f80b85733a29dc4c633a572 (setting ca454e7af3d1468c, points 0e65e9a9fcf2f541, identity 47b47417695fe31f; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_nla__7_4_4_4_-ed83dd728a808fa2.npz recomputed key ed83dd728a808fa29e99681deeecca7e969087ddf01f18ce2c09f9d917b5e4c0 (setting 0c6b8cf51b433bfc, points 0e65e9a9fcf2f541, identity 47b47417695fe31f; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_tatt__7_2_2_2_-a22c3a81310ddc79.npz recomputed key a22c3a81310ddc79374b401bd8811b374fadda458a5b08dc555a680a7f6dcd0e (setting b5b1921daf5342d6, points 0e65e9a9fcf2f541, identity 19c58e0797fac13d; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_tatt__7_4_4_4_-b095ae5a1cdf6975.npz recomputed key b095ae5a1cdf69757e7d5af28c7472950e1ac226b1cb9967e606e8b83cf63700 (setting 8e43ca6eb14216d1, points 0e65e9a9fcf2f541, identity 19c58e0797fac13d; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_nla__7_2_2_2_-75067e3e57276f35.npz recomputed key 75067e3e57276f353caec76b1f4de64f5aeaaa24a10070d381ba5760cd4c4030 (setting 35febe2ff3ac7ba9, points cfd6d836e04fdbdd, identity 3266e6234bcad010; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_nla__7_4_4_4_-78ffe3fa47379837.npz recomputed key 78ffe3fa4737983750c3f64232f5e94db88c46b7fe186b50825465621562d920 (setting a85f331745c0779c, points cfd6d836e04fdbdd, identity 3266e6234bcad010; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_tatt__7_2_2_2_-551e36e0c30fdd38.npz recomputed key 551e36e0c30fdd383284a38c46c36328c1321c60bc27de431ddb968cb78f8a2f (setting cd756c7eeaab6ae4, points 8ec864e6eb0d3155, identity 3c849cb013482e75; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.combo_3x2pt_3x2pt_tatt__7_4_4_4_-ffc644d352fc4a1a.npz recomputed key ffc644d352fc4a1a2176e791c6ae5bbbbacefcb0417ae6706083c2615b47e0e6 (setting b1ab9115e0e36321, points 8ec864e6eb0d3155, identity 3c849cb013482e75; no stored entry with this key)
 # level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
 0 1 1 1 3x2pt_nla 0.00207577 0.00207575 3 yes
-0 1 1 1 3x2pt_tatt 0.00223717 0.00223715 3 yes
+0 1 1 1 3x2pt_tatt 0.00286632 0.00286634 127 yes
 # selected MCMC setting: (0,1,1,1)

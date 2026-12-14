@@ -1,11 +1,11 @@
 # focused native selection: shear; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
 # rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
 # reference (7,2,2,2); finer (7,4,4,4)
-# projects/lsst_y1/tests/fisher_reference/lcdm_forecast/focused_native_shear.npz pin 686adae91bba90b57673f56a5fc612587be16d537a4a91daa74f18a57c6fab2c
+# projects/lsst_y1/tests/fisher_reference/lcdm_forecast/focused_native_shear.npz pin c30615d0110cd786536a96382496c3afecedfea36df692cb7628a7df60dba29b
 # MCMC setting before the selection: (0,1,1,1)
 # node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
-# reference to finer, largest delta chi2: shear_nla 9.09901e-12
-# reference to finer, largest delta chi2: shear_tatt 1.05789e-11
+# reference to finer, largest delta chi2: shear_nla 9.09902e-12
+# reference to finer, largest delta chi2: shear_tatt 1.08196e-11
 # shear_nla setting likelihood lsst_y1.cosmic_shear path = '$ROOTDIR/projects/lsst_y1/tests/frozen/data'
 # shear_nla setting likelihood lsst_y1.cosmic_shear data_file = 'lsst_y1_M1_GGL0.05.dataset'
 # shear_nla setting likelihood lsst_y1.cosmic_shear accuracyboost = 1.0
@@ -13,6 +13,9 @@
 # shear_nla setting likelihood lsst_y1.cosmic_shear nonlimber_accuracyboost = 1.0
 # shear_nla setting likelihood lsst_y1.cosmic_shear nonlimber_zmax = 4.5
 # shear_nla setting likelihood lsst_y1.cosmic_shear pk_z_refinement = 1
+# shear_nla setting likelihood lsst_y1.cosmic_shear pk_k_refinement = 1
+# shear_nla setting likelihood lsst_y1.cosmic_shear fastpt_refinement = 1
+# shear_nla setting likelihood lsst_y1.cosmic_shear lensing_efficiency_refinement = 1
 # shear_nla setting likelihood lsst_y1.cosmic_shear nonlimber_tolerance_gg = 0.0001
 # shear_nla setting likelihood lsst_y1.cosmic_shear nonlimber_tolerance_gs = 0.0001
 # shear_nla setting likelihood lsst_y1.cosmic_shear lmax_nonlimber = 225
@@ -102,6 +105,9 @@
 # shear_tatt setting likelihood lsst_y1.cosmic_shear nonlimber_accuracyboost = 1.0
 # shear_tatt setting likelihood lsst_y1.cosmic_shear nonlimber_zmax = 4.5
 # shear_tatt setting likelihood lsst_y1.cosmic_shear pk_z_refinement = 1
+# shear_tatt setting likelihood lsst_y1.cosmic_shear pk_k_refinement = 1
+# shear_tatt setting likelihood lsst_y1.cosmic_shear fastpt_refinement = 1
+# shear_tatt setting likelihood lsst_y1.cosmic_shear lensing_efficiency_refinement = 1
 # shear_tatt setting likelihood lsst_y1.cosmic_shear nonlimber_tolerance_gg = 0.0001
 # shear_tatt setting likelihood lsst_y1.cosmic_shear nonlimber_tolerance_gs = 0.0001
 # shear_tatt setting likelihood lsst_y1.cosmic_shear lmax_nonlimber = 225
@@ -184,11 +190,11 @@
 # shear_tatt setting theory camb extra_args lens_margin = 150
 # shear_tatt setting theory camb extra_args k_eta_fac = 2.5
 # shear_tatt setting theory camb extra_args lens_k_eta_reference = 18000.0
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_nla__7_2_2_2_-c266ddcf1e649351.npz recomputed key c266ddcf1e64935143e26ab6f94777e09788effed2c53a0c87ed37257b40d341 (setting c4437b928f79ab5e, points 210ca71f82368004, identity 4ec3a7578cbe6858; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_nla__7_4_4_4_-4f73b4657597dd0c.npz recomputed key 4f73b4657597dd0c47fbc01260ccbcda55b5fcb29401ba2dba184fb9e0ac5af2 (setting 0e21d433240e0554, points 210ca71f82368004, identity 4ec3a7578cbe6858; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_tatt__7_2_2_2_-bb5d334e46d25af1.npz recomputed key bb5d334e46d25af1ece04e2c56add016941e51eeb32ee605b3a263f94019d717 (setting 715daf324ac1c485, points 210ca71f82368004, identity 66fcd291b7b80b88; no stored entry with this key)
-# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_tatt__7_4_4_4_-e9ff69ffa17274be.npz recomputed key e9ff69ffa17274be4dcfbb3eafc8f1ced104d03b5e665da923c22cde90f96738 (setting 0be4321aa9bd0312, points 210ca71f82368004, identity 66fcd291b7b80b88; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_nla__7_2_2_2_-d5330412c6b83dd6.npz recomputed key d5330412c6b83dd6b00325a85f2b0b5acc090f6e5806f57abae6a16fe489dca5 (setting ac05ae3bb19016d9, points 54d5d0e4f9856652, identity faa9d770e8284ef5; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_nla__7_4_4_4_-03713ee784ad8888.npz recomputed key 03713ee784ad88880b860b3d98786103bbdcc6d66c92f788f770211bb025ef8f (setting b10076aa83e11bc2, points 54d5d0e4f9856652, identity faa9d770e8284ef5; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_tatt__7_2_2_2_-750808baaa349b02.npz recomputed key 750808baaa349b0253d6af66013c56db1efc25de3034a0a6fb69ae80c211b38b (setting e564f6705a971498, points ee3903762d6e7c65, identity f9e85bb858e582fb; no stored entry with this key)
+# reference store: projects/lsst_y1/tests/data_vector/references/native_lsst_y1.cosmic_shear_shear_tatt__7_4_4_4_-8096aee94c88623f.npz recomputed key 8096aee94c88623fc76748ce22ccc95d4057a8844f172ad8dd95704c5fa1eec5 (setting 06489d700f20addb, points ee3903762d6e7c65, identity f9e85bb858e582fb; no stored entry with this key)
 # level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
 0 1 1 1 shear_nla 0.00148978 0.00148978 29 yes
-0 1 1 1 shear_tatt 0.00170953 0.00170953 29 yes
+0 1 1 1 shear_tatt 0.00174995 0.00174994 1458 yes
 # selected MCMC setting: (0,1,1,1)

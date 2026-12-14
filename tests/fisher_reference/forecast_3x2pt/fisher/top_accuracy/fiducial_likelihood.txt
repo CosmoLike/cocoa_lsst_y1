@@ -1,3 +1,3 @@
-CAMB Fisher reference: logL=-0.0014150726701609921; -2logL=0.0028301453403219842
+CAMB Fisher reference: logL=-0.0014150030358896757; -2logL=0.0028300060717793515
 This is the declared Fisher fiducial and theory; consult numerical_settings.txt for the runner's choices.
 It need not have zero residual against a synthetic vector made with another prescription.

@@ -3,68 +3,67 @@
 # CosmoLike keys: the selected row of cosmolike_postprocessing.json (all three + (0,4,1,1)); kmax_boltzmann and CAMB: the high candidate of the w0wa scan
 # setting, likelihood keys that differ from the MCMC setting: {"accuracyboost": 3, "integration_accuracy_ss": 4.0, "internal_accuracyboost": 2, "kmax_boltzmann": 40, "lmax": 200000}
 # setting, CAMB: AccuracyBoost 2, k_per_logint 50, kmax 50
-# setting sha256 (canonical JSON): 9de3a74eb8e8b78917b5455b57454690218a3222ef60eedb9a590f0ec7b1e1da
-# finer reference setting sha256 (canonical JSON): 3137fce387a28e7ab79f715d13282f5997b1a2c4c26bd59c14aebe383b3d8b9a
+# setting sha256 (canonical JSON): 9a7890931b594129e0472a9c54406d051ffa7e48e7fa34136c3605bc1a10a236
+# finer reference setting sha256 (canonical JSON): 9c17079eac0ac0ed2b8bf8a9884f811d7dc4d3dd1b13f9db52b58d7e7982d0d9
 # broad points: prior_25.txt sha256 712f170c48f5578eae12f52fdf459662b399a9463f4b53cb0e9536bd7f5c9202, rows sha256 e9451f66730c437c33540532c175bae1da9a0075ef864444374abe976a920d29
 # focused points: focused_25_joint.txt sha256 aec8bbfae116a569bfa7bd9e7c5e1dead824631d910e5c309141c8972b98bddb, rows sha256 5d56912a5eaf9adf879f61aa21717246233add8df7505ac92634e7e30aca0d83
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_high-179a3317d54c2b68.npz reused key 179a3317d54c2b687a9e725ea28b1d7d8a1eb3be74af1addf67a89bc3ae61987 (setting f9e4a0686676beea, points e6db52d4270b3d33, identity f5a0e01f25f1ddc9; the key, the file and the manifest digest match)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_finer-c5e41b440944112a.npz reused key 1d5004c988dd3ef183832ef30cca65c84695fc433c6784021c883cb70d72642a (setting 3137fce387a28e7a, points e6db52d4270b3d33, identity f5a0e01f25f1ddc9; the key, the file and the manifest digest match; row 10 passed its check with today's sources)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-9f960ba6db619fd1.npz reused key 9f960ba6db619fd17c037a7734b9a25031a5cb23f34354bfe2ef2283261148cc (setting 3137fce387a28e7a, points 150fb5dcbf43110a, identity f5a0e01f25f1ddc9; the key, the file and the manifest digest match)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-9f960ba6db619fd1.npz reused key 9f960ba6db619fd17c037a7734b9a25031a5cb23f34354bfe2ef2283261148cc (setting 3137fce387a28e7a, points 150fb5dcbf43110a, identity f5a0e01f25f1ddc9; the key, the file and the manifest digest match)
-# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_finer-c5e41b440944112a.npz reused key 1d5004c988dd3ef183832ef30cca65c84695fc433c6784021c883cb70d72642a (setting 3137fce387a28e7a, points e6db52d4270b3d33, identity f5a0e01f25f1ddc9; the key, the file and the manifest digest match; row 10 passed its check with today's sources)
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_high-6750beba4bfd315b.npz reused key 6750beba4bfd315b43ca0fba1170e485c928dbf2d32073e1a5d7ee614a16a693 (setting 29c63e23330dbeda, points e6db52d4270b3d33, identity 6564b936c8d9917a; the key, the file and the manifest digest match)
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_finer-db68cb0b29252abc.npz reused key db68cb0b29252abce35c3974f9311a11add078d270cb6f86321c9e9a5226cc03 (setting 9c17079eac0ac0ed, points e6db52d4270b3d33, identity 6564b936c8d9917a; the key, the file and the manifest digest match)
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-893e9bf5b32283dc.npz reused key 893e9bf5b32283dc693c20ccfa1459ee049ec3ea7422066fdc3f98107ca771e5 (setting 9c17079eac0ac0ed, points 150fb5dcbf43110a, identity 6564b936c8d9917a; the key, the file and the manifest digest match)
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_broad_finer-893e9bf5b32283dc.npz reused key 893e9bf5b32283dc693c20ccfa1459ee049ec3ea7422066fdc3f98107ca771e5 (setting 9c17079eac0ac0ed, points 150fb5dcbf43110a, identity 6564b936c8d9917a; the key, the file and the manifest digest match)
+# reference store: projects/lsst_y1/tests/data_vector/references/test_w0wa_accuracy_shear_lsst_y1.cosmic_shear_finer-db68cb0b29252abc.npz reused key db68cb0b29252abce35c3974f9311a11add078d270cb6f86321c9e9a5226cc03 (setting 9c17079eac0ac0ed, points e6db52d4270b3d33, identity 6564b936c8d9917a; the key, the file and the manifest digest match)
 # limit: delta chi2 < 0.2 at every point
-# broad: largest delta chi2 0.00537826, median 7.0104e-06, points >= 0.2: 0 of 25
+# broad: largest delta chi2 0.00537825, median 7.01036e-06, points >= 0.2: 0 of 25
 # focused: largest delta chi2 3.87319e-06, median 1.78085e-06, points >= 0.2: 0 of 25
-# time over the MCMC setting at the broad points (report only, 5 OpenMP threads): CosmoLike 5.06 (ratio of the means), CAMB 13.2 (median of the per-point ratios), CosmoLike + CAMB 13 (median of the per-point ratios)
-# rows kept from the previous record (same setting, finer reference and focused points): every focused row and the broad rows not in [1, 4, 5, 6, 9, 12, 13, 16, 19, 21]; their times come from that run
+# time over the MCMC setting at the broad points (report only, 5 OpenMP threads): CosmoLike 5.22 (ratio of the means), CAMB 13.3 (median of the per-point ratios), CosmoLike + CAMB 13.1 (median of the per-point ratios)
 # bank row delta_chi2 cosmolike_s camb_s
-broad 0 3.1238909588072235e-06 0.124569 19.7366
-broad 1 8.2023939104564116e-06 0.119589 18.8885
-broad 2 0.00026589162611526709 0.120997 19.6405
-broad 3 1.4995704359387088e-05 0.125161 15.2157
-broad 4 0.0045270312590493279 0.120789 17.073
-broad 5 0.00013617125851616047 0.121961 17.2969
-broad 6 3.0657712833929679e-06 0.119748 18.9994
-broad 7 5.5470861676689978e-06 0.118192 19.0043
-broad 8 3.7195135763224255e-06 0.12049 21.7894
-broad 9 1.3882527582509207e-06 0.121593 20.0794
-broad 10 7.0103979291744721e-06 0.124245 16.8064
-broad 11 1.0020622130833055e-05 0.122645 21.7121
-broad 12 4.7040591232988498e-06 0.1248 18.9264
-broad 13 2.8781089238947199e-06 0.119525 16.551
-broad 14 8.7027162273137201e-07 0.121967 18.9962
-broad 15 7.8030369231036462e-06 0.121575 17.1545
-broad 16 1.300162224817447e-06 0.123931 21.1524
-broad 17 7.0077893021562975e-06 0.12308 17.0507
-broad 18 2.1738962339560268e-05 0.123974 16.6437
-broad 19 0.0053782587880612451 0.116536 20.5255
-broad 20 0.00012029717352295896 0.121936 21.4948
-broad 21 3.5442438770201667e-06 0.114862 17.8876
-broad 22 6.1239157387425576e-05 0.120577 15.1788
-broad 23 1.1037341359857424e-06 0.12491 20.514
-broad 24 1.2718176818754866e-05 0.121345 17.7358
-focused 0 1.8555223789876192e-06 0.111046 19.7188
-focused 1 2.3370525547821948e-06 0.122774 22.2622
-focused 2 2.3122608777954496e-06 0.110746 19.9251
-focused 3 1.3104922833754017e-06 0.107214 18.7824
-focused 4 2.3367252276317503e-06 0.111197 20.2952
-focused 5 1.9521206658016551e-06 0.11072 16.9258
-focused 6 3.8731861380681759e-06 0.110129 23.5813
-focused 7 1.3941511168035338e-06 0.116651 18.0218
-focused 8 1.2425365016902934e-06 0.112391 18.6898
-focused 9 1.0359260604470832e-06 0.113781 20.6967
-focused 10 2.0480833635995297e-06 0.110792 21.0385
-focused 11 1.3340695041721927e-06 0.10859 18.6656
-focused 12 2.410599702587313e-06 0.10942 19.569
-focused 13 1.1934826533129054e-06 0.109172 19.6185
-focused 14 1.9229492444202674e-06 0.112348 17.1881
-focused 15 1.5820903824711548e-06 0.112515 17.0029
-focused 16 1.6833846251116896e-06 0.112391 17.6089
-focused 17 1.7808460354799117e-06 0.114795 19.9043
-focused 18 1.8925859327264187e-06 0.110483 20.6061
-focused 19 1.403778325032366e-06 0.112517 17.262
-focused 20 1.3692756928644489e-06 0.107982 19.6385
-focused 21 1.1593520102281427e-06 0.106131 19.6617
-focused 22 1.4904877825224617e-06 0.108174 18.1973
-focused 23 2.5589785883249674e-06 0.105941 20.8392
-focused 24 2.5707965119998705e-06 0.109804 20.2037
+broad 0 3.1239140165204745e-06 0.254757 35.0178
+broad 1 8.2023830642592056e-06 0.254866 33.4045
+broad 2 0.00026589227628680029 0.26009 34.9641
+broad 3 1.4995752291279647e-05 0.249542 27.0388
+broad 4 0.0045270323205207829 0.248866 30.5024
+broad 5 0.00013617081310784765 0.248904 30.5304
+broad 6 3.0657724618693543e-06 0.228272 33.6341
+broad 7 5.5470863075938355e-06 0.247031 33.9034
+broad 8 3.7196136941509623e-06 0.246597 38.754
+broad 9 1.3882527569584367e-06 0.237689 35.2115
+broad 10 7.0103555456060079e-06 0.249622 29.8761
+broad 11 1.0020713487162151e-05 0.262638 38.3031
+broad 12 4.7041609226207448e-06 0.254186 33.222
+broad 13 2.8781082958250877e-06 0.238755 29.3033
+broad 14 8.7030111846128004e-07 0.253786 33.7137
+broad 15 7.802976889364978e-06 0.225231 30.6721
+broad 16 1.3001657888533508e-06 0.240747 37.5091
+broad 17 7.0078304511499118e-06 0.232701 30.3079
+broad 18 2.1738716652765635e-05 0.237506 28.099
+broad 19 0.0053782543133382293 0.240299 34.8862
+broad 20 0.0001202970524619755 0.229532 35.9627
+broad 21 3.544216187658681e-06 0.238922 30.7845
+broad 22 6.1239139658039772e-05 0.231008 26.2258
+broad 23 1.1037348538931848e-06 0.236226 34.9007
+broad 24 1.2718463933661518e-05 0.223485 30.1833
+focused 0 1.8555191918654961e-06 0.235246 35.1493
+focused 1 2.336976538319985e-06 0.24949 39.6266
+focused 2 2.3122680235971396e-06 0.247441 35.3678
+focused 3 1.3104960305909565e-06 0.252724 33.4376
+focused 4 2.3367328493152183e-06 0.250414 36.1175
+focused 5 1.9520958116383245e-06 0.255647 30.214
+focused 6 3.8731899617896117e-06 0.254883 41.7747
+focused 7 1.3941372677000709e-06 0.242007 32.1951
+focused 8 1.2425348110500179e-06 0.246916 33.0203
+focused 9 1.0359605540741852e-06 0.224555 36.6773
+focused 10 2.0480845225866143e-06 0.241668 36.8459
+focused 11 1.3340692241862088e-06 0.233971 33.119
+focused 12 2.4106135588718431e-06 0.245661 34.6513
+focused 13 1.1934817132542839e-06 0.237483 34.6755
+focused 14 1.9229482228129598e-06 0.255814 30.8876
+focused 15 1.582069483546353e-06 0.246955 29.9935
+focused 16 1.6833814920814084e-06 0.256944 31.3519
+focused 17 1.7808496096684172e-06 0.247854 35.2775
+focused 18 1.8925858751836069e-06 0.220965 34.418
+focused 19 1.4037707513211357e-06 0.225557 28.7181
+focused 20 1.3692827495126319e-06 0.229085 33.0841
+focused 21 1.1593331559956188e-06 0.236329 33.0291
+focused 22 1.4904897767145582e-06 0.2482 30.5408
+focused 23 2.5590415874487824e-06 0.244874 35.2039
+focused 24 2.5707942217401032e-06 0.235731 33.841

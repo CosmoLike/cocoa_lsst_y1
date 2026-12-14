@@ -2,13 +2,13 @@ models=25
 seed=137
 limit=1.0
 effective emulator test bounds={'w': (-1.35, -0.01), 'As_1e9': (1.0000000000000002, 3.5), 'H0': (55.0, 84.99999999999999), 'omegam': (0.20000000000000004, 0.47499999999999987), 'ns': (0.89, 1.04), 'w0pwa': (-3.0, -0.7)}; omegabh2 < 0.035
-EMUL2 example=projects/lsst_y1/EXAMPLE_EMUL2_EVALUATE1.yaml; support cuts={'emulator_omegabh2_cap': 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf', 'emulator_ns_cap': 'lambda ns: 0.0 if ns <= 1.0625 else -np.inf', 'emulator_w_cap': 'lambda w: 0.0 if w >= -1.35 else -np.inf', 'emulator_w0pwa_cap': 'lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf'}; outside support (model_index)=[]
+EMUL2 example=projects/lsst_y1/tests/baseline_yamls/EXAMPLE_EMUL2_EVALUATE1.yaml; support cuts={'emulator_omegabh2_cap': 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf', 'emulator_ns_cap': 'lambda ns: 0.0 if ns <= 1.0625 else -np.inf', 'emulator_w_cap': 'lambda w: 0.0 if w >= -1.35 else -np.inf', 'emulator_w0pwa_cap': 'lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf'}; outside support (model_index)=[]
 sigma8 window (CAMB sigma8)=(0.6, 1.0)
 explicit parameter table=projects/lsst_y1/tests/fisher_reference/prior_25_joint.txt; seed unused
 mnu=0.06 eV; plain mead2020; CAMB extra_args={'halofit_version': 'mead2020', 'AccuracyBoost': 1.05, 'dark_energy_model': 'ppf', 'accurate_massive_neutrino_transfers': False, 'k_per_logint': 10, 'kmax': 10, 'lens_potential_accuracy': 1.0, 'nnu': 3.046, 'standard_neutrino_neff': 3.046, 'num_massive_neutrinos': 1, 'neutrino_hierarchy': 'degenerate', 'MassiveNuMethod': 'Nu_best', 'meffsterile': 0.0, 'TCMB': 2.7255, 'bbn_predictor': 'PRIMAT_Yp_DH_ErrorMC_2021.dat', 'Alens': 1.0, 'omk': 0.0, 'recombination_model': 'Recfast', 'reionization_model': 'TanhReionization', 'non_linear_model': 'Halofit', 'initial_power_model': 'InitialPowerLaw', 'lSampleBoost': 1.0, 'lAccuracyBoost': 1.0, 'DoLateRadTruncation': True, 'lens_margin': 150, 'k_eta_fac': 2.5, 'lens_k_eta_reference': 18000.0}
 CAMB reference; EMUL2 candidate uses emulated distances and spectra
 candidate_extra_args=None; native_selection=False
-use_emulator_switch=True; OMP_NUM_THREADS=4
+use_emulator_switch=True; OMP_NUM_THREADS=1
 external_modules/code/CAMB/camb/__init__.py 1f659f0faa743498883ca67ef3eed34ab10093757ecd044f791a760d8713c062
 external_modules/code/CAMB/camb/_command_line.py 85a509edfc8cc49ac04b13ef5e9e36588e0d30540ef7936ec4e7d060c1beb2db
 external_modules/code/CAMB/camb/_compilers.py 512ad25f4ec392ef307f908868be573b41b8f724bd230402b6509c298797c2ec
@@ -18,7 +18,7 @@ external_modules/code/CAMB/camb/baseconfig.py 6af3e204c323812789ff0ac379668e2181
 external_modules/code/CAMB/camb/bbn.py 879304e01c5df30eb38707e29ffc7cf7c6595f452a36382abcfbfca5189b78ec
 external_modules/code/CAMB/camb/bispectrum.py 5f4c8eb80d94fccad9ab56a8ce9f71801256ce2cfac947d6398a65cc4daa0b3d
 external_modules/code/CAMB/camb/camb.py 51db464a9d582fc54b5d34c98f4b252b7b949c19408797ea18f94476959d238c
-external_modules/code/CAMB/camb/camblib.so 95870be73431b52665681394ca72594df5d812cf5e6f0485bbdfc940f18343ca
+external_modules/code/CAMB/camb/camblib.so 6fc7517c1d98b7f1ef449c630db7b47daf91dd0927bd4428d5c2ee19b28b3dc6
 external_modules/code/CAMB/camb/constants.py 43e40ba181fc88a033e851f0ee86a345777b9bb2437bb09e84261d8acd28090d
 external_modules/code/CAMB/camb/correlations.py ea4d56f2fa606d7d13ac9e8ce3fe7017547b171b47ba2fc7cb9b1723b0d57d64
 external_modules/code/CAMB/camb/dark_energy.py 1eee14318eb9de8f74c3194660dc64b286a9cafafbfbb43ab6c5660c51e686d4
@@ -61,29 +61,29 @@ projects/lsst_y1/data/lsst_y1_lens.nz dcdd1b15476287ffdd7091d605a684ac2c7807728a
 projects/lsst_y1/data/lsst_y1_source.nz de0bd0ee395ade11ca08af7fbee3b414528ff4c628fda8c56a1da76befe995f8
 projects/lsst_y1/data/lsst_y1_theory.modelvector d04d8bfcd1b295af3110321846f43ba3098d755bb7611865a3e4d0ddff6258a9
 projects/lsst_y1/data/pca.txt 52b50538e307c1ee8787266fc022dc9366c75b3a92045ddd01c455a4d0d75de5
-projects/lsst_y1/interface/cosmolike_lsst_y1_interface.so f829033d693eff152c885308030089f8d9dc0114c8cfd0b10d5bc581752a11c5
+projects/lsst_y1/interface/cosmolike_lsst_y1_interface.so 521e13177c93317cc864bd65652f45a400d022ac77eea8c54e53a0897e1d48df
 projects/lsst_y1/likelihood/__init__.py fb3a82e10bccf30cbffa165d054363cd0f902debae758b8524b120e0ff375b0f
-projects/lsst_y1/likelihood/_cosmolike_prototype_base.py aee32994b460a5777b2bb9ca8daf97d2c72a0bc03e35d7c7c567c70bf01872c5
+projects/lsst_y1/likelihood/_cosmolike_prototype_base.py 42de0941776ce0581f03220dbe610cf0de1b80dbaddc4ad457a0159be332e9c3
 projects/lsst_y1/likelihood/combo_2x2pt.py 005f073643078e120e01520115e81d56860460933b4f5ce34636f709bcfbfabe
-projects/lsst_y1/likelihood/combo_2x2pt.yaml 65c68bcb458392772be487eccfd9d98a97ef58b79e7b8b185036c0095aebbf6d
+projects/lsst_y1/likelihood/combo_2x2pt.yaml a58dbff5963ad43ea4bb3720e143ff66a9e2733d29c4170826b2d0cd77015d92
 projects/lsst_y1/likelihood/combo_3x2pt.py ff8d271afd05fe436b65e32345e8aa9f01b162fa18c2a235c62af4b398b8cb89
-projects/lsst_y1/likelihood/combo_3x2pt.yaml 3c9e360c2c1fbd0c5eb3bf56e3bcd0047cd2be4a828830b856a56b304264c685
+projects/lsst_y1/likelihood/combo_3x2pt.yaml 60922833f08ab2e83a51bbbb073157eff222ef5c772053912e8a687b8aa84b27
 projects/lsst_y1/likelihood/combo_xi_gg.py 5135a594c77d0203874f6b36eddf09c74e3222edb194a339e485e52258a5453a
-projects/lsst_y1/likelihood/combo_xi_gg.yaml 166a2a502e8a8cdbee8358cacb2e86d23c94a7dc5efb5acb6af811be71ae9bdc
+projects/lsst_y1/likelihood/combo_xi_gg.yaml b3dd29f55b72d7a435eb2c39838a01cfc55047f5ecb9732bb81c5397d37ecc41
 projects/lsst_y1/likelihood/combo_xi_ggl.py 5a16c710132f43c229ff3c14be8ebf4456ef94b5fe4e943d4e3a1b29ad436acc
-projects/lsst_y1/likelihood/combo_xi_ggl.yaml 8384b823b7300d002a4c6b026e446f539808e4b372d2e28c99fc4424248074f2
+projects/lsst_y1/likelihood/combo_xi_ggl.yaml 347101bfb5515060d7d03ab0b55f854d31ded7509b23f909e89591b5e78b775b
 projects/lsst_y1/likelihood/cosmic_shear.py 535b71eab9514012c9fe3458b12fc2549189810579a12656cab90c00fdadb51a
-projects/lsst_y1/likelihood/cosmic_shear.yaml 8cdc237ad8ec69c803646c200e43daacf00c803f6a9119da2a923e9bb1606817
+projects/lsst_y1/likelihood/cosmic_shear.yaml 5ac0be15dacc1d4dbaf90fa68462b132e1a223bf56ba561b5591bb78bc38afb0
 projects/lsst_y1/likelihood/params_lens.yaml 7affe9ec9ced091ececd6a720ab6f800f11e681f19644c4cc268b24a71fc8ac8
 projects/lsst_y1/likelihood/params_source.yaml b3be088d881118f266c5edf827f9e59e252e477e8f954aa6658fdb0496deab0d
 # record only, not compared on resume:
-projects/lsst_y1: ad99e6cd515e460e4050aed5d32b207b2610fd90
-external_modules/code/cosmolike_core: dfa4fed4b68bf9d277d5905f5dcfa3aae8e091d7
-external_modules/code/emulators/emultrf: 38e859e056b966e43234db6e763ca1cb339298c5
-external_modules/data/emultrf: 456caf6147f57d027ee2deadd0900b2e53b5a66e
+projects/lsst_y1: 6693d6f6d5bd97481e3f8ff3c932623db381ff3d
+external_modules/code/cosmolike_core: 8ad5483d8eeb09313d27ed7d3da427bde807a6c3
+external_modules/code/emulators/emultrf: f09020de1e4f1f4a63b2a8981a904fb0bef7f932
+external_modules/data/emultrf: be88a8b75f31e3bfe178819a8bbc10245c9d4f62
 external_modules/code/cosmolike_core/shared_test_units/__init__.py 225f5ec75b8f1756960deb9410b9998739c73cb13d938590769ba2473dcbc374
-external_modules/code/cosmolike_core/shared_test_units/harness.py eedc8157abe3266446fbd66f3c2b8811ae752cdb40be3577d122d4073b7d7ad3
-external_modules/code/cosmolike_core/shared_test_units/common.py 3e3bf1d2e753a603119396775c74a7eeec9721cda8c2999ec37ad5f9cf249752
-external_modules/code/cosmolike_core/shared_test_units/fisher.py eca81f9ee01bc0afb785b78f9efafc3518ccc5a64054478bc9bd25a08ea8461c
-external_modules/code/cosmolike_core/shared_test_units/emulator.py 2d1aa1454a3510c0b9a1dce7f4e0c237bf971890ad859e2ccd0391f9962216f4
-projects/lsst_y1/EXAMPLE_EMUL2_EVALUATE1.yaml 35c773475c4f3d5caa1ff3b73c6c80ca14789e97ae2981927bf83a47cdaa0baf
+external_modules/code/cosmolike_core/shared_test_units/harness.py 26a55db1dab1b94b4d80d75dfa5781b7373b0a497f08690f8482fee1abbf1d96
+external_modules/code/cosmolike_core/shared_test_units/common.py 03815ee90122ed35f5448b95e280550d96ea35f207283a4bc479b8d0ea7249ae
+external_modules/code/cosmolike_core/shared_test_units/fisher.py 7186201ddaca7b96fd833213a52ffdf666efd09b2a929abf43a29dda528c8fb5
+external_modules/code/cosmolike_core/shared_test_units/emulator.py 4428c63205dcda84db494efc0e9e2fd3b94e057ac3c579130567bd908a0fb027
+projects/lsst_y1/tests/baseline_yamls/EXAMPLE_EMUL2_EVALUATE1.yaml 3f2177726bab04ee674988aff1c29a00eefb6afa885d06b906fab774249fa8b7
