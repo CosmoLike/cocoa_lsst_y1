@@ -7,7 +7,8 @@ LCDM postprocessing setting in every key. This script scores it at the 25
 broad and 25 focused w0wa points with
 delta chi2 = (d - d_finer)^T C^-1 (d - d_finer) against the stored "finer"
 reference (it never recomputes a reference), and times the MCMC setting
-at the broad points for the time ratios (reported only).
+at the broad points for the time ratios (reported only). With --mpi,
+each broad point stays on one rank for both measurements.
 
 Output: w0wa_accuracy/<probe>/table1_postprocessing.txt.
 
@@ -114,8 +115,79 @@ def old_record_rows(path, setting_sha, finer_sha, focused_sha):
     return rows
 
 
-def score(probe, output_root, work_root, dry_run, old_table=None):
+def measure_table(
+    probe,  # shear or 3x2pt
+    points,  # ordered broad and focused point lists
+    evaluated,  # indices that need new postprocessing predictions
+    setting,  # combined postprocessing controls
+    baseline,  # ΛCDM MCMC controls used for the time ratios
+    work,  # directory of evaluation files
+    mpi_comm,  # optional communicator
+):
+    """Time both broad predictions on the same rank and restore point order.
+
+    Each group uses its original warm-up and its own model. A partial
+    refresh retains the original broad point numbers for rank assignment.
+    Only rank zero needs the assembled vectors, masks and times.
+    """
+    size = 1 if mpi_comm is None else mpi_comm.Get_size()
+    groups = 2 if evaluated["focused"] else 1
+    broad_ranks = accuracy.paired_owners(
+        count=len(points["broad"]),
+        size=size,
+        groups=groups,
+    )
+    jobs = []
+    owners = []
+    names = []
+    for bank in ("broad", "focused"):
+        if not evaluated[bank]:
+            continue
+        indices = evaluated[bank]
+        ranks = broad_ranks
+        if bank == "focused":
+            ranks = accuracy.paired_owners(
+                count=len(points[bank]),
+                size=size,
+                group=1,
+                groups=groups,
+            )
+        names.append(bank)
+        jobs.append({
+            "probe": probe,
+            "setting": setting,
+            "rows": [points[bank][i] for i in indices],
+            "target": work / f"table1_post_{bank}.npz",
+        })
+        owners.append([ranks[i] for i in indices])
+    jobs.append({
+        "probe": probe,
+        "setting": baseline,
+        "rows": points["broad"],
+        "target": work / "table1_mcmc_broad.npz",
+    })
+    owners.append(broad_ranks)
+    results = accuracy.evaluate_pairs(
+        jobs=jobs,
+        owners=owners,
+        mpi_comm=mpi_comm,
+    )
+    if results is None:
+        return None, None
+    measured = dict(zip(names, results[:-1], strict=True))
+    return measured, results[-1]
+
+
+def score(
+    probe,  # shear or 3x2pt
+    output_root,  # directory of each probe's records
+    work_root,  # directory of temporary evaluations
+    dry_run,  # verify inputs only
+    old_table=None,  # optionally reuse previously measured rows
+    mpi_comm=None,  # distribute complete point pairs
+):
     """Evaluate and score the Table 1 setting of one probe; write its record."""
+    root = mpi_comm is None or 0 == mpi_comm.Get_rank()
     # Step 1: the w0wa example, the ladder, the finer reference and the
     # certified point banks, exactly as the w0wa scan builds them.
     info, like = accuracy.configuration(probe)
@@ -127,7 +199,8 @@ def score(probe, output_root, work_root, dry_run, old_table=None):
     # setting in every key, so it also serves LCDM chains.
     floor = accuracy.lcdm_post_floor(probe)
     problems = accuracy.lcdm_floor_problems(setting["likelihood"], floor)
-    print(f"{probe} LCDM postprocessing floor: {floor}", flush=True)
+    if root:
+        print(f"{probe} LCDM postprocessing floor: {floor}", flush=True)
     # CAMB: no key below the LCDM example's, and the k range CAMB computes
     # no smaller. Cobaya's CAMB runs to the larger of the k the likelihood
     # asks for (kmax_boltzmann x accuracyboost) and extra_args kmax.
@@ -168,28 +241,37 @@ def score(probe, output_root, work_root, dry_run, old_table=None):
     # The keys are those of accuracy.stored_references; the lookup asks
     # for a row check (check=True) of an entry computed with older sources.
     from shared_test_units import reference_store
-    store = reference_store.open_store(tests_dir=accuracy.TESTS, producer=__file__)
-    stored = accuracy.stored_references(probe, like, ladder, finer, points, store)
-    labels = {"broad": "broad_finer", "focused": "finer"}
-    for rows, label in labels.items():
-        entry = reference_store.lookup(context=store, key=stored[label]["key"],
-                                       check=True)
-        stored[label]["entry"] = entry
-        if entry is None:
-            raise ValueError(f"The reference store holds no {label} reference for the "
-                             f"current computation ({stored[label]['key']['reason']}); "
-                             "run test_w0wa_accuracy.py --run first")
-        print(f"{probe} {rows} reference ({label}): {entry['file']}, row check "
-              f"{'pending' if entry['check_pending'] else 'not needed'}", flush=True)
-    # the likelihood keys of the setting that differ from the MCMC setting
-    base = dict(ladder)["base"]["likelihood"]
-    changed = {}
-    for key, value in setting["likelihood"].items():
-        if base.get(key) != value:
-            changed[key] = value
-    print(f"{probe} Table 1 setting, likelihood keys that differ from MCMC: {changed}; "
-          f"CAMB AccuracyBoost {setting['camb']['AccuracyBoost']}, k_per_logint "
-          f"{setting['camb']['k_per_logint']}, kmax {setting['camb']['kmax']}", flush=True)
+    problem = None
+    try:
+        if root:
+            store = reference_store.open_store(tests_dir=accuracy.TESTS, producer=__file__)
+            stored = accuracy.stored_references(probe, like, ladder, finer, points, store)
+            labels = {"broad": "broad_finer", "focused": "finer"}
+            for rows, label in labels.items():
+                entry = reference_store.lookup(context=store, key=stored[label]["key"],
+                                               check=True)
+                stored[label]["entry"] = entry
+                if entry is None:
+                    raise ValueError(f"The reference store holds no {label} reference for the "
+                                     f"current computation ({stored[label]['key']['reason']}); "
+                                     "run test_w0wa_accuracy.py --run first")
+                print(f"{probe} {rows} reference ({label}): {entry['file']}, row check "
+                      f"{'pending' if entry['check_pending'] else 'not needed'}", flush=True)
+            # the likelihood keys of the setting that differ from the MCMC setting
+            base = dict(ladder)["base"]["likelihood"]
+            changed = {}
+            for key, value in setting["likelihood"].items():
+                if base.get(key) != value:
+                    changed[key] = value
+            print(f"{probe} Table 1 setting, likelihood keys that differ from MCMC: {changed}; "
+                  f"CAMB AccuracyBoost {setting['camb']['AccuracyBoost']}, k_per_logint "
+                  f"{setting['camb']['k_per_logint']}, kmax {setting['camb']['kmax']}", flush=True)
+    except Exception as error:
+        problem = f"Table 1 inputs for {probe}: {error}"
+    if mpi_comm is not None:
+        problem = mpi_comm.bcast(problem, root=0)
+    if problem is not None:
+        raise ValueError(problem)
     # The committed record (the default --output) holds the time ratios
     # of Table 1, so it is written only at the timing count.
     from shared_test_units.common import TIMING_OMP_THREADS
@@ -228,16 +310,20 @@ def score(probe, output_root, work_root, dry_run, old_table=None):
                 kept[("broad", index)] = old_rows[("broad", old_points.index(point))]
             else:
                 evaluated["broad"].append(index)
-        print(f"{probe}: {len(kept)} rows kept from the record; broad rows evaluated: "
-              f"{evaluated['broad']}", flush=True)
-    measured = {}
-    for rows in ("broad", "focused"):
-        if evaluated[rows]:
-            measured[rows] = accuracy.evaluate(
-                probe, setting, [points[rows][index] for index in evaluated[rows]],
-                work / f"table1_post_{rows}.npz")
-    mcmc = accuracy.evaluate(probe, dict(ladder)["base"], points["broad"],
-                             work / "table1_mcmc_broad.npz")
+        if root:
+            print(f"{probe}: {len(kept)} rows kept from the record; broad rows evaluated: "
+                  f"{evaluated['broad']}", flush=True)
+    measured, mcmc = measure_table(
+        probe=probe,
+        points=points,
+        evaluated=evaluated,
+        setting=setting,
+        baseline=dict(ladder)["base"],
+        work=work,
+        mpi_comm=mpi_comm,
+    )
+    if not root:
+        return
 
     # Step 4: delta chi2 against the stored finer reference. A pending
     # entry first passes the row check: the finer setting computed again
@@ -356,12 +442,27 @@ if __name__ == "__main__":
     parser.add_argument("--probe", choices=tuple(accuracy.PROBES), required=True)
     parser.add_argument("--output", type=Path, default=accuracy.OUTPUT)
     parser.add_argument("--work", type=Path, default=accuracy.WORK,
-                        help="Folder of the evaluation files (default chains/w0wa_accuracy)")
+                        help="Evaluation files under the run or chains/w0wa_accuracy")
     parser.add_argument("--dry-run", action="store_true",
                         help="Build the setting and look up the references only")
     parser.add_argument("--reuse-rows-from", type=Path, default=None,
                         help="previous broad bank (prior_25.txt): keep the rows of the "
                              "existing record whose point is unchanged")
+    parser.add_argument("--mpi", action="store_true",
+                        help="Share postprocessing points across MPI ranks")
     arguments = parser.parse_args()
-    score(arguments.probe, arguments.output, arguments.work, arguments.dry_run,
-          arguments.reuse_rows_from)
+    comm = None
+    if arguments.mpi:
+        from mpi4py import MPI
+        comm = MPI.COMM_WORLD
+    elif any(1 < int(os.environ.get(key, "1")) for key in (
+            "OMPI_COMM_WORLD_SIZE", "PMI_SIZE", "PMIX_SIZE", "MV2_COMM_WORLD_SIZE")):
+        parser.error("Use --mpi when launching the Table 1 check on multiple ranks")
+    score(
+        probe=arguments.probe,
+        output_root=arguments.output,
+        work_root=arguments.work,
+        dry_run=arguments.dry_run,
+        old_table=arguments.reuse_rows_from,
+        mpi_comm=comm,
+    )

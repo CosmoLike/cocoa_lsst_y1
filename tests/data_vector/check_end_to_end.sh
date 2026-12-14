@@ -11,7 +11,7 @@
 #
 #   source projects/lsst_y1/tests/data_vector/check_end_to_end.sh
 #
-# It writes only into projects/lsst_y1/chains/mpi_accuracy/check-<date>/;
+# It writes only into projects/lsst_y1/chains/data_vector_tests/check-<date>/;
 # each check writes logs/check-<n>.log there.
 # ------------------------------------------------------------------------------
 
@@ -112,11 +112,11 @@ FIGURES_DIR="${DATA_VECTOR_DIR:?}/figures"
 CORE_DIR="external_modules/code/cosmolike_core"
 
 # Each check run keeps its own logs, even within the same minute.
-CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy/check-$(date +%m%d-%H%M)"
+CHECK_DIR="${PROJECT_DIR:?}/chains/data_vector_tests/check-$(date +%m%d-%H%M)"
 CHECK_COUNT=1
 while [ -e "${CHECK_DIR:?}" ]; do
   CHECK_COUNT=$((CHECK_COUNT + 1))
-  CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy/check-$(date +%m%d-%H%M)"
+  CHECK_DIR="${PROJECT_DIR:?}/chains/data_vector_tests/check-$(date +%m%d-%H%M)"
   CHECK_DIR="${CHECK_DIR}-${CHECK_COUNT}"
 done
 

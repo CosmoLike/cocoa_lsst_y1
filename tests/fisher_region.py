@@ -668,7 +668,7 @@ def publish_run(run):
     result with git diff before committing.
 
     Arguments:
-      run = the run folder (chains/mpi_accuracy/<run>).
+      run = the run folder (chains/data_vector_tests/<run>).
 
     Returns:
       0 when the records were published.

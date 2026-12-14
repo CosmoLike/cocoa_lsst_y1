@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 # run_end_to_end.sh: the lsst_y1 end-to-end test run. It runs every step of
 # tests/data_vector/README.md in a fixed order and writes only into
-# projects/lsst_y1/chains/mpi_accuracy/<run>/.
+# projects/lsst_y1/chains/data_vector_tests/<run>/.
 #
 # Sourced, never executed, from the Cocoa/ folder, after
 # `source start_cocoa.sh` and the thread exports of Step two of "Running
@@ -59,7 +59,7 @@
 #     (`|| { error ...; return 1; }`). A test's call only warns
 #     (`|| warning ...`): its failure is recorded in summary.txt and the
 #     run goes on.
-#   - run folder: the folder chains/mpi_accuracy/<run>/ that holds
+#   - run folder: the folder chains/data_vector_tests/<run>/ that holds
 #     everything one run writes: logs/ (the output of each step),
 #     progress.txt (the state of each step), yamls/ (the working
 #     copies), tests/ (the run's copy of the published records) and
@@ -555,7 +555,7 @@ CORE_DIR="external_modules/code/cosmolike_core"
 # only the last ones. Each step also appends its output to its own file,
 # logs/NAME.log, so after a failure the user opens that one file and
 # reads what the failing step printed, even after the run has ended.
-OUTPUT_ROOT="${PROJECT_DIR:?}/chains/mpi_accuracy"
+OUTPUT_ROOT="${PROJECT_DIR:?}/chains/data_vector_tests"
 
 mkdir -p "${OUTPUT_ROOT:?}" || { error "MKDIR ${OUTPUT_ROOT}"; return 1; }
 

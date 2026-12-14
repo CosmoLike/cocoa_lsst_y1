@@ -241,9 +241,10 @@ evaluation relative to the MCMC settings. For the w0waCDM columns, each
 of the 25 broad w0wa points is timed once, in the same evaluations
 that give its Δχ² (CosmoLike: the ratio of the mean times; CAMB and the
 total: the median of the per-point ratios; five OpenMP threads). The
-ΛCDM ratios are approximate, from the one timed call of Table 17. The
-times are reported only; no setting is chosen by them. The table concerns numerical
-accuracy only: the columns keep the physics of the baseline copies
+ΛCDM ratios are approximate, from the one timed call of Table 17.
+Each broad w0wa point stays on the same MPI rank for the MCMC and
+postprocessing measurements. Table 1 reports these ratios for comparison.
+The columns keep the physics of the baseline copies
 (HMCode2020 for the nonlinear matter power and $`N_{\rm eff}=3.046`$),
 and the tests do not decide which physical prescription is better; the section
 [HMCode2020 and EuclidEmulator2](#halofit_ee2) reports how much such a
@@ -1830,13 +1831,15 @@ The configurations:
 - that setting with all of them raised together;
 - the reference.
 
-Each configuration is evaluated twice, with five OpenMP threads (or
+Each timed configuration is evaluated twice, with five OpenMP threads (or
 every core of a machine with fewer) and one BLAS thread. The first evaluation gives its
 $`\Delta\chi^2`$ and also pays the one-time costs (the first CAMB
 call, the CosmoLike tables). The second, at a different fixed point, 
 is the timed one (to avoid caching). No $`\Delta\chi^2`$ is
-computed at the timed point. The times are reported only; no
-setting is chosen by them.
+computed at the timed point. One rank measures both the MCMC and
+postprocessing integration settings. Other ranks take independent
+configurations. The finer grid needs only the accuracy point unless
+it becomes the timed reference. These times are reported only.
 
 **Table 17.** The configurations of the search scored against the
 search's reference and finer reference, with the full and CosmoLike
@@ -2361,9 +2364,10 @@ comparable between runs.
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
 
-The Fisher points are committed inputs. Stage 6 measures the paired
-times on one rank before scoring each probe. The scoring ranks share
-one set of measurements from this run.
+The Fisher points are committed inputs. Stage 6 times cosmic shear and
+3×2pt together. For each point, the same MPI rank measures the baseline
+and the stricter candidates at both w0wa and the corresponding ΛCDM
+coordinates. The scoring ranks share the ordered measurements from this run.
 
 **Step :one:**: Redraw Figure 10 from the saved points.
 
@@ -2394,7 +2398,8 @@ afresh at each point.
 For standalone tests, use the commands below in order for each probe.
 After a warm-up, `--retime` measures CosmoLike and CAMB separately
 at ten changing w0wa points and at their ΛCDM counterparts.
-Use five OpenMP threads for timing (or all cores on a smaller machine).
+Each rank warms up each model before it times its assigned points.
+Use five OpenMP threads per rank for timing (or all cores on a smaller machine).
 
 ```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --preflight
@@ -2452,7 +2457,8 @@ the same `--output`.
 **Where the paired times go** <a name="w0wa_timing_refresh"></a>
 
 The end-to-end run keeps `w0wa_timings/<probe>/timing.json` in its run
-folder for scoring and resume. Standalone commands use
+folder for scoring and resume. It writes the temporary vectors to
+`w0wa_accuracy/<probe>/` in that same folder. Standalone commands use
 `projects/lsst_y1/chains/w0wa_accuracy/<probe>/timing.json` by default.
 If you set `--work`, use the same folder for timing and scoring. These
 measurements stay out of Git. Publication keeps the scientific results.
@@ -4112,7 +4118,7 @@ The run writes its records, figures and new stored references into
 `recommended_settings.tsv`, the settings in which the working copies
 differ from the baseline yamls.
 
-Results go to `projects/lsst_y1/chains/mpi_accuracy/<job id>/`, where
+Results go to `projects/lsst_y1/chains/data_vector_tests/<job id>/`, where
 `summary.txt` lists every step with status and time. Resume an
 interrupted run with `--resume`. The apply and publish commands,
 `progress.txt` and redraw commands are in the appendix section
@@ -4129,14 +4135,14 @@ results without the cluster. On the cluster, from the activated `Cocoa/`
 folder, pack the run folder and print its checksum:
 
 ```bash
-tar -C projects/lsst_y1/chains/mpi_accuracy -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID && sha256sum lsst_y1_run_JOB_ID.tar.gz
+tar -C projects/lsst_y1/chains/data_vector_tests -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID && sha256sum lsst_y1_run_JOB_ID.tar.gz
 ```
 
 The run's copy of the reference store is needed only to resume the run.
 To leave it out of a smaller archive:
 
 ```bash
-tar -C projects/lsst_y1/chains/mpi_accuracy --exclude='*/data_vector/references' -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID
+tar -C projects/lsst_y1/chains/data_vector_tests --exclude='*/data_vector/references' -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID
 ```
 
 On the laptop, from the activated `Cocoa/` folder, copy the archive
@@ -4152,10 +4158,10 @@ shasum -a 256 lsst_y1_run_JOB_ID.tar.gz
 ```
 
 ```bash
-mkdir -p projects/lsst_y1/chains/mpi_accuracy && tar -C projects/lsst_y1/chains/mpi_accuracy -xzf lsst_y1_run_JOB_ID.tar.gz
+mkdir -p projects/lsst_y1/chains/data_vector_tests && tar -C projects/lsst_y1/chains/data_vector_tests -xzf lsst_y1_run_JOB_ID.tar.gz
 ```
 
-The run is then at `projects/lsst_y1/chains/mpi_accuracy/JOB_ID/`, where
+The run is then at `projects/lsst_y1/chains/data_vector_tests/JOB_ID/`, where
 the commands below read it. Git does not track `chains/`.
 
 ### Applying a report after the run
@@ -4168,7 +4174,7 @@ and into the w0wa MCMC examples. It never writes `tests/baseline_yamls/`.
 Run it only if you decide to adopt the selection.
 
 ```bash
-python projects/lsst_y1/tests/data_vector/apply_selected_settings.py --from-report projects/lsst_y1/chains/mpi_accuracy/JOB_ID/recommended_settings.tsv --change-log projects/lsst_y1/chains/mpi_accuracy/JOB_ID/yaml_changes.tsv
+python projects/lsst_y1/tests/data_vector/apply_selected_settings.py --from-report projects/lsst_y1/chains/data_vector_tests/JOB_ID/recommended_settings.tsv --change-log projects/lsst_y1/chains/data_vector_tests/JOB_ID/yaml_changes.tsv
 ```
 
 **Review the yaml changes before you commit.**
@@ -4184,7 +4190,7 @@ The published records under `tests/` change only when a developer
 publishes a run:
 
 ```bash
-source projects/lsst_y1/tests/data_vector/publish_run.sh projects/lsst_y1/chains/mpi_accuracy/JOB_ID
+source projects/lsst_y1/tests/data_vector/publish_run.sh projects/lsst_y1/chains/data_vector_tests/JOB_ID
 ```
 
 It copies the run's records, figures and new reference-store entries
@@ -4219,7 +4225,8 @@ into their published folders; copies the run's working yamls into
   invocation, then one line per step); `yamls/` (the working copies)
   with `working_changes.tsv`; `recommended_settings.tsv`;
   `baseline_report.tsv`; `tests/` (the run's copy of the published
-  records).
+  records). The w0wa evaluation files and paired timings stay in
+  `w0wa_accuracy/` and `w0wa_timings/` under the same run folder.
 - **MPI timing** – In `logs/integration_scan.log`, search for
   `MPI work for native rank` to see how many seconds each rank worked
   before waiting for the others. One rank times the first ten broad
@@ -4241,13 +4248,13 @@ redraw them from there.
 **Step :one:**: Redraw the native integration figure.
 
 ```bash
-python projects/lsst_y1/tests/data_vector/test_accuracy.py --redraw-native projects/lsst_y1/chains/mpi_accuracy/JOB_ID/native
+python projects/lsst_y1/tests/data_vector/test_accuracy.py --redraw-native projects/lsst_y1/chains/data_vector_tests/JOB_ID/native
 ```
 
 **Step :two:**: Redraw the refined cost figure.
 
 ```bash
-python projects/lsst_y1/tests/data_vector/test_accuracy.py diagnose --replot projects/lsst_y1/chains/mpi_accuracy/JOB_ID/cost_refined
+python projects/lsst_y1/tests/data_vector/test_accuracy.py diagnose --replot projects/lsst_y1/chains/data_vector_tests/JOB_ID/cost_refined
 ```
 
 ### What the job does not compute

@@ -163,8 +163,7 @@ if __name__ == "__main__":
                         help="Folder of <probe>/results.json (default w0wa_accuracy "
                              "beside this script)")
     parser.add_argument("--work", type=Path, default=accuracy.WORK,
-                        help="Folder of the evaluation file and of the record "
-                             "(default chains/w0wa_accuracy)")
+                        help="Evaluation files under the run or chains/w0wa_accuracy")
     parser.add_argument("--install", action="store_true",
                         help="Write base_broad_results.json beside results.json "
                              "in --output instead of the work folder")

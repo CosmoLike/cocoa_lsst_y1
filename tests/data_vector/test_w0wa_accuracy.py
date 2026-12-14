@@ -17,15 +17,15 @@ Rules and results: the w0waCDM sections of tests/data_vector/README.md.
 
 Stages, from Cocoa/ after `source start_cocoa.sh`:
   --preflight     determinism checks of every candidate (MPI allowed)
-  --retime        CosmoLike and CAMB times at the timing thread count
+  --retime        paired CosmoLike and CAMB times (MPI allowed)
   --run           distances and selection (MPI; needs matching receipts)
   --check-receipts  print "match" or "repeat" per receipt (no model)
 Other modes: --dry-run, --points, --plot, --validate-production,
 --apply-selection [--write-yamls], --replay, --cosmolike-postprocessing
 [--reselect]. References come from the reference store when their key
 matches (--recompute-references computes them again). Records go to
-w0wa_accuracy/<probe>/ (--output), evaluation files to
-chains/w0wa_accuracy/<probe>/ (--work).
+w0wa_accuracy/<probe>/ (--output). Temporary vectors (--work) go under
+the current run or, for standalone commands, chains/w0wa_accuracy/.
 
 MPI launch (N ranks with T threads each). macOS:
   OMP_NUM_THREADS=T mpirun -n N --bind-to none python -m mpi4py \
@@ -66,6 +66,8 @@ REFERENCE = TESTS / 'fisher_reference' / 'mcmc_w0wa'
 OUTPUT = SCRIPT.with_name('w0wa_accuracy')
 # Standalone measurements and temporary vectors stay under chains/.
 WORK = PROJECT / 'chains' / 'w0wa_accuracy'
+if os.environ.get('COCOA_TEST_RUN'):
+    WORK = Path(os.environ['COCOA_TEST_RUN']).resolve() / 'w0wa_accuracy'
 # Probe name -> number n of its w0wa example, mcmc/EXAMPLE_MCMC<n>.yaml
 # (read from its baseline copy, test_yaml()).
 PROBES = {'shear': 3, '3x2pt': 4}
@@ -1165,13 +1167,15 @@ def evaluate_all(jobs, mpi_comm=None, root_only=False, owners=None):
 
     results = []
     if 0 == rank:
+        precisions = {}
         try:
             for job in jobs:
                 with np.load(job['target'], allow_pickle=False) as saved:
                     result = {key: saved[key] for key in saved.files}
                 # Retain one copy of a common precision without hiding a mismatch.
-                if results and np.array_equal(results[0]['precision'], result['precision']):
-                    result['precision'] = results[0]['precision']
+                first = precisions.setdefault(job['probe'], result['precision'])
+                if np.array_equal(first, result['precision']):
+                    result['precision'] = first
                 results.append(result)
         except Exception as failure:
             problem = f'Cannot read {job["target"]}: {failure}'
@@ -1221,7 +1225,7 @@ def _row_cost(job):
 def evaluate_all_rows(jobs, mpi_comm=None, root_only=False):
     """Distribute ordered accuracy rows with one original warm-up per group.
 
-    Cache sequences and retiming use evaluate_all directly. Only rank zero
+    Cache sequences stay intact and paired timings use fixed ranks. Only rank zero
     needs the large CosmoLike postprocessing batch for the final scores.
     """
     from shared_test_units.row_evaluations import evaluate_row_jobs
@@ -1873,6 +1877,158 @@ def test_preflight_receipt_threads(tmp_path):
         assert problem(broken)
 
 
+def paired_owners(
+    count,  # number of points measured by this group
+    size,  # total MPI ranks
+    group=0,  # first or second independent set of measurements
+    groups=1,  # two when measuring both probes or both Table 1 samples
+):
+    """Assign each point to one rank for the duration of the comparison.
+
+    Separate groups use disjoint ranks when possible. With 18 ranks each
+    probe gets nine for its ten timing points. A single process handles
+    both groups in order.
+    """
+    if 1 == size:
+        return [0] * count
+    if not 0 <= group < groups <= size:
+        raise ValueError(f'Cannot assign group {group} of {groups} to {size} ranks.')
+    first = group * size // groups
+    stop = (group + 1) * size // groups
+    return [first + index % (stop - first) for index in range(count)]
+
+
+def test_paired_owners():
+    """Use both rank groups for ten timing points and for the 25-point samples."""
+    for size in (1, 2, 9, 18):
+        for count in (10, 25):
+            first = paired_owners(count=count, size=size, group=0, groups=2)
+            second = paired_owners(count=count, size=size, group=1, groups=2)
+            assert count == len(first) == len(second)
+            assert set(range(size)) == set(first + second)
+            if 1 < size:
+                assert set(first).isdisjoint(second)
+    assert [0, 1, 2, 3, 4, 5, 6, 7, 8, 0] == paired_owners(
+        count=10,
+        size=18,
+        groups=2,
+    )
+
+
+def evaluate_pairs(
+    jobs,  # ordered settings with a fixed warm-up and point list
+    owners,  # original rank of each point, once per job
+    mpi_comm,  # MPI communicator or None
+):
+    """Return complete ordered measurements on rank zero, and None elsewhere."""
+    from shared_test_units.row_evaluations import evaluate_row_jobs
+
+    return evaluate_row_jobs(
+        jobs=jobs,
+        mpi_comm=mpi_comm,
+        run_jobs=evaluate_all,
+        row_owners=owners,
+        root_only=True,
+    )
+
+
+def run_retime(
+    args,  # probe, optional ΛCDM example, work and output directories
+    mpi_comm,  # MPI communicator or None
+):
+    """Time paired ΛCDM and w0wa predictions for selection on this machine.
+
+    A point stays on one rank across the whole ladder, including its
+    ΛCDM twin. Each model on that rank gets the original untimed point.
+    Only the measured rows enter the two ordered ten-by-two time arrays.
+    """
+    probes = tuple(PROBES) if args.probe == 'both' else (args.probe,)
+    size = 1 if mpi_comm is None else mpi_comm.Get_size()
+    jobs = []
+    owners = []
+    checks = []
+    for group, probe in enumerate(probes):
+        info, like = configuration(probe)
+        from shared_test_units.common import require_timing_threads
+
+        require_timing_threads(threads=os.environ['OMP_NUM_THREADS'])
+        ladder, finer = candidates(
+            probe=probe,
+            info=info,
+            like=like,
+            lcdm_path=args.lcdm_example,
+        )
+        verify_lcdm_start(probe, args.lcdm_example)
+        points = bank(probe, info)['focused']
+        source = provenance(probe, info, ladder, finer)
+        receipt = args.output / probe / 'preflight' / 'runtime_preflight.json'
+        problem = receipt_problem(receipt, source, ladder, finer)
+        if problem is not None:
+            raise ValueError(problem)
+        path = paired_timing_path(probe=probe, work=args.work)
+        work = args.work.resolve() / probe
+        work.mkdir(parents=True, exist_ok=True)
+        twin = lcdm_twin_values(probe, info, args.lcdm_example)
+        lcdm = deepcopy(points[:11])
+        for point in lcdm:
+            point.update(twin)
+        ranks = paired_owners(
+            count=10,
+            size=size,
+            group=group,
+            groups=len(probes),
+        )
+        checks.append((path, source, ladder, points, ranks))
+        for name, setting in ladder:
+            for prefix, sample in (('timing_', points), ('timing_lcdm_', lcdm)):
+                jobs.append({
+                    'probe': probe,
+                    'setting': setting,
+                    'rows': sample[1:11],
+                    'warmup': sample[0],
+                    'target': work / (prefix + name + '.npz'),
+                })
+                owners.append(ranks)
+
+    measured = evaluate_pairs(
+        jobs=jobs,
+        owners=owners,
+        mpi_comm=mpi_comm,
+    )
+    if measured is None:
+        return
+    index = 0
+    for path, source, ladder, points, ranks in checks:
+        timing = {
+            'provenance': source,
+            'mpi_ranks': size,
+            'rank_by_point': ranks,
+            'candidates': {},
+        }
+        for name, setting in ladder:
+            timing['candidates'][name] = {
+                'settings_sha256': canonical(setting),
+                'timing_rows_sha256': canonical(points[1:11]),
+                'warmup_sha256': canonical(points[0]),
+                'component_order': ['CosmoLike', 'CAMB'],
+                'paired_seconds': measured[index]['costs'].tolist(),
+                'lcdm_paired_seconds': measured[index + 1]['costs'].tolist(),
+            }
+            index += 2
+        problem = timing_problem(
+            timing=timing,
+            source=source,
+            ladder=ladder,
+            focused=points,
+        )
+        if problem is not None:
+            raise ValueError(problem)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(timing, indent=2) + '\n')
+        temporary.replace(path)
+
+
 def paired_timing_path(
     probe,  # shear or 3x2pt
     work,  # standalone directory of temporary evaluation files
@@ -2104,9 +2260,9 @@ def postprocessing(probe, ladder, selected, points, broad_reference, broad_score
                    broad_costs, out, mpi_comm=None):
     """Choose the postprocessing setting: the first in ladder order below LIMIT.
 
-    The walk starts at the MCMC setting, evaluates missing candidates as many
-    at once as there are MPI ranks, and stops at the first that passes every
-    broad row. The choice reads distances only, never run times.
+    All ranks evaluate the broad points for one missing setting at a time.
+    Stop at the first setting that passes all broad points. Only distances
+    determine the choice.
 
     Arguments:
       probe = 'shear' or '3x2pt'.
@@ -2125,31 +2281,20 @@ def postprocessing(probe, ladder, selected, points, broad_reference, broad_score
       warning lists the rows still at or above LIMIT.
     """
     import numpy as np
-    size = 1 if mpi_comm is None else mpi_comm.Get_size()
     settings = dict(ladder)
-    # Only the selected setting and the stricter rungs after it are candidates;
-    # the ladder raises controls cumulatively.
-    order = []
-    for pair in ladder:
-        order.append(pair[0])
+    order = list(settings)
     order = order[order.index(selected):]
-    for position in range(len(order)):
-        name = order[position]
+    for name in order:
         if name not in broad_scores:
-            # Evaluate the next missing candidates, one per rank.
-            batch = []
-            for later in order[position:]:
-                if later not in broad_scores and len(batch) < size:
-                    batch.append(later)
-            jobs = []
-            for later in batch:
-                jobs.append({'probe': probe, 'setting': settings[later],
-                             'rows': points['broad'],
-                             'target': out / (later + '_broad.npz')})
-            measured = evaluate_all_rows(jobs, mpi_comm)
-            for index in range(len(batch)):
-                broad_scores[batch[index]] = distances(measured[index], broad_reference)
-                broad_costs[batch[index]] = measured[index]['costs']
+            job = {
+                'probe': probe,
+                'setting': settings[name],
+                'rows': points['broad'],
+                'target': out / (name + '_broad.npz'),
+            }
+            result = evaluate_all_rows(jobs=[job], mpi_comm=mpi_comm)[0]
+            broad_scores[name] = distances(result, broad_reference)
+            broad_costs[name] = result['costs']
         if np.all(broad_scores[name] < LIMIT):
             return name, ''
     # No candidate passes: the smallest largest broad distance. The pair
@@ -3768,7 +3913,7 @@ def main():
     """
     parser = argparse.ArgumentParser()
     parser.add_argument('--probe', choices=(*PROBES, 'both'), default='shear',
-                        help='Use both only with --preflight to share the MPI allocation')
+                        help='Use both with --preflight or --retime to share the MPI allocation')
     modes = parser.add_mutually_exclusive_group(required=True)
     for option in ('dry-run', 'preflight', 'points', 'retime', 'run', 'plot',
                    'validate-production', 'apply-selection', 'replay',
@@ -3777,8 +3922,8 @@ def main():
     modes.add_argument('--worker', type=Path)
     parser.add_argument('--output', type=Path, default=OUTPUT)
     parser.add_argument('--work', type=Path, default=WORK,
-                        help='Folder for temporary vectors and standalone paired times '
-                             '(default chains/w0wa_accuracy, outside git)')
+                        help='Temporary vectors under the active run, or '
+                             'chains/w0wa_accuracy for standalone commands')
     parser.add_argument('--fisher-input', type=Path)
     parser.add_argument('--lcdm-record', type=Path)
     parser.add_argument('--lcdm-example', type=Path, default=None,
@@ -3790,7 +3935,7 @@ def main():
                              'figure (default omegam:As_1e9,w:wa; planes the points '
                              'lack are left out)')
     parser.add_argument('--mpi', action='store_true',
-                        help='Split --preflight and --run evaluations over MPI ranks')
+                        help='Distribute preflight, paired timing, scoring or postprocessing')
     parser.add_argument('--yaml', type=Path, default=None,
                         help='--apply-selection: yaml to report on or write (default '
                              'the user\'s example mcmc/EXAMPLE_MCMC3.yaml shear, '
@@ -3842,11 +3987,10 @@ def main():
         launched = max(launched, int(os.environ.get(key, '1')))
     if mpi_comm is None and 1 < launched:
         parser.error('Use --mpi when the script runs under mpirun')
-    if args.mpi and not (args.preflight or args.run or args.cosmolike_postprocessing):
-        parser.error('--mpi splits only --preflight, --run and '
-                     '--cosmolike-postprocessing; --retime runs in one '
-                     'process so no other rank shares the machine while the '
-                     'times are measured')
+    if args.mpi and not (args.preflight or args.retime or args.run
+                         or args.cosmolike_postprocessing):
+        parser.error('--mpi requires --preflight, --retime, --run '
+                     'or --cosmolike-postprocessing')
     if args.plot:
         if '3x2pt' != args.probe:
             parser.error('--plot currently compares tracked 3x2pt LCDM and w0wa records')
@@ -3860,8 +4004,12 @@ def main():
             raise ValueError(f'Set {key}=1 before starting Python')
     if 1 > int(os.environ['OMP_NUM_THREADS']):
         raise ValueError('OMP_NUM_THREADS must be positive')
-    if args.probe == 'both' and (not args.preflight or args.lcdm_example is not None):
-        parser.error('--probe both needs --preflight and the separate baseline examples')
+    if args.probe == 'both' and (not (args.preflight or args.retime)
+                                 or args.lcdm_example is not None):
+        parser.error('--probe both requires --preflight or --retime with baseline examples')
+    if args.retime:
+        run_retime(args=args, mpi_comm=mpi_comm)
+        return
     if args.preflight:
         run_preflight(args, mpi_comm)
         return
@@ -4026,55 +4174,6 @@ def main():
     # the evaluation files of --retime and --run (not records)
     work = args.work.resolve() / args.probe
     work.mkdir(parents=True, exist_ok=True)
-    if args.retime:
-        # a timing run: the timing thread count, recorded in the provenance
-        from shared_test_units.common import require_timing_threads
-        require_timing_threads(threads=os.environ['OMP_NUM_THREADS'])
-        timing = {'provenance': source, 'candidates': {}}
-        # The same ten rows at w0wa and at their LCDM twins (w0 = -1, wa = 0:
-        # the values the LCDM example fixes, lcdm_twin_values), each after
-        # one warm-up; every setting gives two timing jobs.
-        twin = lcdm_twin_values(args.probe, info, args.lcdm_example)
-        lcdm = deepcopy(points['focused'][1:11])
-        for point in lcdm:
-            point.update(twin)
-        lcdm_warmup = deepcopy(points['focused'][0])
-        lcdm_warmup.update(twin)
-        jobs = []
-        for name, setting in ladder:
-            jobs.append({'probe': args.probe, 'setting': setting,
-                         'rows': points['focused'][1:11],
-                         'target': work / ('timing_' + name + '.npz'),
-                         'warmup': points['focused'][0]})
-            jobs.append({'probe': args.probe, 'setting': setting, 'rows': lcdm,
-                         'target': work / ('timing_lcdm_' + name + '.npz'),
-                         'warmup': lcdm_warmup})
-        measured = evaluate_all(jobs, mpi_comm)
-        for index, (name, setting) in enumerate(ladder):
-            costs = measured[2 * index]['costs']
-            lcdm_result = measured[2 * index + 1]
-            timing['candidates'][name] = {
-                'settings_sha256': canonical(setting),
-                'timing_rows_sha256': canonical(points['focused'][1:11]),
-                'warmup_sha256': canonical(points['focused'][0]),
-                'component_order': ['CosmoLike', 'CAMB'],
-                'paired_seconds': costs.tolist(),
-                'lcdm_paired_seconds': lcdm_result['costs'].tolist(),
-            }
-        if root:
-            problem = timing_problem(
-                timing=timing,
-                source=source,
-                ladder=ladder,
-                focused=points['focused'],
-            )
-            if problem is not None:
-                raise ValueError(problem)
-            timing_path.parent.mkdir(parents=True, exist_ok=True)
-            temporary = timing_path.with_suffix('.tmp')
-            temporary.write_text(json.dumps(timing, indent=2) + '\n')
-            temporary.replace(timing_path)
-        return
     # The references: reused from the project's store when their key
     # matches, otherwise evaluated below and written into the store.
     from shared_test_units import reference_store

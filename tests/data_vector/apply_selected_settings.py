@@ -548,7 +548,7 @@ def apply_working(
 
     run = os.environ.get("COCOA_TEST_RUN", "")
     if "" != run:
-        # RUN = <project>/chains/mpi_accuracy/<run>
+        # RUN = <project>/chains/data_vector_tests/<run>
         project = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(run))))
         for relative in WORKING_BENCHMARKS:
             path = os.path.join(run, "tests", relative)
