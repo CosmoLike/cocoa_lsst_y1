@@ -845,10 +845,31 @@ def computation_identity(record):
             'finer': record['finer']}
 
 
+def _check_worker_places(ci):
+    """Check the OpenMP team's places, since its main thread can be pinned to one CPU."""
+    if not sys.platform.startswith('linux'):
+        return
+    from ctypes import CDLL
+
+    runtime = CDLL(ci.__file__)
+    expected = int(os.environ['OMP_NUM_THREADS'])
+    if not hasattr(runtime, 'omp_get_num_places'):
+        return
+    places = runtime.omp_get_num_places()
+    bound = runtime.omp_get_proc_bind()
+    print(f'MPI work for {Path(sys.argv[0]).name}: OpenMP threads {expected}, '
+          f'places {places}, binding {bound}', flush=True)
+    if bound and 0 < places < expected and 'cores' == os.getenv('OMP_PLACES'):
+        raise RuntimeError(
+            f'OpenMP has {places} places for {expected} threads. '
+            'Check the MPI core binding and OMP_PLACES=cores before timing.')
+
+
 def worker(request, output):
     """Evaluate one setting at a list of points in this process and save it.
 
-    Runs in a fresh process started by evaluate(), so caches start empty.
+    Each setting starts a new model on its MPI rank. Only the independent
+    thread-count comparison needs a separate interpreter.
     After one warm-up evaluation it checks the thread count, mask, precision
     and the controls read back from the likelihood and CAMB, then evaluates
     every row with cached=False.
@@ -875,6 +896,7 @@ def worker(request, output):
     from shared_test_units.projection_suites import (
         _interface, _masked_vector_fn, _check_native_threads)
     ci = _interface(u)
+    _check_worker_places(ci)
     read = _masked_vector_fn(u, ci)
     info, like_name = configuration(request['probe'])
     setting = request['setting']
@@ -953,164 +975,205 @@ def worker(request, output):
                         mask=mask, readback=json.dumps(readback))
 
 
-def evaluate(probe, setting, rows, target, warmup=None, threads=None):
-    """Evaluate one setting at a list of points in a new Python process.
-
-    Writes the request next to target (same name, .json), runs this script
-    with --worker from COCOA, waits for it, and reads its .npz output. A new
-    process per setting means no cache or static state of one setting can
-    reach the next one.
-
-    Arguments:
-      probe = 'shear' or '3x2pt'.
-      setting = {'likelihood': dict, 'camb': dict} from candidates().
-      rows = list of {name: value} points.
-      target = .npz path the worker writes.
-      warmup = point of the untimed warm-up evaluation; None = last row.
-      threads = OMP_NUM_THREADS of the worker; None = inherit.
-
-    Returns:
-      {'vectors', 'precision', 'costs', 'mask', 'readback'} as numpy arrays
-      (see worker()).
-
-    Raises:
-      subprocess.CalledProcessError when the worker fails.
-    """
+def _run_worker(
+    payload,  # serialized model, warm-up and point rows
+    target,  # result path
+    threads,  # None for the MPI rank's team
+    run_model=worker,  # evaluate in the current process
+    launch=subprocess.run,  # start the alternate-thread interpreter
+):
+    """Use the rank's OpenMP team directly, except for the thread comparison."""
+    target = target.resolve()
     request = target.with_suffix('.json')
+    request.write_text(payload)
+    if threads is None:
+        # A child started after OpenMP binds the main thread can inherit
+        # just that thread's CPU. Keep the rank's full team for this model.
+        from contextlib import chdir
+        with chdir(COCOA):
+            run_model(json.loads(payload), target)
+        return
+    environment = os.environ.copy()
+    environment.pop('COCOA_ACCURACY_ONLY_SINGLE_THREAD', None)
+    environment['OMP_NUM_THREADS'] = str(threads)
+    if 1 == threads:
+        environment['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] = '1'
+    launch(
+        [sys.executable, str(SCRIPT), '--worker', str(request), '--output', str(target)],
+        cwd=COCOA,
+        check=True,
+        env=environment,
+    )
+
+
+def evaluate(probe, setting, rows, target, warmup=None, threads=None, read_result=True):
+    """Build one model, run the ordered rows and optionally read the saved arrays.
+
+    The last row warms up the model unless warmup is given. MPI batches
+    read completed records once after the workers finish.
+    """
     if warmup is None:
         warmup = rows[-1]
-    request.write_text(json.dumps({'probe': probe, 'setting': setting,
-                                   'rows': rows, 'warmup': warmup}))
-    environment = os.environ.copy()
-    # Only the single-thread comparison worker needs the accuracy exception.
-    # Its partner must still exercise the cache with multiple OpenMP threads.
-    environment.pop('COCOA_ACCURACY_ONLY_SINGLE_THREAD', None)
-    if threads is not None:
-        environment['OMP_NUM_THREADS'] = str(threads)
-        if threads == 1:
-            environment['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] = '1'
-    subprocess.run([sys.executable, str(SCRIPT), '--worker', str(request),
-                    '--output', str(target)], cwd=COCOA, check=True, env=environment)
-    import numpy as np
-    with np.load(target, allow_pickle=False) as saved:
-        # one entry per array in the file; .copy() keeps the data readable
-        # after the with block closes the file
-        return {key: saved[key].copy() for key in saved.files}
+    payload = json.dumps({'probe': probe, 'setting': setting,
+                          'rows': rows, 'warmup': warmup})
+    _run_worker(payload=payload, target=target, threads=threads)
+    if read_result:
+        import numpy as np
+        with np.load(target, allow_pickle=False) as saved:
+            return {key: saved[key] for key in saved.files}
 
 
-def test_evaluate_worker_environment(monkeypatch, tmp_path):
-    """A single-thread worker gets the exception without changing its parent or partner."""
-    import numpy as np
+def test_evaluate_worker_environment(tmp_path):
+    """Only the alternate-thread job launches a child. The rank stays unchanged."""
+    original = os.environ.copy()
+    calls = []
 
-    worker_environments = []
+    def direct(request, target):
+        assert request == {'probe': 'shear'}
+        calls.append(target.name)
 
-    def record_worker(command, *, cwd, check, env):
-        assert cwd == COCOA and check is True
-        assert command[0:3] == [sys.executable, str(SCRIPT), '--worker']
-        worker_environments.append(env.copy())
-        np.savez(command[-1], vectors=np.array([[1.0]]))
+    def isolated(command, *, cwd, check, env):
+        assert cwd == COCOA and check
+        assert command[:3] == [sys.executable, str(SCRIPT), '--worker']
+        assert env['OMP_NUM_THREADS'] == '1'
+        assert env['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] == '1'
+        calls.append(Path(command[-1]).name)
 
-    parent_before = os.environ.copy()
-    with monkeypatch.context() as patched:
-        patched.setenv('OMP_NUM_THREADS', '5')
-        patched.setenv('COCOA_ACCURACY_ONLY_SINGLE_THREAD', 'inherited')
-        patched.setattr(subprocess, 'run', record_worker)
-        parent_with_exception = os.environ.copy()
-        for threads, name in ((1, 'single'), (None, 'inherited')):
-            result = evaluate(
-                probe='shear',
-                setting={'likelihood': {}, 'camb': {}},
-                rows=[{'omegam': 0.3}],
-                target=tmp_path / f'{name}.npz',
-                threads=threads,
-            )
-            assert np.array_equal(result['vectors'], np.array([[1.0]]))
-            assert os.environ == parent_with_exception
-    assert os.environ == parent_before
-    assert len(worker_environments) == 2
-    single, inherited = worker_environments
-    assert single['OMP_NUM_THREADS'] == '1'
-    assert single['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] == '1'
-    assert inherited['OMP_NUM_THREADS'] == '5'
-    assert 'COCOA_ACCURACY_ONLY_SINGLE_THREAD' not in inherited
+    for threads, name in ((None, 'first'), (1, 'comparison'), (None, 'last')):
+        _run_worker(
+            payload=json.dumps({'probe': 'shear'}),
+            target=tmp_path / f'{name}.npz',
+            threads=threads,
+            run_model=direct,
+            launch=isolated,
+        )
+    assert calls == ['first.npz', 'comparison.npz', 'last.npz']
+    assert os.environ == original
 
 
-def evaluate_all(jobs, mpi_comm=None, root_only=False):
+def evaluate_all(jobs, mpi_comm=None, root_only=False, owners=None):
     """Run evaluate() for every job, split over MPI ranks, and read all results.
 
     Arguments:
       jobs = keyword arguments of evaluate(), one dict per evaluation; each
              names its own output file.
       mpi_comm = MPI communicator, or None for serial execution.
-      root_only = only rank zero reads the files for a distributed row join.
+      root_only = return the results only on the rank that reads the files.
+      owners = rank of each job, or None for round-robin assignment.
 
-    Rank r runs jobs r, r + size, r + 2 size, ... in order. After every rank
-    finishes, each rank reads the full outputs unless rank zero will
-    combine the row groups. A rank whose job fails skips its remaining jobs; the
-    other ranks finish theirs, and the failure then stops every rank at the
-    exchange of the error messages.
+    Rank zero reads the completed files in request order. A failed job or
+    read stops the batch on all ranks before the results are distributed.
     """
     import time
     import numpy as np
     rank = 0 if mpi_comm is None else mpi_comm.Get_rank()
     size = 1 if mpi_comm is None else mpi_comm.Get_size()
+    if owners is None:
+        owners = [index % size for index in range(len(jobs))]
+    if len(owners) != len(jobs) or any(not 0 <= owner < size for owner in owners):
+        raise ValueError('Each evaluation job needs one owner within the MPI communicator.')
     start = time.monotonic()
     rows = 0
-    error = None
-    for index, job in enumerate(jobs):
-        if rank != index % size:
+    problem = None
+    for job, owner in zip(jobs, owners, strict=True):
+        if owner != rank:
             continue
         try:
-            # ** passes the dict entries as keyword arguments:
-            # evaluate(probe=..., setting=..., rows=..., target=..., ...)
-            evaluate(**job)
+            began = time.monotonic()
+            cpu_start = time.process_time()
+            evaluate(**job, read_result=False)
             rows += len(job['rows'])
+            elapsed = time.monotonic() - began
+            usage = ''
+            if 'threads' not in job and elapsed > 0:
+                usage = f", CPU/wall {(time.process_time() - cpu_start) / elapsed:.2f}"
+            print(f"MPI work for {job['probe']}/{job['target'].stem} on rank {rank}: "
+                  f"{len(job['rows'])} rows in {elapsed:.2f} s{usage}", flush=True)
         except Exception as failure:
-            error = f'{job["target"].name}: {failure}'
+            problem = f'{job["target"].name}: {failure}'
             break
-    errors = [error]
+    # Stop the clock before the first collective, not after the slowest rank.
+    timing = (rows, round(time.monotonic() - start, 2))
     if mpi_comm is not None:
-        errors = mpi_comm.allgather(error)
-    # keep only the ranks that reported a failure
-    errors = [message for message in errors if message is not None]
-    if errors:
-        raise RuntimeError('; '.join(errors))
-    if mpi_comm is not None:
-        timing = (rows, round(time.monotonic() - start, 2))
-        timings = mpi_comm.gather(timing, root=0)
+        reports = mpi_comm.allgather((problem, timing))
         if 0 == rank:
+            timings = [item[1] for item in reports]
             print(f'MPI work for {jobs[0]["target"].stem if jobs else "empty batch"} '
                   f'(rows, seconds) by rank: {timings}', flush=True)
-    if root_only and 0 != rank:
-        return None
+        errors = [message for message, _ in reports if message is not None]
+        if errors:
+            raise RuntimeError('; '.join(errors))
+    elif problem is not None:
+        raise RuntimeError(problem)
+
     results = []
-    for job in jobs:
-        with np.load(job['target'], allow_pickle=False) as saved:
-            # one entry per array in the file, copied out before it closes
-            results.append({key: saved[key].copy() for key in saved.files})
+    if 0 == rank:
+        try:
+            for job in jobs:
+                with np.load(job['target'], allow_pickle=False) as saved:
+                    result = {key: saved[key] for key in saved.files}
+                # Retain one copy of a common precision without hiding a mismatch.
+                if results and np.array_equal(results[0]['precision'], result['precision']):
+                    result['precision'] = results[0]['precision']
+                results.append(result)
+        except Exception as failure:
+            problem = f'Cannot read {job["target"]}: {failure}'
+    if mpi_comm is not None:
+        problem = mpi_comm.bcast(problem, root=0)
+    if problem is not None:
+        raise RuntimeError(problem)
+    if root_only:
+        return results if 0 == rank else None
+    if mpi_comm is not None:
+        return mpi_comm.bcast(results, root=0)
     return results
 
 
-def evaluate_all_rows(jobs, mpi_comm=None):
-    """Evaluate independent 25-row jobs with shared MPI row distribution.
+def _row_cost(job):
+    """Estimate work from fixed CAMB and projection settings for MPI placement only."""
+    controls = job['setting']['likelihood']
+    camb = job['setting']['camb']
+    # Relative to one ordinary evaluation. The high reference asks CAMB
+    # for a wider k range than the trial changing only its sampling.
+    if 3 <= camb['AccuracyBoost']:
+        return 45.
+    if 2 <= camb['AccuracyBoost']:
+        if 40 <= controls['kmax_boltzmann']:
+            return 14.
+        return 7.
 
-    When there are fewer jobs than ranks, the shared helper divides each
-    point bank among ranks and joins vectors and costs by original row index.
-    Preflight and retiming call evaluate_all directly because their worker
-    sequences and timing conditions must stay intact.
+    # With CAMB fixed, longer radial sums dominate the high-level rows.
+    suites = native_helpers()
+    setting = tuple(controls[key] for key in suites.NATIVE_KEYS)
+    boost = controls['accuracyboost']
+    # The two joint reference grids are built only on a storage miss.
+    if '3x2pt' == job['probe'] and 3 <= boost:
+        if setting == NATIVE_REFERENCE:
+            return 8.
+        if setting == NATIVE_FINER:
+            return 14.
+    galaxy, shear = suites._native_node_counts(setting=setting)
+    work = 1. + 0.05 * boost * shear / suites.NATIVE_SHEAR_NODES[-1]
+    if '3x2pt' == job['probe']:
+        nodes = suites.NATIVE_GGL_NODES[-1] + suites.NATIVE_CLUSTERING_NODES[-1]
+        work += 0.65 * boost * galaxy / nodes
+        work += 0.1 * boost * controls['lmax_nonlimber'] / 400
+    return work
 
-    Arguments:
-      jobs = ordered evaluate() keyword dictionaries, one per setting.
-      mpi_comm = MPI communicator, or None for serial execution.
 
-    Returns:
-      evaluate() results in the same job and point-bank order.
+def evaluate_all_rows(jobs, mpi_comm=None, root_only=False):
+    """Distribute ordered accuracy rows with one original warm-up per group.
+
+    Cache sequences and retiming use evaluate_all directly. Only rank zero
+    needs the large CosmoLike postprocessing batch for the final scores.
     """
     from shared_test_units.row_evaluations import evaluate_row_jobs
     return evaluate_row_jobs(
         jobs=jobs,
         mpi_comm=mpi_comm,
         run_jobs=evaluate_all,
+        costs=[_row_cost(job) for job in jobs],
+        root_only=root_only,
     )
 
 
@@ -1350,24 +1413,16 @@ def preflight_jobs(probe, ladder, finer, points, output):
     if 1 == int(os.environ['OMP_NUM_THREADS']):
         other_threads = 2
     settings = ladder + [('finer', finer)]
-    # Two jobs per setting. evaluate_all gives job j to rank j % size, so
-    # the order inside each pair alternates with the setting index: every
-    # rank then receives about the same number of slow single-thread jobs.
+    # Keep both complete sequences. Their names identify the results.
     jobs = []
-    for index in range(len(settings)):
-        name = settings[index][0]
-        setting = settings[index][1]
+    for name, setting in settings:
         cache_job = {'probe': probe, 'setting': setting, 'rows': sequence,
                      'target': output / (name + '.npz')}
         thread_job = {'probe': probe, 'setting': setting, 'rows': [first],
                       'target': output / (name + '_other_threads.npz'),
                       'threads': other_threads}
-        if 0 == index % 2:
-            jobs.append(cache_job)
-            jobs.append(thread_job)
-        else:
-            jobs.append(thread_job)
-            jobs.append(cache_job)
+        jobs.append(cache_job)
+        jobs.append(thread_job)
     return jobs, other_threads
 
 
@@ -1426,7 +1481,23 @@ def run_preflight(args, mpi_comm):
         checks.append((probe, source, ladder + [('finer', finer)], batch, threads))
         jobs.extend(batch)
 
-    measured = evaluate_all(jobs, mpi_comm, root_only=True)
+    # Each cache sequence stays on one rank. The one-thread comparison
+    # has two calls including its warm-up, with no OpenMP speedup.
+    from shared_test_units.row_evaluations import _plan_row_jobs
+    size = 1 if mpi_comm is None else mpi_comm.Get_size()
+    costs = []
+    for job in jobs:
+        calls = len(job['rows']) + 1
+        if 'threads' in job:
+            calls *= int(os.environ['OMP_NUM_THREADS'])
+        costs.append(calls * _row_cost(job))
+    plan = _plan_row_jobs(counts=[1] * len(jobs), costs=costs, size=size)
+    measured = evaluate_all(
+        jobs=jobs,
+        mpi_comm=mpi_comm,
+        root_only=True,
+        owners=[group[0] for group in plan],
+    )
     if mpi_comm is not None and 0 != mpi_comm.Get_rank():
         return
     start = 0
@@ -2525,7 +2596,9 @@ def cosmolike_post_scan(probe, like, scan, rows, store, work, mpi_comm=None, roo
     for index in range(len(names)):
         jobs.append({'probe': probe, 'setting': settings[index], 'rows': rows,
                      'target': work / names[index]})
-    measured = evaluate_all_rows(jobs, mpi_comm)
+    measured = evaluate_all_rows(jobs, mpi_comm, root_only=True)
+    if not root:
+        return None
     # output file name -> result, so each reference finds its job
     results = {}
     for index in range(len(jobs)):
@@ -3618,7 +3691,8 @@ def main():
                 old_rows = reference_store.read_point_table(args.reuse_rows_from)
             record = cosmolike_post_scan(args.probe, like, scan, points['broad'], store,
                                          work, mpi_comm, root, old_rows)
-            record['provenance'] = source
+            if root:
+                record['provenance'] = source
         if root:
             out.mkdir(parents=True, exist_ok=True)
             (out / 'cosmolike_postprocessing.json').write_text(

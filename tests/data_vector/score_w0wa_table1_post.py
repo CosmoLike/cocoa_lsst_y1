@@ -205,7 +205,7 @@ def score(probe, output_root, work_root, dry_run, old_table=None):
         return
 
     # Step 3: the Table 1 setting at both banks and the MCMC setting at the
-    # broad bank; each evaluate() call runs in a new process.
+    # broad bank; each evaluate() call builds a fresh model.
     work = work_root.resolve() / probe
     work.mkdir(parents=True, exist_ok=True)
     # with --reuse-rows-from: the kept rows of the existing record, and the
@@ -241,7 +241,7 @@ def score(probe, output_root, work_root, dry_run, old_table=None):
 
     # Step 4: delta chi2 against the stored finer reference. A pending
     # entry first passes the row check: the finer setting computed again
-    # at one stored row (a new process), compared with the stored row.
+    # at one stored row (a fresh model), compared with the stored row.
     # reference_result then checks the stored precision digest, mask and
     # row count against the measured setting before lending them.
     distance = {}
