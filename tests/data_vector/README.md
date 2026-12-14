@@ -872,8 +872,8 @@ stability rows score $`\ell_{\max}=600`$ against the reference.
 | $`\ell_{\max}=600`$, both exits off (stability) | 50 broad and held | 0.0054 |
 
 **Conclusion.** The MCMC setting passes every focused point but not
-every broad and held point. Tightening the clustering early exit brings
-every broad and held point below 0.2: that is the post
+every broad and held point. Tightening both early exits (gg 0.0005,
+gs 0.0001) brings every broad and held point below 0.2: that is the post
 setting. $`\ell_{\max}=600`$ agrees with the reference, so the reference has
 converged.
 
@@ -917,9 +917,10 @@ tail of the native integration check, which its post
 integration setting removes (Table 2). $`\ell_{\max}`$ and the early exits
 alone reach the value of the MCMC broad row of the settings scan
 (Table 5), which the post early exits bring below 0.2. At the
-most sensitive boundary point, $`\ell_{\max}=225`$ with the MCMC early exits stays
-above 0.2 against every higher $`\ell_{\max}`$ (Table 7): an inference at that prior
-edge needs a stricter non-Limber setting than the MCMC one. This record
+most sensitive boundary point, $`\ell_{\max}=225`$ with the MCMC early exits sits
+at the 0.2 limit against every higher $`\ell_{\max}`$ (0.199 to 0.23, Table 7).
+Its larger error comes from the integration level (4.08 of 4.45, Table 6):
+an inference at that prior edge needs a stricter setting than the MCMC one. This record
 does not score the post setting at the boundary points.
 
 ### Low-rank clustering <a name="nonlimber_lowrank"></a>
@@ -1872,9 +1873,10 @@ Records are saved at
 [Finer reference vector](figures/accuracy_diagnostic/reference_stability.npz)
 
 The post integration setting alone brings its $`\Delta\chi^2`$ below 0.2. No other setting alone removes the remaining error:
-the largest single gain is `lmax`; `internal_accuracyboost`
-changes nothing, and `accuracyboost` and `k_per_logint` move it slightly
-away. Raising all of them together brings it far below 0.2, at a much
+the largest single gain is `accuracyboost` (0.0813 to 0.0127 at
+`accuracyboost=3`);
+`internal_accuracyboost` changes nothing, and `lmax`, `kmax_boltzmann`,
+CAMB `AccuracyBoost`, `k_per_logint` and `kmax` move it slightly away. Raising all of them together brings it far below 0.2, at a much
 higher cost, most of it in CAMB (Table 17).
 
 ### Running the N-random-models check <a name="nmodels_running"></a>
@@ -2322,7 +2324,9 @@ The scan also allows an **affordable upgrade**: a stricter candidate
 replaces the ΛCDM setting when it adds less than 10%, or less than 0.01 s, per
 evaluation in both CosmoLike and CAMB time (on paired points) and
 lowers the median $`\Delta\chi^2`$ of the focused or the broad rows by
-at least 0.1. No candidate qualified for either probe. The timings
+at least 0.1. No candidate qualified for either probe. For 3×2pt, the
+candidate with the non-Limber early exits off passes the cost test but
+lowers the median $`\Delta\chi^2`$ by only 0.067. The timings
 cover CosmoLike and CAMB, not the whole Cobaya step.
 
 The last candidate of Table 19 (all raised), the source of the CAMB keys and
