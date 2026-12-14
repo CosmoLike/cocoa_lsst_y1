@@ -44,8 +44,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-# This driver uses MPI (--mpi). Cobaya in the driver and in every worker
-# process it starts must not initialize MPI again; the workers inherit this.
+# The driver owns the MPI communicator. Cobaya runs locally on each rank.
 os.environ['COBAYA_NOMPI'] = '1'
 
 # Under `python -m mpi4py` __file__ is the path as typed; resolve it once.
@@ -865,18 +864,25 @@ def _check_worker_places(ci):
             'Check the MPI core binding and OMP_PLACES=cores before timing.')
 
 
-def worker(request, output):
+# This receipt distinguishes a CosmoLike thread check from changing
+# the thread count for the entire theory calculation.
+PREFLIGHT_METHOD = 'cosmolike_threads_v1'
+
+
+def worker(
+    request,  # one setting, its ordered points and optional CosmoLike thread count
+    output,  # path of the result archive
+):
     """Evaluate one setting at a list of points in this process and save it.
 
-    Each setting starts a new model on its MPI rank. Only the independent
-    thread-count comparison needs a separate interpreter.
-    After one warm-up evaluation it checks the thread count, mask, precision
-    and the controls read back from the likelihood and CAMB, then evaluates
-    every row with cached=False.
+    Each setting starts a new model on its MPI rank. Preflight keeps CAMB's
+    cache and recomputes the likelihood for every row, including exact repeats.
+    Other evaluations use cached=False throughout.
 
     Arguments:
       request = {'probe', 'setting', 'rows', 'warmup'} read from the JSON
-                request file; rows = list of {name: value} points.
+                request file. The optional threads key changes only the
+                CosmoLike team during the preflight check.
       output = .npz file to write.
 
     Returns:
@@ -898,12 +904,32 @@ def worker(request, output):
     ci = _interface(u)
     _check_worker_places(ci)
     read = _masked_vector_fn(u, ci)
+    allocated_threads = int(os.environ['OMP_NUM_THREADS'])
+    preflight_threads = request.get('threads')
+    if preflight_threads is not None:
+        rows = request['rows']
+        if 2 > allocated_threads or len(rows) not in (1, 4):
+            raise ValueError('Preflight needs a team of at least two threads '
+                             'and either four cache rows or one comparison row.')
+        expected = 1 if 1 == len(rows) else allocated_threads
+        if expected != preflight_threads or request['warmup'] != rows[0]:
+            raise ValueError(f'Preflight needs {expected} CosmoLike threads '
+                             'and the first focused point as warm-up.')
+        if 4 == len(rows) and (rows[0] != rows[1] or rows[0] != rows[3]
+                              or rows[2] == rows[0]):
+            raise ValueError('Preflight requires the ordered points A, A, B, A.')
     info, like_name = configuration(request['probe'])
     setting = request['setting']
     info['likelihood'][like_name].update(setting['likelihood'])
     info['theory']['camb']['extra_args'].update(setting['camb'])
     vectors = []
     costs = []
+    native_maxima = []
+    before_theory = []
+    camb_counts = {}
+    if preflight_threads is not None:
+        from ctypes import CDLL
+        runtime = CDLL(ci.__file__)
     with u.make_model(info) as model:
         like = model.likelihood[like_name]
         camb_parts = []
@@ -912,10 +938,46 @@ def worker(request, output):
                 camb_parts.append(component)
         if not camb_parts:
             raise ValueError('CAMB timers missing')
-        warm = model.logposterior(request['warmup'], cached=False)
+        if preflight_threads is not None:
+            # Cobaya can reuse CAMB at repeated cosmologies. Its likelihood
+            # cache must stay empty so the repeat and revisit reach CosmoLike.
+            like.set_cache_size(0)
+            like._cosmolike_omp_threads = preflight_threads
+
+        def predict(point):
+            """Capture the vector before returning the allocated team to CAMB."""
+            if preflight_threads is None:
+                return model.logposterior(point, cached=False), None
+
+            # Only the first visit to each cosmology should call CAMB.
+            # The likelihood's wrapper sets its own team after CAMB finishes.
+            ci.set_omp_threads(n=allocated_threads)
+            try:
+                _check_native_threads(ci=ci, expected=allocated_threads)
+                before_theory.append(runtime.omp_get_max_threads())
+                result = model.logposterior(point, cached=True)
+                if not np.isfinite(result.logpost):
+                    raise ValueError('Nonfinite preflight prediction')
+                _check_native_threads(ci=ci, expected=preflight_threads)
+                native_maxima.append(runtime.omp_get_max_threads())
+                vector = np.array(read(), dtype=np.float64)
+                _check_native_threads(ci=ci, expected=preflight_threads)
+                native_maxima.append(runtime.omp_get_max_threads())
+                np.testing.assert_allclose(
+                    ci.compute_chi2(vector),
+                    -2. * result.loglikes[0],
+                    rtol=1.e-12,
+                    atol=1.e-9,
+                )
+                return result, vector
+            finally:
+                ci.set_omp_threads(n=allocated_threads)
+                _check_native_threads(ci=ci, expected=allocated_threads)
+
+        warm, warm_vector = predict(request['warmup'])
         if not np.isfinite(warm.logpost):
             raise ValueError('Nonfinite warm-up prediction')
-        _check_native_threads(ci=ci, expected=int(os.environ['OMP_NUM_THREADS']))
+        _check_native_threads(ci=ci, expected=allocated_threads)
         precision = np.asarray(ci.get_inv_cov_masked())
         mask = np.asarray(ci.get_mask())
         if (mask.ndim != 1 or not np.isin(mask, [0, 1]).all()
@@ -939,15 +1001,15 @@ def worker(request, output):
             params.Transfer.kmax < setting['camb']['kmax']):
             raise ValueError('CAMB numerical readback differs')
         for index, point in enumerate(request['rows']):
-            # Cobaya timers accumulate (time_sum); the time of this row is the
-            # difference of the sums before and after it. CAMB time adds every
-            # CAMB component (sum over a generator of the parts' sums).
             native_before = like.timer.time_sum
             camb_before = sum(part.timer.time_sum for part in camb_parts)
-            result = model.logposterior(point, cached=False)
+            result, vector = predict(point)
             pair = [like.timer.time_sum - native_before,
                     sum(part.timer.time_sum for part in camb_parts) - camb_before]
-            vector = np.asarray(read(), dtype=np.float64)
+            if preflight_threads is None:
+                vector = np.asarray(read(), dtype=np.float64)
+            elif 0 == index:
+                np.testing.assert_array_equal(warm_vector, vector)
             if not np.isfinite(result.logpost) or not np.isfinite(vector).all():
                 raise ValueError(f'Nonfinite prediction at exact row {index}: {point}')
             if not np.array_equal(precision, np.asarray(ci.get_inv_cov_masked())):
@@ -957,6 +1019,11 @@ def worker(request, output):
             np.testing.assert_array_equal(mask, np.asarray(ci.get_mask()))
             vectors.append(vector.copy())
             costs.append(pair)
+        if preflight_threads is not None:
+            native_count = like.timer.n
+            for name, component in model.theory.items():
+                if 'camb' == name or name.startswith('camb.'):
+                    camb_counts[name] = component.timer.n
     readback = {'native': {}, 'CAMB': {
         'AccuracyBoost': params.Accuracy.AccuracyBoost,
         'k_per_logint': params.Transfer.k_per_logint,
@@ -971,42 +1038,27 @@ def worker(request, output):
         raise ValueError('Runtime CAMB nonlinear route differs from HMCode2020')
     for key in controls:
         readback['native'][key] = getattr(like, key)
+    if preflight_threads is not None:
+        readback.update({
+            'method': PREFLIGHT_METHOD,
+            'allocated_threads': allocated_threads,
+            'cosmolike_threads': preflight_threads,
+            'native_maxima': native_maxima,
+            'before_theory': before_theory,
+            'native_calls': native_count,
+            'camb_calls': camb_counts,
+        })
+        _validate_preflight_readback(
+            readback=readback,
+            cosmolike_threads=preflight_threads,
+            allocated_threads=allocated_threads,
+        )
     np.savez_compressed(output, vectors=vectors, precision=precision, costs=costs,
                         mask=mask, readback=json.dumps(readback))
 
 
-def _run_worker(
-    payload,  # serialized model, warm-up and point rows
-    target,  # result path
-    threads,  # None for the MPI rank's team
-    run_model=worker,  # evaluate in the current process
-    launch=subprocess.run,  # start the alternate-thread interpreter
-):
-    """Use the rank's OpenMP team directly, except for the thread comparison."""
-    target = target.resolve()
-    request = target.with_suffix('.json')
-    request.write_text(payload)
-    if threads is None:
-        # A child started after OpenMP binds the main thread can inherit
-        # just that thread's CPU. Keep the rank's full team for this model.
-        from contextlib import chdir
-        with chdir(COCOA):
-            run_model(json.loads(payload), target)
-        return
-    environment = os.environ.copy()
-    environment.pop('COCOA_ACCURACY_ONLY_SINGLE_THREAD', None)
-    environment['OMP_NUM_THREADS'] = str(threads)
-    if 1 == threads:
-        environment['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] = '1'
-    launch(
-        [sys.executable, str(SCRIPT), '--worker', str(request), '--output', str(target)],
-        cwd=COCOA,
-        check=True,
-        env=environment,
-    )
-
-
-def evaluate(probe, setting, rows, target, warmup=None, threads=None, read_result=True):
+def evaluate(probe, setting, rows, target, warmup=None, threads=None,
+             read_result=True, run_model=worker):
     """Build one model, run the ordered rows and optionally read the saved arrays.
 
     The last row warms up the model unless warmup is given. MPI batches
@@ -1014,9 +1066,16 @@ def evaluate(probe, setting, rows, target, warmup=None, threads=None, read_resul
     """
     if warmup is None:
         warmup = rows[-1]
-    payload = json.dumps({'probe': probe, 'setting': setting,
-                          'rows': rows, 'warmup': warmup})
-    _run_worker(payload=payload, target=target, threads=threads)
+    request = {'probe': probe, 'setting': setting,
+               'rows': rows, 'warmup': warmup}
+    if threads is not None:
+        request['threads'] = threads
+    target = target.resolve()
+    payload = json.dumps(request)
+    target.with_suffix('.json').write_text(payload)
+    from contextlib import chdir
+    with chdir(COCOA):
+        run_model(json.loads(payload), target)
     if read_result:
         import numpy as np
         with np.load(target, allow_pickle=False) as saved:
@@ -1024,31 +1083,30 @@ def evaluate(probe, setting, rows, target, warmup=None, threads=None, read_resul
 
 
 def test_evaluate_worker_environment(tmp_path):
-    """Only the alternate-thread job launches a child. The rank stays unchanged."""
+    """Every job stays on its rank and passes only its CosmoLike thread count."""
     original = os.environ.copy()
+    original_cwd = Path.cwd()
     calls = []
 
     def direct(request, target):
-        assert request == {'probe': 'shear'}
-        calls.append(target.name)
-
-    def isolated(command, *, cwd, check, env):
-        assert cwd == COCOA and check
-        assert command[:3] == [sys.executable, str(SCRIPT), '--worker']
-        assert env['OMP_NUM_THREADS'] == '1'
-        assert env['COCOA_ACCURACY_ONLY_SINGLE_THREAD'] == '1'
-        calls.append(Path(command[-1]).name)
+        assert Path.cwd() == COCOA
+        assert os.environ == original
+        assert json.loads(target.with_suffix('.json').read_text()) == request
+        calls.append((target.name, request.get('threads'), request['warmup']))
 
     for threads, name in ((None, 'first'), (1, 'comparison'), (None, 'last')):
-        _run_worker(
-            payload=json.dumps({'probe': 'shear'}),
+        evaluate(
+            probe='shear', setting={}, rows=[{'x': 1}],
             target=tmp_path / f'{name}.npz',
             threads=threads,
             run_model=direct,
-            launch=isolated,
+            read_result=False,
         )
-    assert calls == ['first.npz', 'comparison.npz', 'last.npz']
+    assert calls == [('first.npz', None, {'x': 1}),
+                     ('comparison.npz', 1, {'x': 1}),
+                     ('last.npz', None, {'x': 1})]
     assert os.environ == original
+    assert Path.cwd() == original_cwd
 
 
 def evaluate_all(jobs, mpi_comm=None, root_only=False, owners=None):
@@ -1085,7 +1143,7 @@ def evaluate_all(jobs, mpi_comm=None, root_only=False, owners=None):
             rows += len(job['rows'])
             elapsed = time.monotonic() - began
             usage = ''
-            if 'threads' not in job and elapsed > 0:
+            if elapsed > 0:
                 usage = f", CPU/wall {(time.process_time() - cpu_start) / elapsed:.2f}"
             print(f"MPI work for {job['probe']}/{job['target'].stem} on rank {rank}: "
                   f"{len(job['rows'])} rows in {elapsed:.2f} s{usage}", flush=True)
@@ -1406,24 +1464,58 @@ def preflight_jobs(probe, ladder, finer, points, output):
     Keep all four calls of the cache check together on the same worker.
     The other job checks the first vector with a different thread count.
     """
+    allocated_threads = int(os.environ['OMP_NUM_THREADS'])
+    if 2 > allocated_threads:
+        raise ValueError('Preflight needs OMP_NUM_THREADS at least 2 to compare '
+                         'distinct CosmoLike teams; increase the MPI allocation')
     output.mkdir(parents=True, exist_ok=True)
     first = points['focused'][0]
     sequence = [first, first, points['focused'][1], first]
     other_threads = 1
-    if 1 == int(os.environ['OMP_NUM_THREADS']):
-        other_threads = 2
     settings = ladder + [('finer', finer)]
     # Keep both complete sequences. Their names identify the results.
     jobs = []
     for name, setting in settings:
         cache_job = {'probe': probe, 'setting': setting, 'rows': sequence,
-                     'target': output / (name + '.npz')}
+                     'target': output / (name + '.npz'),
+                     'threads': allocated_threads}
         thread_job = {'probe': probe, 'setting': setting, 'rows': [first],
                       'target': output / (name + '_other_threads.npz'),
                       'threads': other_threads}
         jobs.append(cache_job)
         jobs.append(thread_job)
     return jobs, other_threads
+
+
+def _validate_preflight_readback(
+    readback,  # measured counts from this independent model
+    cosmolike_threads,  # one for the comparison or the allocated count
+    allocated_threads,  # OpenMP threads available to CAMB
+):
+    """Require actual evaluations of A, A, A, B, A or A, A including warm-up."""
+    if not isinstance(allocated_threads, int) or 2 > allocated_threads:
+        raise ValueError('Preflight requires at least two allocated threads')
+    native_calls = 2 if 1 == cosmolike_threads else 5
+    camb_calls = 1 if 1 == cosmolike_threads else 2
+    if readback.get('before_theory') != [allocated_threads] * native_calls:
+        raise ValueError('Preflight did not restore the allocated OpenMP team')
+    if readback.get('method') != PREFLIGHT_METHOD:
+        raise ValueError('Preflight readback method differs')
+    if (readback.get('allocated_threads') != allocated_threads or
+            readback.get('omp_threads') != allocated_threads or
+            readback.get('cosmolike_threads') != cosmolike_threads):
+        raise ValueError('Preflight allocated or CosmoLike thread readback differs')
+    maxima = readback.get('native_maxima')
+    if (not isinstance(maxima, list) or len(maxima) != 2 * native_calls or
+            any(value != cosmolike_threads for value in maxima)):
+        raise ValueError('Preflight native team readback differs')
+    if readback.get('native_calls') != native_calls:
+        raise ValueError('Preflight CosmoLike call count differs')
+    counts = readback.get('camb_calls')
+    if (not isinstance(counts, dict) or
+            set(counts) != {'camb', 'camb.transfers'} or
+            any(value != camb_calls for value in counts.values())):
+        raise ValueError('Preflight CAMB component call counts differ')
 
 
 def preflight_results(settings, jobs, measured, other_threads):
@@ -1439,6 +1531,8 @@ def preflight_results(settings, jobs, measured, other_threads):
     for name, setting in settings:
         result = results[name + '.npz']
         other = results[name + '_other_threads.npz']
+        if np.array_equal(result['vectors'][0], result['vectors'][2]):
+            raise ValueError(f'{name}: changed point B produced the same vector as A')
         # check 1: the repeat (row 1) and the revisit (row 3) equal row 0
         for row in (1, 3):
             np.testing.assert_array_equal(result['vectors'][0], result['vectors'][row])
@@ -1451,8 +1545,25 @@ def preflight_results(settings, jobs, measured, other_threads):
             np.testing.assert_array_equal(result['precision'], baseline['precision'])
             np.testing.assert_array_equal(result['mask'], baseline['mask'])
         baseline = result
+        readback = json.loads(str(result['readback']))
+        other_readback = json.loads(str(other['readback']))
+        allocated = readback.get('allocated_threads')
+        if not isinstance(allocated, int) or 2 > allocated:
+            raise ValueError(f'{name}: invalid allocated thread readback')
+        _validate_preflight_readback(
+            readback=readback,
+            cosmolike_threads=allocated,
+            allocated_threads=allocated,
+        )
+        _validate_preflight_readback(
+            readback=other_readback,
+            cosmolike_threads=other_threads,
+            allocated_threads=allocated,
+        )
         records[name] = {'settings_sha256': canonical(setting),
-                         'readback': json.loads(str(result['readback'])),
+                         'method': PREFLIGHT_METHOD,
+                         'readback': readback,
+                         'other_readback': other_readback,
                          'mask_sha256': canonical(result['mask'].tolist()),
                          'vector_shape': list(result['vectors'].shape),
                          'repeat_change_revisit_bitwise': True,
@@ -1468,6 +1579,10 @@ def run_preflight(args, mpi_comm):
     zero reads the output arrays, verifies them and writes the receipts.
     """
     probes = tuple(PROBES) if args.probe == 'both' else (args.probe,)
+    if mpi_comm is None or 0 == mpi_comm.Get_rank():
+        count = int(os.environ['OMP_NUM_THREADS'])
+        print(f'      CAMB keeps {count} threads and reuses repeated cosmologies. '
+              'CosmoLike recomputes each prediction.', flush=True)
     jobs = []
     checks = []
     for probe in probes:
@@ -1481,15 +1596,16 @@ def run_preflight(args, mpi_comm):
         checks.append((probe, source, ladder + [('finer', finer)], batch, threads))
         jobs.extend(batch)
 
-    # Each cache sequence stays on one rank. The one-thread comparison
-    # has two calls including its warm-up, with no OpenMP speedup.
+    # CAMB computes two cosmologies for the sequence and one for the partner;
+    # the partner's two native calls cost one allocated team each.
     from shared_test_units.row_evaluations import _plan_row_jobs
     size = 1 if mpi_comm is None else mpi_comm.Get_size()
     costs = []
     for job in jobs:
-        calls = len(job['rows']) + 1
-        if 'threads' in job:
-            calls *= int(os.environ['OMP_NUM_THREADS'])
+        if 4 == len(job['rows']):
+            calls = 2 + 5
+        else:
+            calls = 1 + 2 * int(os.environ['OMP_NUM_THREADS'])
         costs.append(calls * _row_cost(job))
     plan = _plan_row_jobs(counts=[1] * len(jobs), costs=costs, size=size)
     measured = evaluate_all(
@@ -1673,7 +1789,83 @@ def receipt_problem(receipt_path, source, ladder, finer):
                 or not checked['repeat_change_revisit_bitwise']
                 or not checked['cross_thread_bitwise']):
             return f'{name}: matching runtime and determinism preflight required'
+        if checked.get('method') != PREFLIGHT_METHOD or checked.get('other_threads') != 1:
+            return f'{name}: missing thread comparison, repeat --preflight'
+        allocated = receipt['provenance'].get('omp_threads')
+        try:
+            for key, count in (('readback', allocated), ('other_readback', 1)):
+                report = checked.get(key)
+                if not isinstance(report, dict):
+                    return f'{name}: missing {key}, repeat --preflight'
+                _validate_preflight_readback(
+                    readback=report,
+                    cosmolike_threads=count,
+                    allocated_threads=allocated,
+                )
+        except ValueError as problem:
+            return f'{name}: {problem}, repeat --preflight'
     return None
+
+
+def test_preflight_receipt_threads(tmp_path):
+    """Reject lost thread or call counts, even with matching physics."""
+    source = {
+        'files': {},
+        'prior_physics_sha256': 'model',
+        'candidates': 'ladder',
+        'finer': 'finer',
+        'omp_threads': 5,
+    }
+    check = {
+        'settings_sha256': canonical({}),
+        'method': PREFLIGHT_METHOD,
+        'repeat_change_revisit_bitwise': True,
+        'cross_thread_bitwise': True,
+        'other_threads': 1,
+    }
+    # The two components of CAMB both run once per distinct cosmology.
+    for key, team, calls, theories in (
+        ('readback', 5, 5, 2),
+        ('other_readback', 1, 2, 1),
+    ):
+        check[key] = {
+            'method': PREFLIGHT_METHOD,
+            'allocated_threads': 5,
+            'omp_threads': 5,
+            'cosmolike_threads': team,
+            'before_theory': [5] * calls,
+            'native_maxima': [team] * (2 * calls),
+            'native_calls': calls,
+            'camb_calls': {'camb': theories, 'camb.transfers': theories},
+        }
+    path = tmp_path / 'preflight.json'
+
+    def problem(record):
+        """Check a single setting through the reader used by the scoring run."""
+        receipt = {'provenance': source, 'runtime': {'finer': record}}
+        path.write_text(json.dumps(receipt))
+        return receipt_problem(
+            receipt_path=path,
+            source=source,
+            ladder=[],
+            finer={},
+        )
+
+    assert problem(check) is None
+    broken = deepcopy(check)
+    del broken['method']
+    assert problem(broken)
+    broken['method'] = 'unrecognized'
+    assert problem(broken)
+    for key, value in (
+        ('native_calls', 1),
+        ('before_theory', [1, 1]),
+        ('native_maxima', [1, 1, 1, 5]),
+        ('camb_calls', {'camb': 1, 'camb.transfers': 2}),
+    ):
+        broken = deepcopy(check)
+        broken['other_readback'][key] = value
+        assert problem(broken)
 
 
 def timing_problem(timing_path, source, ladder):

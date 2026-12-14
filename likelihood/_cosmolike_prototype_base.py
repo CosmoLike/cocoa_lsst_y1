@@ -98,7 +98,7 @@ import cosmolike_lsst_y1_interface as ci
 
 # OpenMP thread count of cosmolike's parallel loops, read once when this module
 # is imported: the environment variable OMP_NUM_THREADS, or 1 (serial) when it
-# is unset. with_omp_threads re-applies it before each cosmolike call.
+# is unset. A likelihood instance can use a smaller team for a comparison.
 COSMOLIKE_OMP_THREADS = int(os.environ.get("OMP_NUM_THREADS", 1))
 
 def with_omp_threads(fn):
@@ -109,13 +109,13 @@ def with_omp_threads(fn):
     OMP_NUM_THREADS. Some Python libraries call omp_set_num_threads(1)
     without saying so; that call changes the thread count of the whole
     process, and cosmolike's parallel loops would then run on one core.
-    The wrapper calls ci.set_omp_threads(COSMOLIKE_OMP_THREADS) before every
-    call of fn. The same C function also limits OpenBLAS to one thread, so
-    BLAS threads do not compete with cosmolike's OpenMP threads.
+    The wrapper restores the instance's CosmoLike thread count before every
+    call of fn. Ordinary instances use COSMOLIKE_OMP_THREADS. The same C
+    function limits OpenBLAS to one thread.
 
     Usage: the line @with_omp_threads above `def set_cosmo_related(self)`
     replaces that method by `wrapper` when the class is defined. wrapper
-    accepts any positional (*args) and keyword (**kwargs) arguments and
+    accepts the instance, positional (*args) and keyword (**kwargs) arguments and
     passes them unchanged to fn; functools.wraps copies the name and
     docstring of fn onto wrapper, so logs and help() still show them.
 
@@ -127,11 +127,13 @@ def with_omp_threads(fn):
     """
     @functools.wraps(fn)
     def wrapper(
+        self,  # likelihood instance with an optional private thread count
         *args,  # positional arguments passed to the decorated method
         **kwargs,  # keyword arguments passed to the decorated method
     ):
-        ci.set_omp_threads(COSMOLIKE_OMP_THREADS)
-        return fn(*args, **kwargs)
+        count = getattr(self, "_cosmolike_omp_threads", COSMOLIKE_OMP_THREADS)
+        ci.set_omp_threads(n=count)
+        return fn(self, *args, **kwargs)
     return wrapper
 
 # Prefix of every nuisance-parameter name this likelihood reads from Cobaya,
