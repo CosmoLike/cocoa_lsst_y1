@@ -4138,7 +4138,7 @@ folder, pack the run folder and print its checksum:
 tar -C projects/lsst_y1/chains/data_vector_tests -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID && sha256sum lsst_y1_run_JOB_ID.tar.gz
 ```
 
-The run's copy of the reference store is needed only to resume the run.
+Keep the reference store for publication, resuming or reuse by a later run.
 To leave it out of a smaller archive:
 
 ```bash
@@ -4279,16 +4279,37 @@ with a plain-text `manifest.json` that lists each entry's setting,
 points and checksums. A stored entry whose file is only a Git LFS
 pointer is computed again.
 
-A scan reuses a stored entry only when four parts of its key match: the
-likelihood and step, the full numerical setting of the reference, the
-parameter points, and the model physics (the params, prior and theory
-blocks). Otherwise it computes and writes the entry.
+A reference key includes the likelihood and step, the resolved numerical
+settings, the ordered parameter points and the model physics. A change
+to any of these requires a new prediction.
 
-The source files (CosmoLike, the project likelihood and interface,
-Cobaya, CAMB and the survey data) are not part of the key: any commit
-there, even a README edit, would discard every reference. Instead, an
-entry computed with other source files is checked before it is reused.
-The scan computes one row again, the stored point with the largest
+**Reusing w0wa predictions between runs.** The selection uses two
+focused references and one broad reference per probe. The CosmoLike
+postprocessing scan uses two more broad references. The tests look in
+the current run and the published store first. For a missing reference,
+they also search earlier runs under this project's
+`chains/data_vector_tests/`. The earlier step must have finished
+successfully. Its computation sources, key, stored numbers and checksums
+must match. The new run checks the mask, precision matrix and number of
+rows against a fresh prediction before saving a copy. Keep the earlier
+run folder intact until this copy or publication is complete.
+`--recompute-references` bypasses reuse.
+
+**MPI and CAMB.** The comparison schedules focused and broad predictions
+together, starting expensive groups first. Selection still reads the
+settings in the order defined by the test. A broad setting computed
+ahead of time affects the result only if the selection reaches it. In
+the postprocessing scan, trials at the same point and integration level
+0 or 1 can reuse CAMB when only the shear, galaxy–shear or clustering
+integration multipliers differ. The test restores the original rule and
+compares its predicted vector. The one-model cache sequence and the paired
+timing measurements run separately.
+
+For entries in the current or published store, scans that support a
+one-row check can also reuse a reference after a source change.
+The w0wa selection and native postprocessing scans require a matching
+source digest or an existing successful check of the saved numbers.
+A scan that performs the check recomputes the stored point with the largest
 signal, and reuses the entry when the two rows differ by
 $`\Delta\chi^2 < 10^{-4}`$; otherwise it computes the whole reference
 again. A passed check is recorded, so the next run reuses the entry at
