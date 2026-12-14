@@ -496,9 +496,15 @@ and with TATT) is evaluated at these points, in ΛCDM
 
 ### Finding the MCMC and Post integration settings <a name="native_setting_scan"></a>
 
-The scan goes through several candidate integration settings, 
-ordered by (more or less) the integration nodes they use. The ladder
-respects the node rule written in the section
+For each model and setting that needs a fresh calculation, one rank
+times the first ten broad points in order after a warm-up. For the remaining 15 points,
+each rank runs CAMB once per model and assigned point. CosmoLike then
+evaluates the different quadratures with that same power spectrum.
+Changing the global level also recalculates the mean redshift of each
+lens bin.
+
+The scan orders the candidates by the number of integration nodes
+using the rule in
 [Native integration accuracy in ΛCDM](#native_integration_accuracy).
 
 **Figure 2.** The native settings: largest error at the broad
@@ -2339,8 +2345,9 @@ show the w0wa broad points at the last candidate of Table 19 (all raised).
 ### Running the limited N-random-models check in w0waCDM <a name="lcdm_w0wa_running"></a>
 
 Run every command from the `Cocoa/` folder with Cocoa activated
-(`source start_cocoa.sh`) and one BLAS thread. The steps below accept
-any OpenMP thread count; five keeps the times comparable between runs.
+(`source start_cocoa.sh`) and one BLAS thread. The thread comparison
+needs at least two OpenMP threads. Five threads keep the times
+comparable between runs.
 
 - Linux
 
@@ -2377,15 +2384,40 @@ python projects/lsst_y1/tests/data_vector/plot_lcdm_w0wa_space.py \
 of repeated evaluations, score the candidates, then score the ΛCDM
 setting at the same broad points.
 
+The thread check keeps the allocated OpenMP team for CAMB. CosmoLike
+warms up at the first focused point, evaluates it twice, visits a second point and
+returns to the first. CAMB reuses its predictions at repeated points,
+while CosmoLike runs again on each visit. A separately initialized model
+evaluates the first point with one CosmoLike thread. The predictions
+must agree bit for bit. The timing measurements run CAMB and CosmoLike
+afresh at each point.
+
+The end-to-end script refreshes the paired timings automatically. For a
+standalone run, if the recorded timings no longer match the likelihood
+or settings, run the [timing step](#w0wa_timing_refresh) for that probe
+after `--preflight` and before `--run`.
+
 ```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --preflight
+```
+
+```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --run
+```
+
+```bash
 python projects/lsst_y1/tests/data_vector/score_w0wa_broad_baseline.py --probe shear --install
 ```
 
 ```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe 3x2pt --preflight
+```
+
+```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe 3x2pt --run
+```
+
+```bash
 python projects/lsst_y1/tests/data_vector/score_w0wa_broad_baseline.py --probe 3x2pt --install
 ```
 
@@ -2407,12 +2439,23 @@ python projects/lsst_y1/tests/data_vector/plot_lcdm_w0wa_accuracy.py \
 ```
 
 To plot a run in another folder, pass its `results.json` to
-`--w0wa-record` and give `--output`; the baseline broad scorer accepts
-the same `--output`. The separate `--retime` mode refreshes the paired
-costs; it is not part of this order, because the scoring run reads the
-committed timing record. It measures times, so it needs five OpenMP
-threads (or every core of a machine with fewer), and `--run` reads
-`timing.json` only when it was measured at that count.
+`--w0wa-record` and give `--output`. The baseline broad scorer accepts
+the same `--output`.
+
+<a name="w0wa_timing_refresh"></a>
+
+**Refreshing the paired timings.** For a standalone measurement, run
+the command for the relevant probe on one MPI rank with five OpenMP
+threads (or all cores on a machine with fewer). The scoring step checks
+the thread count recorded in `timing.json`.
+
+```bash
+python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --retime
+```
+
+```bash
+python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe 3x2pt --retime
+```
 
 # Hybrid-emulator accuracy test <a name="hybrid-emulator-accuracy-test"></a>
 
@@ -4179,8 +4222,9 @@ into their published folders; copies the run's working yamls into
   records).
 - **MPI timing** – In `logs/integration_scan.log`, search for
   `MPI work for native rank` to see how many seconds each rank worked
-  before waiting for the others. The slowest trials split the broad
-  points across ranks. One rank times the first ten points in order.
+  before waiting for the others. One rank times the first ten broad
+  points of each trial. The other points are split across ranks, with
+  the settings for a given model and point evaluated on the same rank.
   These times do not affect the choice of settings.
 - **Working copies**: the scripts read the yamls from `COCOA_TEST_YAMLS`
   and the published records from `COCOA_TEST_RUN` (the run folder), so
