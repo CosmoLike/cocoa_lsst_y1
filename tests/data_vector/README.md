@@ -114,8 +114,10 @@ The tests do not read the example yamls at the project root, as users often modi
 Instead, tests read baseline copies of those examples in `tests/baseline_yamls/`
 (when we refer to `baseline` copies hereafter it automatically means these copies). 
 
-A test run writes only into its own folder under `chains/`, which the
-repository does not track. After the run, a user can apply its 
+A test run writes only into its own run folder,
+`chains/data_vector_tests/<run>/`, which the repository does not track.
+On a cluster `<run>` is the SLURM job ID; on a laptop it is the start
+time, `MMDD-HHMM`. After the run, a user can apply its 
 recommended settings to the project yamls (see
 appendix section [FAQ: What happens after a cluster run?](#hpc_details)).
 
@@ -4135,14 +4137,14 @@ results without the cluster. On the cluster, from the activated `Cocoa/`
 folder, pack the run folder and print its checksum:
 
 ```bash
-tar -C projects/lsst_y1/chains/data_vector_tests -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID && sha256sum lsst_y1_run_JOB_ID.tar.gz
+tar -C projects/lsst_y1/chains/data_vector_tests -cJf lsst_y1_run_JOB_ID.tar.xz JOB_ID && sha256sum lsst_y1_run_JOB_ID.tar.xz
 ```
 
 Keep the reference store for publication, resuming or reuse by a later run.
 To leave it out of a smaller archive:
 
 ```bash
-tar -C projects/lsst_y1/chains/data_vector_tests --exclude='*/data_vector/references' -czf lsst_y1_run_JOB_ID.tar.gz JOB_ID
+tar -C projects/lsst_y1/chains/data_vector_tests --exclude='*/data_vector/references' -cJf lsst_y1_run_JOB_ID.tar.xz JOB_ID
 ```
 
 On the laptop, from the activated `Cocoa/` folder, copy the archive
@@ -4150,15 +4152,15 @@ On the laptop, from the activated `Cocoa/` folder, copy the archive
 check that the checksum matches, and unpack it:
 
 ```bash
-rsync -avP HOST:PATH_TO_COCOA/lsst_y1_run_JOB_ID.tar.gz .
+rsync -avP HOST:PATH_TO_COCOA/lsst_y1_run_JOB_ID.tar.xz .
 ```
 
 ```bash
-shasum -a 256 lsst_y1_run_JOB_ID.tar.gz
+shasum -a 256 lsst_y1_run_JOB_ID.tar.xz
 ```
 
 ```bash
-mkdir -p projects/lsst_y1/chains/data_vector_tests && tar -C projects/lsst_y1/chains/data_vector_tests -xzf lsst_y1_run_JOB_ID.tar.gz
+mkdir -p projects/lsst_y1/chains/data_vector_tests && tar -C projects/lsst_y1/chains/data_vector_tests -xJf lsst_y1_run_JOB_ID.tar.xz
 ```
 
 The run is then at `projects/lsst_y1/chains/data_vector_tests/JOB_ID/`, where
