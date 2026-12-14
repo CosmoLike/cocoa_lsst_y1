@@ -3984,27 +3984,11 @@ shear prediction.
 [C++ implementation](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/src/emulator.cxx) ·
 [Python interface](https://github.com/vivianmiranda/EuclidEmulator2/blob/77084311ef6ce94b44f731281b157be75260c8ad/src/euclidemu2.pyx)
 
-The timing covers only the boost that the likelihood receives, on the
-same grid of 111 redshifts by 1,500 wavenumbers. CAMB and the survey
-projection are outside the timer. Each implementation runs one warm-up
-evaluation and then ten different cosmologies, with one BLAS thread.
-
-**Table 33.** Change in mean EE2 boost time relative to the serial
-unmodified code; negative values mean faster execution. Measured on
-Puma (the 18 ranks × 5 threads run; the thread column gives this
-benchmark's own OpenMP count).
-
-| EE2 implementation | OpenMP threads | Change in mean boost time |
-| --- | ---: | ---: |
-| Unmodified | Serial | 0% |
-| Cocoa | 1 | −77% |
-| Cocoa | 4 | −77% |
-| Cocoa | 8 | −77% |
-
-Cocoa returned identical boost arrays at all these thread counts. On
-this grid, the boost differs only slightly from the unmodified boost;
-the [timing record](figures/ee2_modifications/ee2_timing.json) holds
-the largest difference.
+Cocoa returned identical boost arrays at 1, 4 and 8 OpenMP threads. On
+the likelihood's grid of 111 redshifts by 1,500 wavenumbers, the boost
+differs only slightly from the unmodified boost; the
+[record](figures/ee2_modifications/ee2_timing.json) holds the largest
+difference.
 
 **Figure 20.** Shear comparisons of the Cocoa EE2 build against the
 unmodified EE2 code, across matter density and primordial amplitude.
@@ -4042,8 +4026,7 @@ second check evaluates the fiducial on its own and again after nine
 other evaluations. The two fit χ² values agree to eight printed
 decimals.
 
-**Step :two:**: Repeat the matched comparison and timing in a new
-directory.
+**Step :two:**: Repeat the matched comparison in a new directory.
 
 ```bash
 python projects/lsst_y1/tests/data_vector/test_matter_power.py \
@@ -4051,13 +4034,12 @@ python projects/lsst_y1/tests/data_vector/test_matter_power.py \
 ```
 
 **Step :three:**: Redraw without evaluating cosmologies, from the saved
-vectors and timing record of Step :two:.
+vectors and record of Step :two:.
 
 ```bash
 python projects/lsst_y1/tests/data_vector/test_matter_power.py --redraw-ee2 /tmp/lsst_ee2
 ```
 
-[Matched timing table](figures/ee2_modifications/ee2_speed.tsv) ·
 [Measured grids and revisions](figures/ee2_modifications/ee2_timing.json) ·
 [Shear vectors and precision](figures/ee2_modifications/ee2_predictions.npz)
 
@@ -4333,9 +4315,9 @@ store (`tests/data_vector/references/` of the run folder), and
 `publish_run.sh` copies them into the committed store.
 
 **Any change the key cannot see is the user's responsibility.**
-Table 34 sorts the usual changes.
+Table 33 sorts the usual changes.
 
-**Table 34.** What a change does to the stored references.
+**Table 33.** What a change does to the stored references.
 
 | Computed again automatically | Checked on one row, then reused or computed again (the sources change) | Needs `--recompute-references` (nothing sees it) | No recompute needed |
 | --- | --- | --- | --- |
@@ -4364,7 +4346,7 @@ receipt records what a published result was computed from.
 
 ## :interrobang: FAQ: What does each test file do? <a name="test_files"></a>
 
-**Table 35.** What each test file does.
+**Table 34.** What each test file does.
 
 | File | What it does |
 | --- | --- |
@@ -4516,9 +4498,9 @@ What to check in the output:
 describe how the snapshot is protected. Each `frozen_config_*.py`
 stores a complete resolved Cobaya configuration and its evaluation
 point. The YAML copies let users compare the snapshot with the live
-examples. Table 36 lists the saved files.
+examples. Table 35 lists the saved files.
 
-**Table 36.** Saved files of the snapshot.
+**Table 35.** Saved files of the snapshot.
 
 | Saved files under `frozen/` | Purpose |
 | --- | --- |
