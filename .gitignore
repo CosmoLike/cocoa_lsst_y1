@@ -5,6 +5,9 @@
 *.pyo
 *.cfg
 chains/
+# Paired w0wa measurements, including custom work folders.
+**/shear/timing.json
+**/3x2pt/timing.json
 .ipynb_checkpoints/
 .ipynb_*
 *.sbatch

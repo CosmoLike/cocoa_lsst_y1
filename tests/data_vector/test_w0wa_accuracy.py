@@ -8,10 +8,11 @@ fixed candidate ladder (candidates()) runs from the LCDM example setting to
 delta chi2 = (d - d_ref)^T C^-1 (d - d_ref).
   - MCMC setting: the base (the first candidate below LIMIT at every
     focused point), or a later passing candidate with small cost (from
-    timing.json) and large gain (GAIN_LIMIT).
+    this run's paired timings) and large gain (GAIN_LIMIT).
   - Postprocessing setting: the first candidate from the MCMC one on that
     passes every broad point (postprocessing() has the fallback).
-Timings come from timing.json only, so a rerun selects the same settings.
+Each run measures the paired costs on its own machine. The upgrade can
+therefore differ between runs. The accuracy threshold stays fixed.
 Rules and results: the w0waCDM sections of tests/data_vector/README.md.
 
 Stages, from Cocoa/ after `source start_cocoa.sh`:
@@ -60,12 +61,10 @@ COCOA = PROJECT.parents[1]
 # reference.json with the hashes that bank() checks.
 REFERENCE = TESTS / 'fisher_reference' / 'mcmc_w0wa'
 # Default --output folder, next to this script; one subfolder per probe.
-# It holds only the records (results.json, timing.json, the preflight
+# It holds only the records (results.json, the preflight
 # receipt, reference_stability.txt).
 OUTPUT = SCRIPT.with_name('w0wa_accuracy')
-# Default --work folder: the data-vector file of every evaluation job, which
-# the worker processes write and the driver reads back. These files are not
-# records; chains/ keeps them out of git. One subfolder per probe.
+# Standalone measurements and temporary vectors stay under chains/.
 WORK = PROJECT / 'chains' / 'w0wa_accuracy'
 # Probe name -> number n of its w0wa example, mcmc/EXAMPLE_MCMC<n>.yaml
 # (read from its baseline copy, test_yaml()).
@@ -1727,10 +1726,18 @@ def committed(path):
       ValueError when the bytes differ (or path is outside the repository);
       subprocess.CalledProcessError when git does not know the file at HEAD.
     """
-    root = subprocess.check_output(['git', 'rev-parse', '--show-toplevel'],
-                                   cwd=PROJECT, text=True).strip()
+    root = subprocess.check_output(
+        ['git', 'rev-parse', '--show-toplevel'],
+        cwd=PROJECT,
+        text=True,
+        stderr=subprocess.PIPE,
+    ).strip()
     relative = path.resolve().relative_to(Path(root))
-    saved = subprocess.check_output(['git', 'show', 'HEAD:' + str(relative)], cwd=root)
+    saved = subprocess.check_output(
+        ['git', 'show', 'HEAD:' + str(relative)],
+        cwd=root,
+        stderr=subprocess.PIPE,
+    )
     if saved != path.read_bytes():
         raise ValueError(f'{relative} differs from its version in the last commit (HEAD)')
 
@@ -1738,25 +1745,23 @@ def committed(path):
 def warn_if_uncommitted(path):
     """Print a warning when a record differs from its version in the last commit.
 
-    A run reads the records it or an earlier step wrote (timing.json, the
-    LCDM scores, results.json) whether or not they are committed: the
-    identity checks decide whether a record belongs to this computation.
-    The warning reminds the user that the record still needs a review and
-    a commit.
+    The plots use generated records under the active run's tests folder.
+    Only independent project inputs have a committed version to compare.
 
     Arguments:
       path = file inside the git repository that holds PROJECT.
 
     Returns:
-      True when the bytes on disk equal the committed ones, else False
-      (the warning names the reason). It never raises.
+      True for an expected run output or a matching file, False on warning.
     """
+    run = os.environ.get('COCOA_TEST_RUN')
+    if run and path.resolve().is_relative_to(Path(run).resolve() / 'tests'):
+        return True
     try:
         committed(path)
-    except Exception as error:
-        print(f'WARNING: {path} is read as it is on disk, not as committed '
-              f'({type(error).__name__}: {error}); review and commit it.',
-              flush=True)
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        print(f'WARNING: Could not verify {path} against Git. '
+              'The plot uses the file on disk.', flush=True)
         return False
     return True
 
@@ -1868,50 +1873,85 @@ def test_preflight_receipt_threads(tmp_path):
         assert problem(broken)
 
 
-def timing_problem(timing_path, source, ladder):
-    """Return why timing.json does not hold the times of this computation.
+def paired_timing_path(
+    probe,  # shear or 3x2pt
+    work,  # standalone directory of temporary evaluation files
+):
+    """Keep the timing handoff outside the records published from tests/."""
+    run = os.environ.get('COCOA_TEST_RUN')
+    folder = Path(work).resolve()
+    if run:
+        folder = Path(run).resolve() / 'w0wa_timings'
+    path = (folder / probe / 'timing.json').resolve()
+    if (path.is_relative_to(TESTS)
+            or (run and path.is_relative_to(Path(run).resolve() / 'tests'))):
+        raise ValueError('Choose --work outside tests/ for the local timing files.')
+    return path
 
-    Arguments:
-      timing_path = timing.json of the probe.
-      source = provenance() of the current computation.
-      ladder = (name, setting) pairs from candidates().
 
-    Returns:
-      None when the file has the computation identity of source, was
-      measured at the timing thread count and holds ten positive
-      (CosmoLike, CAMB) pairs at w0wa and at the LCDM twins for every
-      candidate, with the same settings; otherwise the reason (text),
-      which names the stage to repeat.
+def read_paired_timings(
+    path,  # timing file written by --retime for this probe
+    source,  # provenance of the check
+    ladder,  # ordered (candidate name, controls) pairs
+    focused,  # warm-up point followed by the ten changing timing points
+    mpi_comm=None,  # optional communicator for the scoring step
+):
+    """Read the measured costs once and give the same decision inputs to all ranks.
+
+    Returns the candidate measurements and None, or None and the reason to
+    repeat the measurement. A read failure reaches all ranks before scoring.
     """
+    costs = None
+    problem = None
+    if mpi_comm is None or 0 == mpi_comm.Get_rank():
+        try:
+            timing = json.loads(path.read_text())
+            problem = timing_problem(
+                timing=timing,
+                source=source,
+                ladder=ladder,
+                focused=focused,
+            )
+            if problem is None:
+                costs = timing['candidates']
+        except (OSError, ValueError, TypeError, KeyError, AttributeError,
+                OverflowError) as error:
+            problem = f'Cannot read paired times in {path} ({error}). Repeat --retime.'
+    if mpi_comm is not None:
+        return mpi_comm.bcast((costs, problem), root=0)
+    return costs, problem
+
+
+def timing_problem(
+    timing,  # single-rank measurement for the current run
+    source,  # provenance of this computation
+    ladder,  # candidate controls in the fixed selection order
+    focused,  # points of the probe being scored
+):
+    """Require ten positive time pairs per model on the same points and settings."""
     import numpy as np
     from shared_test_units.common import TIMING_OMP_THREADS
-    if not timing_path.is_file():
-        return f'{timing_path} does not exist; run --retime'
-    timing = json.loads(timing_path.read_text())
-    if computation_identity(timing['provenance']) != computation_identity(source):
-        return 'Timing provenance differs; use explicit --retime stage'
-    threads = timing['provenance']['omp_threads']
-    if str(threads) != TIMING_OMP_THREADS:
-        return (f'timing.json was measured at {threads} OpenMP threads, the timing '
-                f'count is {TIMING_OMP_THREADS}; repeat --retime')
+
+    measured = timing['provenance']
+    if computation_identity(measured) != computation_identity(source):
+        return 'Timing inputs differ. Repeat --retime.'
+    if (str(measured['omp_threads']) != TIMING_OMP_THREADS
+            or 1 != measured['blas_threads']):
+        return 'Timing thread counts differ. Repeat --retime.'
     for name, setting in ladder:
         record = timing['candidates'].get(name)
-        if record is None:
-            return f'{name}: no timing entry; repeat --retime'
-        if canonical(setting) != record['settings_sha256']:
-            return f'Timing settings hash differs: {name}'
-        for component_key in ('paired_seconds', 'lcdm_paired_seconds'):
-            costs = np.asarray(record[component_key])
-            if ((10, 2) != costs.shape or not np.isfinite(costs).all()
-                    or (costs <= 0).any()):
-                return f'{name}: require ten positive component pairs'
+        if record is None or canonical(setting) != record.get('settings_sha256'):
+            return f'{name} needs timings for the current settings. Repeat --retime.'
+        if (canonical(focused[0]) != record.get('warmup_sha256')
+                or canonical(focused[1:11]) != record.get('timing_rows_sha256')):
+            return f'{name} used different timing points. Repeat --retime.'
+        for key in ('paired_seconds', 'lcdm_paired_seconds'):
+            costs = np.asarray(record[key])
+            if (costs.shape != (10, 2) or costs.dtype.kind not in 'fiu'
+                    or not np.isfinite(costs).all() or (costs <= 0).any()):
+                return f'{name} needs ten positive pairs in {key}. Repeat --retime.'
         if record['component_order'] != ['CosmoLike', 'CAMB']:
-            return f'{name}: timing component order differs'
-        # The record names the warm-up and timing rows it was measured on
-        # (warmup_sha256, timing_rows_sha256). They are not checked: a
-        # candidate's cost depends on the code and the settings, and every
-        # candidate was timed on the same rows, so a new focused sample
-        # does not require new timings.
+            return f'{name} timing component order differs. Repeat --retime.'
     return None
 
 
@@ -1954,6 +1994,66 @@ def affordable(scores, timing, ladder):
         if np.all((incremental < .1 * baseline) | (incremental < .01)):
             cheap.append(name)
     return base, cheap
+
+
+def test_local_paired_times(tmp_path):
+    """Only matching points and two complete sets of measurements can select."""
+    from shared_test_units.common import TIMING_OMP_THREADS
+
+    source = {
+        'files': {},
+        'prior_physics_sha256': 'physics',
+        'candidates': 'candidates',
+        'finer': 'reference',
+        'omp_threads': int(TIMING_OMP_THREADS),
+        'blas_threads': 1,
+    }
+    focused = [{'x': index} for index in range(11)]
+    ladder = [('base', {}), ('higher', {'accuracyboost': 2})]
+    timing = {'provenance': source, 'candidates': {}}
+    for name, setting in ladder:
+        timing['candidates'][name] = {
+            'settings_sha256': canonical(setting),
+            'warmup_sha256': canonical(focused[0]),
+            'timing_rows_sha256': canonical(focused[1:]),
+            'component_order': ['CosmoLike', 'CAMB'],
+            'paired_seconds': [[1., 2.]] * 10,
+            'lcdm_paired_seconds': [[1., 2.]] * 10,
+        }
+    path = tmp_path / 'timing.json'
+
+    def read():
+        """Exercise the same serial reader as the MPI root."""
+        return read_paired_timings(
+            path=path,
+            source=source,
+            ladder=ladder,
+            focused=focused,
+        )
+
+    assert read()[0] is None
+    path.write_text(json.dumps(timing))
+    costs, problem = read()
+    assert problem is None
+    scores = {'base': [0.15], 'higher': [0.01]}
+    assert affordable(scores, costs, ladder) == ('base', ['higher'])
+    timing['candidates']['higher']['paired_seconds'] = [[1.5, 2.]] * 10
+    path.write_text(json.dumps(timing))
+    costs, problem = read()
+    assert problem is None
+    assert affordable(scores, costs, ladder) == ('base', [])
+    for field, value in (
+        ('warmup_sha256', 'different'),
+        ('timing_rows_sha256', 'different'),
+        ('settings_sha256', 'different'),
+        ('lcdm_paired_seconds', [[1., 1.]] * 9),
+        ('paired_seconds', [[1., 0.]] * 10),
+    ):
+        broken = deepcopy(timing)
+        broken['candidates']['base'][field] = value
+        path.write_text(json.dumps(broken))
+        costs, problem = read()
+        assert costs is None and '--retime' in problem
 
 
 def median_gain(scores, broad_scores, base, name):
@@ -3655,10 +3755,8 @@ def main():
     otherwise the configuration, the ladder, the LCDM start check, the point
     banks and the provenance are prepared, and --cosmolike-postprocessing
     (no receipt needed), --preflight, --retime or --run follows. --run
-    requires the preflight receipt and timing.json of the same computation
-    identity (committed or not; a warning names a file that differs from
-    the last commit). --check-receipts prints
-    whether each receipt matches the current computation and returns.
+    checks the preflight receipt and the run's own paired measurements.
+    --check-receipts reports whether they match the current computation.
 
     Returns:
       nothing. With MPI, only rank 0 writes files and prints.
@@ -3679,9 +3777,8 @@ def main():
     modes.add_argument('--worker', type=Path)
     parser.add_argument('--output', type=Path, default=OUTPUT)
     parser.add_argument('--work', type=Path, default=WORK,
-                        help='Folder of the evaluation files of --preflight, --retime, '
-                             '--run and --cosmolike-postprocessing (default '
-                             'chains/w0wa_accuracy, outside git)')
+                        help='Folder for temporary vectors and standalone paired times '
+                             '(default chains/w0wa_accuracy, outside git)')
     parser.add_argument('--fisher-input', type=Path)
     parser.add_argument('--lcdm-record', type=Path)
     parser.add_argument('--lcdm-example', type=Path, default=None,
@@ -3826,15 +3923,20 @@ def main():
                            args.change_log, args.write_yamls)
         return
     if args.check_receipts:
-        # no model runs: the provenance of the current computation is
-        # compared with the identity recorded in each receipt; the two
-        # lines are read by run_end_to_end.sh ("match" or "repeat")
+        # Check the current local measurements without starting a model.
         source = provenance(args.probe, info, ladder, finer)
         out = args.output.resolve() / args.probe
+        points = bank(args.probe, info)
+        _, timing_error = read_paired_timings(
+            path=paired_timing_path(probe=args.probe, work=args.work),
+            source=source,
+            ladder=ladder,
+            focused=points['focused'],
+        )
         checks = [('preflight', receipt_problem(
                        out / 'preflight' / 'runtime_preflight.json', source, ladder,
                        finer)),
-                  ('timing', timing_problem(out / 'timing.json', source, ladder))]
+                  ('timing', timing_error)]
         for label, problem in checks:
             if problem is None:
                 print(f'w0wa receipts {args.probe}: {label} match')
@@ -3905,19 +4007,21 @@ def main():
                 print(text, flush=True)
         return
     out = args.output.resolve() / args.probe
-    # --retime writes this file under the same --output folder
-    timing_path = out / 'timing.json'
+    timing_path = paired_timing_path(probe=args.probe, work=args.work)
     receipt_path = args.output / args.probe / 'preflight' / 'runtime_preflight.json'
     problem = receipt_problem(receipt_path, source, ladder, finer)
     if problem is not None:
         raise ValueError(problem)
     if args.run:
-        # the identity check decides; an uncommitted file only warns
-        problem = timing_problem(timing_path, source, ladder)
+        costs_by_setting, problem = read_paired_timings(
+            path=timing_path,
+            source=source,
+            ladder=ladder,
+            focused=points['focused'],
+            mpi_comm=mpi_comm,
+        )
         if problem is not None:
             raise ValueError(problem)
-        warn_if_uncommitted(timing_path)
-        timing = json.loads(timing_path.read_text())
     out.mkdir(parents=True, exist_ok=True)
     # the evaluation files of --retime and --run (not records)
     work = args.work.resolve() / args.probe
@@ -3946,13 +4050,9 @@ def main():
                          'target': work / ('timing_lcdm_' + name + '.npz'),
                          'warmup': lcdm_warmup})
         measured = evaluate_all(jobs, mpi_comm)
-        import numpy as np
         for index, (name, setting) in enumerate(ladder):
             costs = measured[2 * index]['costs']
             lcdm_result = measured[2 * index + 1]
-            if ((10, 2) != costs.shape or not np.isfinite(costs).all()
-                    or (costs <= 0).any()):
-                raise ValueError(f'{name}: require ten positive component pairs')
             timing['candidates'][name] = {
                 'settings_sha256': canonical(setting),
                 'timing_rows_sha256': canonical(points['focused'][1:11]),
@@ -3962,7 +4062,18 @@ def main():
                 'lcdm_paired_seconds': lcdm_result['costs'].tolist(),
             }
         if root:
-            (out / 'timing.json').write_text(json.dumps(timing, indent=2) + '\n')
+            problem = timing_problem(
+                timing=timing,
+                source=source,
+                ladder=ladder,
+                focused=points['focused'],
+            )
+            if problem is not None:
+                raise ValueError(problem)
+            timing_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = timing_path.with_suffix('.tmp')
+            temporary.write_text(json.dumps(timing, indent=2) + '\n')
+            temporary.replace(timing_path)
         return
     # The references: reused from the project's store when their key
     # matches, otherwise evaluated below and written into the store.
@@ -4011,7 +4122,7 @@ def main():
     scores[ladder[-1][0]] = stability.tolist()
     # Broad rows for the base and every affordable candidate decide the
     # median gain; postprocessing() then walks the ladder for the post setting.
-    base, cheap = affordable(scores, timing['candidates'], ladder)
+    base, cheap = affordable(scores, costs_by_setting, ladder)
     # dict() of (name, setting) pairs gives the lookup table {name: setting}
     settings = dict(ladder)
     broad_names = [base] + cheap
@@ -4057,9 +4168,9 @@ def main():
         broad[label] = {'delta_chi2': distance.tolist(),
                         'failures': int(np.count_nonzero(distance >= LIMIT)),
                         'paired_seconds': broad_costs[name].tolist()}
-    lcdm_base = np.mean(timing['candidates']['base']['lcdm_paired_seconds'], axis=0)
+    lcdm_base = np.mean(costs_by_setting['base']['lcdm_paired_seconds'], axis=0)
     lcdm_selected = np.mean(
-        timing['candidates'][selected]['lcdm_paired_seconds'], axis=0)
+        costs_by_setting[selected]['lcdm_paired_seconds'], axis=0)
     report = {'model_label': 'w0wa ' + args.probe,
               'points': {'focused': points['focused'], 'broad': points['broad']},
               # the contours of the first --pairs plane, under the key

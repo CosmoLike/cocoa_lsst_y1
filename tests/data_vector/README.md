@@ -95,10 +95,10 @@ diagnostics. It stops if a required input or result is missing. The
 Run times in this guide are measured after one warm-up evaluation, and 
 they only indicate the cost. 
 
-No check selects a setting by a measured
-time, with one exception: the affordable upgrade of the w0waCDM check
-replaces the selected setting by a stricter one when the stricter one
-does not make the run significantly slower (increase robustness even more at a negligible cost).
+Only the w0waCDM check uses measured times to select a setting. It
+compares the cost of a stricter setting with the first setting that
+passes the focused accuracy test. The run measures both on the same
+machine, so the upgrade can differ across machines.
 
 Many checks are shared: the same test code runs in several CosmoLike
 projects, and only the project's examples, data and settings change. The
@@ -2330,10 +2330,8 @@ broad tail that integration alone leaves open (the section
 [Native integration accuracy in w0waCDM](#cosmolike_postprocessing)).
 [Shear scores](w0wa_accuracy/shear/results.json) ·
 [Shear ΛCDM-setting broad scores](w0wa_accuracy/shear/base_broad_results.json) ·
-[Shear paired times](w0wa_accuracy/shear/timing.json) ·
 [3×2pt scores](w0wa_accuracy/3x2pt/results.json) ·
-[3×2pt ΛCDM-setting broad scores](w0wa_accuracy/3x2pt/base_broad_results.json) ·
-[3×2pt paired times](w0wa_accuracy/3x2pt/timing.json)
+[3×2pt ΛCDM-setting broad scores](w0wa_accuracy/3x2pt/base_broad_results.json)
 
 **Figure 11.** Distances of the ΛCDM and w0wa MCMC predictions from the
 reference of Table 19 at the broad and focused points of each model, in
@@ -2363,8 +2361,9 @@ comparable between runs.
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
 
-The saved Fisher points and paired timings are committed inputs. Each
-score command first checks the determinism record of its probe.
+The Fisher points are committed inputs. Stage 6 measures the paired
+times on one rank before scoring each probe. The scoring ranks share
+one set of measurements from this run.
 
 **Step :one:**: Redraw Figure 10 from the saved points.
 
@@ -2392,13 +2391,17 @@ evaluates the first point with one CosmoLike thread. The predictions
 must agree bit for bit. The timing measurements run CAMB and CosmoLike
 afresh at each point.
 
-The end-to-end script refreshes the paired timings automatically. For a
-standalone run, if the recorded timings no longer match the likelihood
-or settings, run the [timing step](#w0wa_timing_refresh) for that probe
-after `--preflight` and before `--run`.
+For standalone tests, use the commands below in order for each probe.
+After a warm-up, `--retime` measures CosmoLike and CAMB separately
+at ten changing w0wa points and at their ΛCDM counterparts.
+Use five OpenMP threads for timing (or all cores on a smaller machine).
 
 ```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --preflight
+```
+
+```bash
+python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --retime
 ```
 
 ```bash
@@ -2411,6 +2414,10 @@ python projects/lsst_y1/tests/data_vector/score_w0wa_broad_baseline.py --probe s
 
 ```bash
 python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe 3x2pt --preflight
+```
+
+```bash
+python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe 3x2pt --retime
 ```
 
 ```bash
@@ -2442,20 +2449,13 @@ To plot a run in another folder, pass its `results.json` to
 `--w0wa-record` and give `--output`. The baseline broad scorer accepts
 the same `--output`.
 
-<a name="w0wa_timing_refresh"></a>
+**Where the paired times go** <a name="w0wa_timing_refresh"></a>
 
-**Refreshing the paired timings.** For a standalone measurement, run
-the command for the relevant probe on one MPI rank with five OpenMP
-threads (or all cores on a machine with fewer). The scoring step checks
-the thread count recorded in `timing.json`.
-
-```bash
-python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe shear --retime
-```
-
-```bash
-python projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe 3x2pt --retime
-```
+The end-to-end run keeps `w0wa_timings/<probe>/timing.json` in its run
+folder for scoring and resume. Standalone commands use
+`projects/lsst_y1/chains/w0wa_accuracy/<probe>/timing.json` by default.
+If you set `--work`, use the same folder for timing and scoring. These
+measurements stay out of Git. Publication keeps the scientific results.
 
 # Hybrid-emulator accuracy test <a name="hybrid-emulator-accuracy-test"></a>
 

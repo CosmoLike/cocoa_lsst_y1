@@ -704,6 +704,10 @@ def publish_run(run):
         relative = path.relative_to(source)
         if store in relative.parents:
             continue
+        # Machine-specific paired timings belong to the run, including
+        # runs that put them next to the accuracy records.
+        if relative.match("data_vector/w0wa_accuracy/*/timing.json"):
+            continue
         # caches and file-manager metadata are never published
         if ("__pycache__" in relative.parts or ".pyc" == path.suffix
                 or ".DS_Store" == path.name):
