@@ -311,6 +311,7 @@ TestNativeIntegrationAccuracy = projection_suites.native_integration_suite(
     candidates=projection_suites.NATIVE_EXTENDED_CANDIDATES,
     reference_setting=projection_suites.NATIVE_EXTENDED_REFERENCE,
     finer_setting=projection_suites.NATIVE_EXTENDED_FINER,
+    reuse_camb=True,
     # the finer reference of each family comes from the reference store
     reference_producer=os.path.abspath(__file__),
 )
