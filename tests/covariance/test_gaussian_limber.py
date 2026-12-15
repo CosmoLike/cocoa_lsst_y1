@@ -153,6 +153,29 @@ def test_gaussian_and_halo_changes_stay_in_their_components(tmp_path, native_thr
     assert np.any(halo["ssc"] != baseline["ssc"])
     assert np.any(halo["cng"] != baseline["cng"])
 
+    # Exercise the survey's halo ladder at the fixed Postprocessing Limber order.
+    for level in (0, 1, 2):
+        trial = cov.fourier_covariance(
+            interface=ci,
+            settings=_settings(
+                integration_accuracy_limber=3,
+                integration_accuracy_halo=level,
+            ),
+            rows=rows,
+            noise=noise,
+        )
+        np.linalg.cholesky(trial["total"])
+        if level == 0:
+            gaussian = trial["gaussian"].copy()
+        np.testing.assert_array_equal(trial["gaussian"], gaussian)
+        for key in ("ssc", "cng"):
+            if level == 0:
+                np.testing.assert_array_equal(trial[key], baseline[key])
+            elif level == 1:
+                np.testing.assert_array_equal(trial[key], halo[key])
+            else:
+                assert np.any(trial[key] != halo[key])
+
     ci.set_omp_threads(1)
     single_thread = cov.fourier_covariance(
         interface=ci,

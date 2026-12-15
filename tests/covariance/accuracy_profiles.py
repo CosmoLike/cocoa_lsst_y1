@@ -1,4 +1,4 @@
-"""Resolve the three LSST Y1 3x2pt accuracy profiles from the survey inputs.
+"""Resolve the LSST Y1 3x2pt profiles and the independent halo refinements.
 
 The MCMC example supplies the fast endpoint. The Table 1 producer supplies
 the postprocessing endpoint. Both endpoints use one common covariance
@@ -32,14 +32,14 @@ def _controls(
 
 
 def profiles():
-    """Return the two survey endpoints and their numerical midpoint.
+    """Return three survey profiles and two halo refinements of Postprocessing.
 
     Use the same Cobaya defaults and selection record as the data-vector
     comparison. Keep both the input and effective CAMB wavenumber range
     in the plan. The covariance never uses the likelihood's early exits.
 
     Returns:
-      A dictionary of three requested profiles in reporting order.
+      The five requested covariance calculations in reporting order.
     Raises:
       ValueError if the endpoints no longer match the calibrated ladder.
     """
@@ -109,4 +109,7 @@ def profiles():
         while radial < factor:
             radial *= 2
         row["radial_boost"] = radial
+    # Reuse the original Postprocessing matrix as the 96-node halo baseline.
+    result["halo_128"] = dict(end, integration_accuracy_halo=1)
+    result["halo_256"] = dict(end, integration_accuracy_halo=2)
     return result

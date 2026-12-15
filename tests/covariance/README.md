@@ -20,8 +20,10 @@ constraints on cosmological parameters.
 
 
 **Start with the [three profiles](#convergence).** The run compares MCMC,
-Midpoint and Postprocessing using one set of derivatives and the same
-simulated noise. Postprocessing supplies the reference for this comparison.
+Midpoint and Postprocessing, then repeats Postprocessing twice with finer
+halo integrals. All five covariances use one set of derivatives and the
+same simulated noise. The original Postprocessing covariance supplies the
+noise and the 96-node baseline for the halo check.
 The results are advisory. No accuracy threshold selects a setting, and
 the runner leaves the covariance used for inference unchanged.
 
@@ -40,8 +42,8 @@ source projects/lsst_y1/tests/covariance/check_end_to_end.sh
 
 
 **Budget for the full run.** The input check skips the full derivative
-calculation and all three matrices. The full run computes the derivatives
-once. Three MPI ranks can then build the matrices concurrently. Times in
+calculation and all five matrices. The full run computes the derivatives
+once. MPI ranks then build complete matrices concurrently. Times in
 this run describe the cost under that allocation. Measure production
 performance separately on a quiet machine, one profile at a time.
 
@@ -146,6 +148,33 @@ The CAMB request uses the larger of the input `kmax` and the product of
 lensing scale, neutrino content and nonlinear prescription read back from
 CAMB. The effective range is applied once.
 
+### How much does the halo quadrature matter?
+
+The three profiles in Table 1 all use 96 halo nodes. Agreement between
+them alone tells us little about the error from integrating over halo
+mass. Two more calculations repeat Postprocessing with only
+`integration_accuracy_halo` changed.
+
+**Table 2.** The halo check reuses the Postprocessing matrix from Table 1
+and adds two finer integration rules.
+
+| Matrix | Halo level | Nodes per radial, mass and tree panel | Tree panels |
+| --- | ---: | ---: | ---: |
+| `postprocessing` | 0 | 96 | 20 |
+| `halo_128` | 1 | 128 | 21 |
+| `halo_256` | 2 | 256 | 22 |
+
+This control refines the radial projections for SSC and cNG, the halo
+mass integrals and the tree-level angular integral together. Gaussian
+Limber integration stays at 512 nodes per panel. The observed angular
+bins keep their 96-node rule. CAMB, the non-Limber grid and all survey
+inputs stay fixed. The Gaussian matrices must agree entry by entry.
+
+Read the 96-to-256 change for the effect of refining the production halo
+rule, and the 128-to-256 change for whether further refinement still moves
+the forecast. The 96-to-128 comparison helps identify nonmonotonic
+changes. The test reports all three differences without choosing a level.
+
 ### Check the covariance before solving
 
 The total is the sum of the Gaussian term (G), super-sample covariance
@@ -214,14 +243,15 @@ often the same observation changes sides between two profiles. These
 fractions describe the mocks. They do not determine whether the code passes.
 
 To look for cancellation, replace just G, SSC or cNG in Postprocessing by
-the corresponding term from MCMC or Midpoint. Each of the six comparisons
-reuses the saved arrays, derivatives and noise. If a mixed total is
-indefinite, the record explains why that diagnostic is unavailable.
-The original three totals must still pass the matrix checks.
+the corresponding term from MCMC or Midpoint. For each halo refinement,
+replace SSC and cNG separately. The Gaussian term is already identical.
+Each comparison reuses the saved arrays, derivatives and noise. If a
+mixed total is indefinite, the record explains why that diagnostic is
+unavailable. All five computed totals must still pass the matrix checks.
 
 ## Which errors can the component tests catch? <a name="checks"></a>
 
-**Table 2.** The smaller cases make it possible to check a physical
+**Table 3.** The smaller cases make it possible to check a physical
 identity, change a single option or compute an independent answer.
 
 | If the result looks wrong | What the test compares | Test file |
@@ -252,15 +282,17 @@ The runner prints the folder under `projects/lsst_y1/chains/covariance_tests/`.
 It keeps the current calculation separate from the covariance installed in
 the likelihood.
 
+**Table 4.** Each run keeps its inputs, matrices and comparison reports together.
+
 | Record inside the run | What to look for |
 | --- | --- |
 | `summary.txt` | Project and core commits, status and elapsed seconds of each step. Status 0 means success. |
 | `logs/<step>.log` | Complete output, including the failing test and assertion. |
-| `plan.json` | The derivative setting, input hashes and resolved grids for all three profiles. |
+| `plan.json` | The derivative setting, input hashes and resolved grids for all five matrices. |
 | `derivatives/inputs.json` | The parameter center, native controls, retained rows and derivative archive digest. |
 | `matrices/` | G, SSC, cNG, total, coordinates and controls for each trial. |
 | `convergence.tsv` and `convergence.md` | FoMs, mean chi-square, PTE fractions and separate setup and construction times. |
-| `convergence.json` | Signed shifts, variance ratios, paired noise tests and all component replacements. |
+| `convergence.json` | Signed shifts and variance ratios for six pairs, paired noise tests and ten component replacements. |
 
 Use the printed run folder in place of `RUN_FOLDER`. A completed derivative
 step is reused after verifying the input hashes, including the dataset and
@@ -276,8 +308,8 @@ source projects/lsst_y1/tests/covariance/run_end_to_end.sh --resume RUN_FOLDER
 The [UofA example](run_uofa.sbatch) uses one node. The 18 MPI ranks each
 use five threads for derivatives. A second preflight checks the matrix
 layout of one rank per socket with 45 threads each. Rank 0 builds
-Postprocessing and then MCMC while rank 1 builds Midpoint. Submit from
-the activated `Cocoa/` directory.
+`halo_256`. Rank 1 builds `halo_128`, Postprocessing, Midpoint and MCMC.
+Submit from the activated `Cocoa/` directory.
 
 ```bash
 sbatch projects/lsst_y1/tests/covariance/run_uofa.sbatch
