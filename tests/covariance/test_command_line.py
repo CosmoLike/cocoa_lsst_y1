@@ -72,6 +72,26 @@ def test_fixed_cosmology_and_independent_boosts(tmp_path):
     assert run["threads"] == int(os.environ["OMP_NUM_THREADS"])
 
 
+def test_separate_covariance_integration_levels(tmp_path):
+    """The production YAML reader keeps both overrides separate from binning."""
+    info = input_info()
+    info["covariance"].update(
+        integration_accuracy=0,
+        integration_accuracy_limber=3,
+        integration_accuracy_halo=1,
+    )
+    settings, _ = load_run_configuration(
+        filename=write_input(tmp_path=tmp_path, info=info),
+        survey=survey,
+    )
+    assert 512 == settings["limber_nquad"]
+    assert 128 == settings["halo_mass_nquad"] == settings["radial_nquad"]
+    assert 128 == settings["tree_nquad"]
+    assert 21 == settings["tree_npanel"]
+    assert 96 == settings["angle_nquad"]
+    assert 4097 == settings["nonlimber_nchi"]
+
+
 def test_evaluate_override_is_explicit(tmp_path):
     """A prior parameter takes its specified override, never a random ref draw."""
     info = input_info()

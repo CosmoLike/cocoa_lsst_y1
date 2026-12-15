@@ -18,12 +18,12 @@ precisely. The [data-vector tests](../data_vector/README.md) measure errors
 in the mean. This suite asks how errors in the covariance affect the
 constraints on cosmological parameters.
 
-**Start with the full survey result.** Look at the largest fractional change
-in the figure of merit (FoM) in [the convergence table](#convergence).
-Then use the [component tests](#checks) to locate a discrepancy. A comparison
-of two interfaces can catch an array transposition even when both interfaces
-call the same kernel. An independent sum or a known integral can also catch
-an error inside that kernel.
+
+**Start with the [three profiles](#convergence).** The run compares MCMC,
+Midpoint and Postprocessing using one set of derivatives and the same
+simulated noise. Postprocessing supplies the reference for this comparison.
+The results are advisory. No accuracy threshold selects a setting, and
+the runner leaves the covariance used for inference unchanged.
 
 ## Running the tests <a name="running"></a>
 
@@ -38,11 +38,12 @@ when the project was compiled without it.
 source projects/lsst_y1/tests/covariance/check_end_to_end.sh
 ```
 
-**Budget for the full run.** The [production timings](https://github.com/SBU-COSMOLIKE/cocoa-cosmolike-core/blob/lowrank_fftlog/.claude/skills/cosmolike-dev/references/covariance_cli_timing.md)
-put a default covariance on the scale of minutes. The refined matrices can
-take substantially longer. Allow time for the full Highest derivative
-calculation and four matrices. On four or more ranks the matrices can run
-concurrently. The input check above skips both expensive steps.
+
+**Budget for the full run.** The input check skips the full derivative
+calculation and all three matrices. The full run computes the derivatives
+once. Three MPI ranks can then build the matrices concurrently. Times in
+this run describe the cost under that allocation. Measure production
+performance separately on a quiet machine, one profile at a time.
 
 **Run the component tests and the complete accuracy comparison.** Set the
 MPI rank and OpenMP thread counts for the machine. For example, on ten cores
@@ -92,24 +93,58 @@ and the same covariance physics enter each row. Use the **relative FoM
 changes** to judge numerical accuracy. The absolute FoMs combine two
 fiducials and should not be quoted as a survey forecast.
 
-### Vary two independent numerical controls
 
-`accuracy_boost` refines interpolation tables, radial sampling and multipole
-limits together. `integration_accuracy` changes the number of quadrature
-nodes within the integration panels. The common settings come from
-[default.yaml](../../covariance/default.yaml). CAMB, the binning, the scale
-cuts and the physical model stay fixed across the four calculations.
+### Which numerical settings change?
 
-**Table 1.** The two separate refinements show which control matters.
-The combined refinement catches changes that appear only when both controls
-increase. The same four matrices serve all FoM targets.
+The [profile reader](accuracy_profiles.py) starts with the
+[3×2pt MCMC configuration](../baseline_yamls/mcmc/EXAMPLE_MCMC4.yaml)
+and reconstructs the [postprocessing setting](../data_vector/w0wa_accuracy/3x2pt/table1_postprocessing.txt)
+with the [data-vector selection code](../data_vector/score_w0wa_table1_post.py).
+It checks the hash of the selected setting before using it. Midpoint is an
+intermediate numerical experiment. It has no separate data-vector accuracy
+measurement.
 
-| Trial | `accuracy_boost` | `integration_accuracy` | Comparisons made from this row |
-| --- | ---: | ---: | --- |
-| Default | 1 | 0 | Quadrature, tables and both |
-| Quadrature | 1 | 1 | Both |
-| Tables | 2 | 0 | Both |
-| Both | 2 | 1 | No stricter row is available |
+**Table 1.** The three inputs share the production survey, noise and
+[base integration settings](../../covariance/default.yaml). Only the
+Gaussian radial rule changes among the quadrature rules. The two boosts
+in the first and last parts of the table act on different codes.
+
+| Setting | MCMC | Midpoint | Postprocessing |
+| --- | ---: | ---: | ---: |
+| Shared core table factor `core_accuracyboost` | 1 | 2 | 3 |
+| Gaussian radial level `integration_accuracy_limber` | 1 | 2 | 3 |
+| Gaussian nodes per radial panel | 128 | 256 | 512 |
+| Halo level `integration_accuracy_halo`, inherited | 0 | 0 | 0 |
+| Signal cutoff `ell_max` | 65,000 | 132,500 | 200,000 |
+| Data-vector exclusive non-Limber cap | 225 | 313 | 400 |
+| Covariance last corrected multipole `nonlimber_lmax` | 224 | 312 | 399 |
+| FFTLog distance factor `nonlimber_accuracyboost` | 1 | 2 | 4 |
+| FFTLog distance samples | 4,097 | 8,193 | 16,385 |
+| CAMB `AccuracyBoost` | 1.05 | 1.525 | 2 |
+| CAMB `k_per_logint` | 10 | 30 | 50 |
+| CAMB input `kmax` in inverse Mpc | 10 | 30 | 50 |
+| Likelihood `kmax_boltzmann` in inverse Mpc | 5 | 22.5 | 40 |
+| Effective CAMB range in inverse Mpc | 10 | 45 | 120 |
+
+The covariance uses a **single radial rule for all galaxy and shear
+pairs**. With common positive weights and nonnegative power, the baseline
+Limber field matrix is a sum of weighted outer products. This keeps every
+linear combination of fields at nonnegative variance. The three orders
+cover the most demanding data-vector integral in each profile. The
+covariance has no separate shear, galaxy–shear or clustering multiplier.
+
+The global covariance `accuracy_boost` stays at 1. Increasing it would also
+change the survey mask cutoff, power interpolation and response step. The
+non-Gaussian grid keeps its production spacing in log multipole and gains
+or loses complete cells as the signal cutoff changes. The covariance
+uses its own FFTLog grid and distance limits. The non-Limber correction
+runs to the stated cutoff without the likelihood's early exits.
+
+The CAMB request uses the larger of the input `kmax` and the product of
+`kmax_boltzmann` and the data-vector table boost. At Midpoint this gives
+`max(30, 22.5 × 2) = 45`. Each run checks the transfer range, sampling,
+lensing scale, neutrino content and nonlinear prescription read back from
+CAMB. The effective range is applied once.
 
 ### Check the covariance before solving
 
@@ -149,20 +184,40 @@ $`(w_0,w_a)`$ and the amplitude–matter pair $`(10^9 A_s,\Omega_m)`$ with
 dark energy free and fixed. For the fixed ΛCDM case, remove the two
 dark-energy rows and columns from $`F`$ before solving for parameter errors.
 
-For each candidate, divide the FoM of each stricter row in Table 1 by the
-candidate's FoM and subtract one. The largest absolute change must be
-**strictly below 1%** across the targets and comparisons. Only Default has a stricter
-trial in both controls. If Default misses the threshold the run reports
-failure. The two single-control rows help identify the source. For example,
-agreement between Quadrature and Both tests the table density at level 1.
-It cannot establish whether increasing the integration level again would
-matter. The tests never change the production defaults.
 
-The same FoM can describe a long narrow ellipse and a rounder one.
-`convergence.json` also gives the marginalized standard deviations and
-variance ratios along the principal directions of change for each pair.
-A ratio of one means unchanged variance in that direction. These diagnostics
-help explain the FoM result without additional covariance calculations.
+For each pair of profiles A and B the signed percentage change is
+$`100(\mathrm{FoM}_B/\mathrm{FoM}_A-1)`$. A positive change means a
+smaller forecast ellipse with B. The same area can describe very
+different ellipse shapes. The JSON record also gives each marginalized
+error and the two variance ratios along the principal directions of
+change. A ratio of one means unchanged variance in that direction.
+
+### Would the same data pass a goodness-of-fit check?
+
+The run draws 10,000 Gaussian residuals from the retained Postprocessing
+covariance with seed 137. Each profile scores exactly the same residuals.
+For a residual $`r`$ and candidate covariance $`C`$, the statistic is
+
+```math
+\chi^2 = r^{\mathsf T} C^{-1} r .
+```
+
+The cosmology is known and held fixed. No parameter was fitted to the
+residuals, so the reference chi-square distribution has 959 degrees of
+freedom. The probability to exceed (PTE) is the fraction of that reference
+distribution above the observed statistic. Under the generating covariance
+the PTE is uniform. A covariance that understates scatter tends to give
+larger chi-square values and smaller PTEs.
+
+The report counts how often the PTE falls below 0.05 or 0.01 and how
+often the same observation changes sides between two profiles. These
+fractions describe the mocks. They do not determine whether the code passes.
+
+To look for cancellation, replace just G, SSC or cNG in Postprocessing by
+the corresponding term from MCMC or Midpoint. Each of the six comparisons
+reuses the saved arrays, derivatives and noise. If a mixed total is
+indefinite, the record explains why that diagnostic is unavailable.
+The original three totals must still pass the matrix checks.
 
 ## Which errors can the component tests catch? <a name="checks"></a>
 
@@ -171,6 +226,7 @@ identity, change a single option or compute an independent answer.
 
 | If the result looks wrong | What the test compares | Test file |
 | --- | --- | --- |
+| Changing a Gaussian setting shifts the halo terms | Separate Limber and halo refinements, including low multipoles and thread agreement | [Shared radial rules](test_gaussian_limber.py) |
 | A factor of two or a noise term appears twice | Gaussian field pairings, shape and count noise, integer multipole weights and white-noise limits | [Primitives](test_covariance_primitives.py) |
 | A broad angular bin changes at high multipoles | Full-sky bin averages against polynomial identities and an independent antiderivative | [Projection operators](test_covariance_operators.py) |
 | Changing the mask changes the noise unexpectedly | Full-sky and circular footprints, pair area and mask resolution | [Mask](test_covariance_mask.py) |
@@ -200,14 +256,16 @@ the likelihood.
 | --- | --- |
 | `summary.txt` | Project and core commits, status and elapsed seconds of each step. Status 0 means success. |
 | `logs/<step>.log` | Complete output, including the failing test and assertion. |
-| `plan.json` | The derivative setting and the effective grids of the four covariance trials. |
+| `plan.json` | The derivative setting, input hashes and resolved grids for all three profiles. |
 | `derivatives/inputs.json` | The parameter center, native controls, retained rows and derivative archive digest. |
 | `matrices/` | G, SSC, cNG, total, coordinates and controls for each trial. |
-| `convergence.tsv` and `convergence.md` | FoMs, largest relative change in percent and time in seconds. |
-| `convergence.json` | All pairwise comparisons, uncertainty diagnostics and the selected setting. |
+| `convergence.tsv` and `convergence.md` | FoMs, mean chi-square, PTE fractions and separate setup and construction times. |
+| `convergence.json` | Signed shifts, variance ratios, paired noise tests and all component replacements. |
 
 Use the printed run folder in place of `RUN_FOLDER`. A completed derivative
-step is reused when the covariance calculation resumes.
+step is reused after verifying the input hashes, including the dataset and
+mask. A changed plan requires a fresh run. The runner checks the contents
+of each saved matrix before reusing it.
 
 ```bash
 source projects/lsst_y1/tests/covariance/run_end_to_end.sh --resume RUN_FOLDER
@@ -215,8 +273,10 @@ source projects/lsst_y1/tests/covariance/run_end_to_end.sh --resume RUN_FOLDER
 
 ## Appendix · Running on a cluster <a name="cluster"></a>
 
-The [UofA example](run_uofa.sbatch) runs the same end-to-end script. Submit
-from the activated `Cocoa/` directory.
+The [UofA example](run_uofa.sbatch) uses one node. The 18 MPI ranks each
+use five threads for derivatives. For the three matrices each rank uses
+30 threads. A second preflight verifies that allocation. Submit from
+the activated `Cocoa/` directory.
 
 ```bash
 sbatch projects/lsst_y1/tests/covariance/run_uofa.sbatch

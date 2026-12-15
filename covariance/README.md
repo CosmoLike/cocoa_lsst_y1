@@ -296,6 +296,25 @@ resulting grids.
 high-multipole oscillations. Levels run from 0 to 7; the
 [accuracy FAQ](#accuracy-settings) lists the rules and node counts.
 
+Two optional covariance keys override the global level independently.
+`integration_accuracy_limber` sets one radial rule for all Gaussian field
+pairs, including the Limber terms at low multipoles.
+`integration_accuracy_halo` sets the SSC and cNG radial, halo-mass and
+tree-angle integration levels, including the low-mass tail. Both use
+the integer levels in Table 6. Omitting a key inherits `integration_accuracy`.
+Neither override changes the angular-bin rule or the FFTLog distance grid.
+
+For example, the following covariance block refines the Gaussian and
+halo integrations by different amounts. It keeps angular-bin averages
+at the base level.
+
+```yaml
+covariance:
+  integration_accuracy: 0
+  integration_accuracy_limber: 2
+  integration_accuracy_halo: 1
+```
+
 To change integration accuracy while keeping interpolation fixed:
 
 ```python
@@ -397,6 +416,8 @@ Reinitialize notebook inputs after changing the settings.
   |---|---:|---|
   | `accuracy_boost` | `1` | Overall table and cutoff refinement; 1, 2, 4 or 8. |
   | `integration_accuracy` | `0` | Independent quadrature level, 0 through 7. |
+  | `integration_accuracy_limber` | inherited | One Gaussian radial level for every galaxy and shear pair. |
+  | `integration_accuracy_halo` | inherited | Halo mass, radial projection and tree-angle level for SSC and cNG. |
   | `power_accuracyboost` | `8` | Subdivisions of input log-k intervals; multiplied by the global boost. |
   | `ell_max` | `100000` | Real-space transform cutoff; Fourier measurement bands stay fixed. |
   | `mask_ell_max` | `32768` | Survey-footprint spectrum cutoff. |
