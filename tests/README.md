@@ -85,6 +85,20 @@ not regenerate references to silence an unexplained failure. The
 [data-vector guide](data_vector/README.md#refreeze) documents the deliberate
 reference-update procedure and its limits.
 
+The [native logging test](data_vector/test_interface_logging.py) checks that
+the LSST Y1 setters change the C logger. The [M1 mask test](covariance/test_fom_mask.py)
+checks that each retained angular bin maps to its own covariance row.
+
+To compare the frozen NLA and TATT cases across fresh processes, use
+[the likelihood state check](check_likelihood_state.py) with a new output
+folder outside the project. It verifies the input hashes and repeats the
+cases in both orders with one and four OpenMP threads.
+
+```bash
+python projects/lsst_y1/tests/check_likelihood_state.py \
+  --build projects/lsst_y1/interface --output /tmp/lsst_y1_state
+```
+
 ## Checking the hybrid examples <a name="hybrid_example_checks"></a>
 
 The hybrid examples (EMUL2, `use_emulator: 2`) compute distances, matter
