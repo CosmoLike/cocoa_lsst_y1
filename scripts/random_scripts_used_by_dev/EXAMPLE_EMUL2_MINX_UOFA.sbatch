@@ -23,8 +23,22 @@ echo Number of task is $SLURM_NTASKS
 echo Number of cpus per task is $SLURM_CPUS_PER_TASK
 
 # Activate Cocoa from Cocoa/ before submitting.
-cd "$SLURM_SUBMIT_DIR" || exit 1
-: "${ROOTDIR:?Source start_cocoa.sh before submitting}"
+cd "${SLURM_SUBMIT_DIR:?}" || exit 1
+if [ -z "${ROOTDIR:-}" ]; then
+  sleep "$((5 + ${SLURM_ARRAY_TASK_ID:-0} * 25))" || exit 1
+  if [ -z "${CONDA_PREFIX:-}" ]; then
+    source ~/.bashrc || exit 1
+    if [ -z "${ROOTDIR:-}" ]; then
+      conda activate cocoa || exit 1
+    fi
+  fi
+fi
+if [ -n "${ROOTDIR:-}" ]; then
+  source "${ROOTDIR:?}/installation_scripts/flags_derived.sh" --functions-only || exit 1
+else
+  source start_cocoa.sh || exit 1
+fi
+
 
 # Match the survey-only models and learned covariance to the profile case.
 profile_case="${SLURM_ARRAY_TASK_ID:-1}"

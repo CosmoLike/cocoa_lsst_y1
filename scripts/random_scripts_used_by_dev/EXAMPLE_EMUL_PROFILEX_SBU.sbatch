@@ -10,10 +10,6 @@
 #SBATCH --partition=hbm-long-96core
 #SBATCH --time=36:00:00
 
-# Clear the environment from any previously loaded modules
-module purge > /dev/null 2>&1
-module load slurm
-
 echo Running on host `hostname`
 echo Time is `date`
 echo Directory is `pwd`
@@ -22,7 +18,7 @@ echo Slurm job ID is $SLURM_JOBID
 echo Number of task is $SLURM_NTASKS
 echo Number of cpus per task is $SLURM_CPUS_PER_TASK
 
-cd "$SLURM_SUBMIT_DIR" || exit 1
+cd "${SLURM_SUBMIT_DIR:?}" || exit 1
 # The array index selects an EMUL model. --profile takes a sampled name.
 profile_case="${SLURM_ARRAY_TASK_ID:-1}"
 case "$profile_case" in
@@ -30,10 +26,16 @@ case "$profile_case" in
   2) nstw=700; factor=3 ;;
   *) printf "Choose profile case 1 or 2 (got %s).\n" "$profile_case" >&2; exit 1 ;;
 esac
-if [ -z "${ROOTDIR}" ]; then
-  sleep $((5 + profile_case * 15)) # Stagger Cocoa activation.
-  conda activate cocoa
-  source start_cocoa.sh
+if [ -z "${ROOTDIR:-}" ]; then
+  module purge > /dev/null 2>&1 || exit 1
+  module load slurm || exit 1
+  sleep "$((5 + profile_case * 15))" || exit 1
+  conda activate cocoa || exit 1
+fi
+if [ -n "${ROOTDIR:-}" ]; then
+  source "${ROOTDIR:?}/installation_scripts/flags_derived.sh" --functions-only || exit 1
+else
+  source start_cocoa.sh || exit 1
 fi
 
 export OMP_PROC_BIND=close
