@@ -274,8 +274,9 @@ source projects/lsst_y1/tests/covariance/run_end_to_end.sh --resume RUN_FOLDER
 ## Appendix · Running on a cluster <a name="cluster"></a>
 
 The [UofA example](run_uofa.sbatch) uses one node. The 18 MPI ranks each
-use five threads for derivatives. For the three matrices each rank uses
-30 threads. A second preflight verifies that allocation. Submit from
+use five threads for derivatives. A second preflight checks the matrix
+layout of one rank per socket with 45 threads each. Rank 0 builds
+Postprocessing and then MCMC while rank 1 builds Midpoint. Submit from
 the activated `Cocoa/` directory.
 
 ```bash

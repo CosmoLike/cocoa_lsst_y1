@@ -43,5 +43,7 @@
     NUMEXPR_NUM_THREADS=1
 
   export COCOA_RUN_NAME="${COCOA_RUN_NAME:-${SLURM_JOB_ID:?}}"
+  # Each package has 9 × 5 allocated cores. A third 30-core rank would straddle them.
+  COVARIANCE_MATRIX_PACKAGES=2
   source projects/lsst_y1/tests/covariance/run_end_to_end.sh "$@"
 )
