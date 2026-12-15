@@ -31,8 +31,8 @@ def row_pointers(array):
     """Return C double row pointers for a live float64 2D NumPy array.
 
     Arguments:
-        array = float64 [nrow, ncolumn], with contiguous individual rows.
-                Distinct rows may be separated by padding.
+        array = float64 [nrow, ncolumn], with contiguous individual rows. Distinct rows
+                may be separated by padding.
     Returns:
         ctypes array of nrow double pointers; the caller retains array.
     """
@@ -573,8 +573,8 @@ def connected_inputs(
     small so the independent per-entry check is inexpensive.
 
     Arguments:
-      nbin  = bins per probe.
-      nnode = radial nodes.
+      nbin      = bins per probe.
+      nnode     = radial nodes.
       one_probe = True keeps only the first observable.
 
     Returns:

@@ -486,8 +486,8 @@ def chi2(p):
     """Return -2 (log prior + log likelihood) at one parameter point.
 
     Arguments:
-      p = sampled-parameter values in Cobaya's sampled order (a list or
-          array), or a {name: value} dictionary.
+      p = sampled-parameter values in Cobaya's sampled order (a list or array), or a {name:
+          value} dictionary.
 
     Returns:
       float; 1e20 when the prior or the likelihood is infinite or NaN
@@ -548,13 +548,13 @@ def chain(
     """Run emcee and return the thinned, burned-in chain.
 
     Arguments:
-      x0       = starting points [nwalkers, ndim].
-      ndim     = number of sampled parameters.
-      nwalkers = number of walkers.
-      cov      = parameter covariance (not used by the moves here).
-      names    = sampled-parameter names.
-      maxfeval = steps per walker.
-      pool     = MPI pool that evaluates the walkers, or None.
+      x0         = starting points [nwalkers, ndim].
+      ndim       = number of sampled parameters.
+      nwalkers   = number of walkers.
+      cov        = parameter covariance (not used by the moves here).
+      names      = sampled-parameter names.
+      maxfeval   = steps per walker.
+      pool       = MPI pool that evaluates the walkers, or None.
       checkpoint = HDF5 file where emcee stores the chain as it runs.
 
     Returns:

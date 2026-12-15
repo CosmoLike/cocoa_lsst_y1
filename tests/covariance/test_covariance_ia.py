@@ -31,7 +31,7 @@ def set_alignment(
     survey_inputs.py.
 
     Arguments:
-      model = 0 (NLA) or 1 (TATT).
+      model   = 0 (NLA) or 1 (TATT).
       a2, bta = per-bin TATT amplitudes A2 and B_TA.
 
     Returns:

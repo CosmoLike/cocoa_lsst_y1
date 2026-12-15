@@ -298,8 +298,8 @@ def apply_setting(
     initialization, and the setting's level.
 
     Arguments:
-      ci = the project's compiled interface.
-      like = the initialized likelihood.
+      ci      = the project's compiled interface.
+      like    = the initialized likelihood.
       setting = {"level", "cap", "gg_tol", "gs_tol", "boost"}.
 
     Returns:
@@ -329,10 +329,10 @@ def vector_of(
     """Apply one setting and return the data vector of the loaded point.
 
     Arguments:
-      ci, like = as in apply_setting.
-      read_vector = zero-argument function returning the masked theory
-                    vector of the state loaded in cosmolike.
-      setting = {"level", "cap", "gg_tol", "gs_tol", "boost"}.
+      ci, like    = as in apply_setting.
+      read_vector = zero-argument function returning the masked theory vector of
+                    the state loaded in cosmolike.
+      setting     = {"level", "cap", "gg_tol", "gs_tol", "boost"}.
 
     Returns:
       float64 array (n_data,), masked entries 0.
@@ -369,7 +369,7 @@ def check_initialization(
 
     Arguments:
       model, ci, like, read_vector = the model and its interface.
-      point = the first point of the process.
+      point      = the first point of the process.
       production = the MCMC setting.
 
     Returns:
@@ -447,8 +447,8 @@ def applied_physics(
     """Return the N_eff CAMB applied, after checking cosmolike's threads.
 
     Arguments:
-      model = the Cobaya model, after one evaluation.
-      ci = the project's compiled interface.
+      model   = the Cobaya model, after one evaluation.
+      ci      = the project's compiled interface.
       threads = the OpenMP thread count of the run.
 
     Returns:
@@ -480,10 +480,10 @@ def scan_point(
 
     Arguments:
       model, ci, like, read_vector = the model and its interface.
-      point = {sampled name: value}.
+      point    = {sampled name: value}.
       settings = the resolve_settings dictionary.
-      stored = {name: float64 (n_data,)} of the settings found in the
-               reference store; they are not computed again.
+      stored   = {name: float64 (n_data,)} of the settings found in the reference
+                 store; they are not computed again.
 
     Returns:
       (vectors, seconds): {name: float64 (n_data,)} and {name: time of
@@ -546,11 +546,11 @@ def reference_key(
     physics digest.
 
     Arguments:
-      store = the reference-store context.
-      inputs = the return value of scan.load_scan_inputs.
-      points = the 53 points.
+      store   = the reference-store context.
+      inputs  = the return value of scan.load_scan_inputs.
+      points  = the 53 points.
       setting = {"level", "cap", "gg_tol", "gs_tol", "boost"}.
-      name = the setting's name.
+      name    = the setting's name.
 
     Returns:
       the key of reference_store.reference_key.
@@ -594,7 +594,7 @@ def block_masks(
     (xi_+ then xi_-), gamma_t and w(theta).
 
     Arguments:
-      ci = the project's compiled interface.
+      ci     = the project's compiled interface.
       n_data = length of the masked data vector.
 
     Returns:
@@ -629,8 +629,8 @@ def split_score(
 
     Arguments:
       difference = the difference of two vectors of the same point.
-      precision = the masked inverse covariance.
-      gs, gg = the block masks of block_masks.
+      precision  = the masked inverse covariance.
+      gs, gg     = the block masks of block_masks.
 
     Returns:
       dict of floats: the whole delta chi2, the two diagonal block terms
@@ -680,16 +680,16 @@ def summarize(
     """Score the rows, store the references and write the three records.
 
     Arguments:
-      results = {point index: ({name: vector}, {name: seconds})}.
-      inputs = the return value of scan.load_scan_inputs.
-      points, groups = the 53 points and their groups.
-      settings = the resolve_settings dictionary.
-      precision = the masked inverse covariance.
-      ci = the project's compiled interface.
-      store, keys, stored = the reference store, the keys of STORED and
-                            their stored entries (None: computed now).
-      context = {"camb_physics", "recorded", "threads", "size", "checks",
-                 "output_dir"}.
+      results             = {point index: ({name: vector}, {name: seconds})}.
+      inputs              = the return value of scan.load_scan_inputs.
+      points, groups      = the 53 points and their groups.
+      settings            = the resolve_settings dictionary.
+      precision           = the masked inverse covariance.
+      ci                  = the project's compiled interface.
+      store, keys, stored = the reference store, the keys of STORED and their
+                            stored entries (None: computed now).
+      context             = {"camb_physics", "recorded", "threads", "size",
+                            "checks", "output_dir"}.
 
     Returns:
       nothing; the JSON, npz and text records are written and the text
@@ -922,10 +922,10 @@ def look_up_references(
 
     Arguments:
       inputs, points, settings = the inputs of the run.
-      precision = the masked inverse covariance of the model.
-      recompute = True turns every lookup into a miss.
-      old_points = with --reuse-rows-from, the points of the old table; a
-                   missing entry then reuses the rows both tables share.
+      precision  = the masked inverse covariance of the model.
+      recompute  = True turns every lookup into a miss.
+      old_points = with --reuse-rows-from, the points of the old table; a missing
+                   entry then reuses the rows both tables share.
 
     Returns:
       (store, keys, stored, partial): the store context, {name: key},
@@ -1009,10 +1009,10 @@ def dry_run(
     Arguments:
       model, ci, like, read_vector = the model and its interface.
       precision = the masked inverse covariance (block_masks reads its size).
-      point = the first point.
-      settings = the resolve_settings dictionary.
-      n_points = number of points of the full run.
-      threads = the OpenMP thread count of the run.
+      point     = the first point.
+      settings  = the resolve_settings dictionary.
+      n_points  = number of points of the full run.
+      threads   = the OpenMP thread count of the run.
 
     Returns:
       nothing; prints the checks, the timings and the estimated cost.

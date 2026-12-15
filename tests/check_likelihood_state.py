@@ -48,8 +48,8 @@ def run_worker(
 
     Arguments:
         arguments = parsed command-line options, including worker number.
-        cocoa = root directory of the Cocoa installation.
-        output = parent output directory containing the private inputs.
+        cocoa     = root directory of the Cocoa installation.
+        output    = parent output directory containing the private inputs.
     Returns:
         None; writes one JSON record and numerical arrays for this worker.
     Raises:

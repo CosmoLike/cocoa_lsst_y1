@@ -234,8 +234,7 @@ def recorded_selection(
 
     Arguments:
       path = a record of this script.
-      bank = "focused" (the MCMC setting) or "broad" (the postprocessing
-             setting).
+      bank = "focused" (the MCMC setting) or "broad" (the postprocessing setting).
 
     Returns:
       the text after SELECTION_PREFIXES[bank] (for example
@@ -624,9 +623,8 @@ def read_shipped_values(likelihood_name):
     """Read the cap and tolerances of the Lambda-CDM example under test.
 
     Arguments:
-      likelihood_name = the Cobaya likelihood name, e.g.
-                        "lsst_y1.combo_3x2pt"; its class yaml is
-                        likelihood/combo_3x2pt.yaml.
+      likelihood_name = the Cobaya likelihood name, e.g. "lsst_y1.combo_3x2pt";
+                        its class yaml is likelihood/combo_3x2pt.yaml.
 
     Returns:
       (values, paths): {key: value} for SHIPPED_KEYS, and the class and
@@ -675,8 +673,8 @@ def build_settings(space):
 
     Arguments:
       space = "real" or "fourier", the space of the scored data vector.
-              Fourier-space vectors never take the early exit, so there the
-              only tolerance pair is the reference pair.
+              Fourier-space vectors never take the early exit, so there the only
+              tolerance pair is the reference pair.
 
     Returns:
       (settings, reference_index): a list of dictionaries {"cap", "gs_tol",
@@ -704,7 +702,7 @@ def reference_entry(
     reference row sets its own with the compiled setters.
 
     Arguments:
-      inputs = the return value of load_scan_inputs.
+      inputs    = the return value of load_scan_inputs.
       recompute = True turns the lookup into a miss.
 
     Returns:
@@ -758,8 +756,8 @@ def apply_setting(
 
     Arguments:
       ci      = the project's compiled interface.
-      setting = {"cap": lmax_nonlimber, "gs_tol": gamma_t tolerance,
-                 "gg_tol": w(theta) tolerance}.
+      setting = {"cap": lmax_nonlimber, "gs_tol": gamma_t tolerance, "gg_tol":
+                w(theta) tolerance}.
 
     Returns:
       nothing; cosmolike's global settings change.
@@ -788,23 +786,25 @@ def scan_point(
     """Evaluate one point once with Cobaya, then every setting without CAMB.
 
     Arguments:
-      model           = the Cobaya model of the example.
-      ci              = the project's compiled interface.
-      read_vector     = zero-argument function returning the masked theory
-                        vector of the cosmology loaded in cosmolike.
-      precision       = (n, n) masked inverse covariance.
-      point           = {sampled name: value}.
-      settings        = the list of build_settings.
-      reference_index = position of the reference in settings.
-      production      = the likelihood's own setting.
-      rotation        = position of the first timed setting; rotating it
-                        from point to point spreads any order effect over
-                        all settings.
-      threads         = OpenMP threads of the timed calls.
-      warm_up         = True runs one untimed pass over the settings first.
-      stored_reference = the reference vector of this point from the
-                        reference store; the reference row is then not
-                        computed and its time is NaN.
+      model            = the Cobaya model of the example.
+      ci               = the project's compiled interface.
+      read_vector      = zero-argument function returning the masked theory vector
+                         of the cosmology loaded in cosmolike.
+      precision        = (n, n) masked inverse covariance.
+      point            = {sampled name: value}.
+      stored_reference = the reference vector of this point from the reference
+                         store; the reference row is then not computed and its
+                         time is NaN.
+
+      settings         = the list of build_settings.
+      reference_index  = position of the reference in settings.
+      production       = the likelihood's own setting.
+
+      rotation         = position of the first timed setting; rotating it from
+                         point to point spreads any order effect over all
+                         settings.
+      threads          = OpenMP threads of the timed calls.
+      warm_up          = True runs one untimed pass over the settings first.
 
     Returns:
       (deltas, seconds, reference): float arrays (n_settings,) of delta
@@ -945,8 +945,8 @@ def reference_stability(
     Arguments:
       settings = the list of build_settings.
       deltas   = (n_points, n_settings) delta chi2 against the reference.
-      held     = (n_points,) boolean, True for a held point; it labels
-                 the values of the second line.
+      held     = (n_points,) boolean, True for a held point; it labels the values
+                 of the second line.
 
     Returns:
       lines: the record lines, the largest value and the median of the
@@ -1034,8 +1034,8 @@ def selection_order(settings):
     order.
 
     Arguments:
-      settings = the list of build_settings, dictionaries {"cap",
-                 "gg_tol", "gs_tol"}.
+      settings = the list of build_settings, dictionaries {"cap", "gg_tol",
+                 "gs_tol"}.
 
     Returns:
       list of positions in settings, cheapest setting first.
@@ -1223,18 +1223,20 @@ def write_record(
     """Print the table and write it to record.
 
     Arguments:
-      header          = list of header lines (settings of the run).
       settings        = the list of build_settings.
       in_use          = list of (gg, gs) tolerances in use per setting (they
-                        differ from the settings above accuracyboost 1), or
-                        None in Fourier space.
+                        differ from the settings above accuracyboost 1), or None
+                        in Fourier space.
       deltas          = (n_points, n_settings) delta chi2.
       seconds         = (n_points, n_settings) time per evaluation [s].
       held            = (n_points,) boolean held flags.
-      selection       = the dictionary choose_setting returns; its
-                        "chosen" and "passing" fill the last two columns.
+      selection       = the dictionary choose_setting returns; its "chosen" and
+                        "passing" fill the last two columns.
       reference_index = position of the reference in settings.
+
+      header          = list of header lines (settings of the run).
       footer          = list of lines after the table.
+
       record          = path of the record (by default the file of
                         RECORD_FILES[bank] with the same name in SCAN_OUTPUT).
 
@@ -1340,15 +1342,15 @@ def scan_local_points(
     OpenMP team of the compiled library and the N_eff CAMB computed with.
 
     Arguments:
-      model, ci, read_vector, precision, settings, reference_index,
-      production, threads = as in scan_point.
-      points       = all stored points; this process takes every size-th
-                     one starting at rank.
+      model, ci, read_vector, precision, settings, reference_index, production,
+      threads = as in scan_point.
+      points       = all stored points; this process takes every size-th one
+                     starting at rank.
       rank, size   = the MPI rank and the number of processes.
-      camb_physics = dict of checked CAMB settings; the applied N_eff is
-                     added to it.
-      stored       = the stored reference entry of the sample (its row i
-                     is the reference vector of point i), or None.
+      camb_physics = dict of checked CAMB settings; the applied N_eff is added to
+                     it.
+      stored       = the stored reference entry of the sample (its row i is the
+                     reference vector of point i), or None.
 
     Returns:
       {point index: (deltas, seconds, reference vector)} for this
@@ -1432,28 +1434,30 @@ def summarize_scan(
     """Assemble the results, choose the setting, write the record.
 
     Arguments:
-      gathered        = one (results, failure, CAMB settings) tuple per
-                        process; results is {point index: (deltas, seconds,
-                        reference vector)}
-                        and failure None or the text of a process's error.
-      inputs          = the return value of load_scan_inputs.
-      settings        = the list of build_settings.
-      reference_index = position of the reference in settings.
-      in_use          = list of (gg, gs) tolerances in use per setting, or
-                        None in Fourier space.
-      recorded        = the likelihood settings the example runs with.
-      space           = "real" or "fourier".
-      shipped         = effective Lambda-CDM example controls.
-      class_yaml      = class and example yaml paths, relative to the project.
-      threads         = OpenMP threads per process.
-      size            = number of processes.
-      camb_physics    = dict of checked CAMB settings of this process.
-      record          = path of the record to write.
-      reference_store_use = (store, key, entry, precision): the store
-                        context, the key of the sample's reference, its
-                        stored entry (None: the reference vectors of this
-                        run are written into the store here) and the
-                        precision matrix of the run.
+      gathered            = one (results, failure, CAMB settings) tuple per
+                            process; results is {point index: (deltas, seconds,
+                            reference vector)} and failure None or the text of a
+                            process's error.
+      inputs              = the return value of load_scan_inputs.
+      settings            = the list of build_settings.
+      reference_index     = position of the reference in settings.
+      in_use              = list of (gg, gs) tolerances in use per setting, or
+                            None in Fourier space.
+      reference_store_use = (store, key, entry, precision): the store context, the
+                            key of the sample's reference, its stored entry (None:
+                            the reference vectors of this run are written into the
+                            store here) and the precision matrix of the run.
+
+      recorded            = the likelihood settings the example runs with.
+      space               = "real" or "fourier".
+      shipped             = effective Lambda-CDM example controls.
+      class_yaml          = class and example yaml paths, relative to the project.
+      camb_physics        = dict of checked CAMB settings of this process.
+
+      threads             = OpenMP threads per process.
+      size                = number of processes.
+
+      record              = path of the record to write.
 
     Returns:
       the exit status: on the focused sample 0 when a setting passes at

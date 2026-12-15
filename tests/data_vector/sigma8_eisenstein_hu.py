@@ -64,7 +64,7 @@ def growth_today(omegam, w0, wa, steps=600, a_start=1.0e-3):
 
     Arguments:
       omegam, w0, wa = arrays of one shape (or scalars).
-      steps = number of Runge-Kutta steps.
+      steps          = number of Runge-Kutta steps.
 
     Returns:
       D(1), an array of the broadcast shape.

@@ -95,13 +95,15 @@ def triangle(params, labels, center, covariance, sets, handles, output, bounds=N
     """Draw the Fisher regions and the point sets into one triangle.
 
     Arguments:
-      params, labels = panel parameters and their LaTeX labels.
+      params, labels     = panel parameters and their LaTeX labels.
       center, covariance = the Fisher Gaussian in the panel parameters.
-      sets = list of (points array in panel order, scatter style).
-      handles = legend entries.
-      output = path of the PNG.
-      bounds = optional {parameter: (lower, upper)} that also cut the axes
-               (a study's own prior, for parameters the benchmark lacks).
+      sets               = list of (points array in panel order, scatter
+                           style).
+      handles            = legend entries.
+      output             = path of the PNG.
+      bounds             = optional {parameter: (lower, upper)} that also cut
+                           the axes (a study's own prior, for parameters the
+                           benchmark lacks).
     """
     gauss = GaussianND(center, covariance, names=params, labels=labels)
     sigma = np.sqrt(np.diag(covariance))

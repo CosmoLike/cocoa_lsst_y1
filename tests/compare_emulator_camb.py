@@ -62,9 +62,9 @@ def fisher_calibration_columns(
 
     Arguments:
       model, likelihood = the initialized Cobaya model and its likelihood.
-      center = the sampled fiducial point.
-      steps = {name: absolute step} of the derivatives requested.
-      mpi_comm = unused; part of the shared driver's call signature.
+      center            = the sampled fiducial point.
+      steps             = {name: absolute step} of the derivatives requested.
+      mpi_comm          = unused; part of the shared driver's call signature.
 
     Returns:
       {name: (derivative, derivative)}: the same exact column in the h and
@@ -177,7 +177,7 @@ def standard_fom_inputs(
     the published screen (fisher_region.py).
 
     Arguments:
-      probe = "shear" or "3x2pt".
+      probe  = "shear" or "3x2pt".
       ladder = the (likelihood, CAMB) settings of the three stages.
 
     Returns:
@@ -214,12 +214,11 @@ def main(
     """Parse the command line and run the shared comparison for this project.
 
     Arguments:
-      fisher = False for the emulator comparison (this file's command);
-        True for the CAMB-only FoM convergence check that
-        check_fom_convergence.py runs. The two modes share the benchmark
-        and the MPI split. The Fisher mode adds --validate-fisher-steps
-        and --save-fisher-contours; the comparison adds --no-fisher,
-        --fisher-reference and --plot-only.
+      fisher = False for the emulator comparison (this file's command); True for
+               the CAMB-only FoM convergence check that check_fom_convergence.py
+               runs. The two modes share the benchmark and the MPI split. The
+               Fisher mode adds --validate-fisher-steps and --save-fisher-contours;
+               the comparison adds --no-fisher, --fisher-reference and --plot-only.
 
     Exits the process with status 1 when any comparison failed, else 0.
     """

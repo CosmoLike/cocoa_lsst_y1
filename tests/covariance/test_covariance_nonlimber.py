@@ -72,14 +72,14 @@ def spectra(
     """Use the shared production/notebook API with RSD explicitly disabled.
 
     Arguments:
-      edges  = scale-factor panel edges.
-      ell    = multipoles.
-      cutoff = nonlimber_lmax: below it the non-Limber correction is
-               added; 0 = Limber only.
-      nchi   = radial samples of the non-Limber FFTLog.
-      nquad  = Gauss-Legendre nodes per radial panel.
-      backend = ci (notebook binding) or ci.covariance (production
-               binding); both run the same C code.
+      edges   = scale-factor panel edges.
+      ell     = multipoles.
+      cutoff  = nonlimber_lmax: below it the non-Limber correction is added;
+                0 = Limber only.
+      nchi    = radial samples of the non-Limber FFTLog.
+      nquad   = Gauss-Legendre nodes per radial panel.
+      backend = ci (notebook binding) or ci.covariance (production binding);
+                both run the same C code.
 
     Returns:
       the spectrum snapshot: spectra [n_ell, n_field, n_field],

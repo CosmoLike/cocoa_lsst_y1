@@ -309,10 +309,9 @@ def notebook_layout(
 
     Arguments:
       values = numpy array.
-      layout = "c" (row-major copy), "fortran" (column-major copy),
-               "sliced" (a strided view taking every second element of a
-               larger array) or "readonly" (a row-major copy marked not
-               writable).
+      layout = "c" (row-major copy), "fortran" (column-major copy), "sliced" (a
+               strided view taking every second element of a larger array) or
+               "readonly" (a row-major copy marked not writable).
 
     Returns:
       an array with the values of values in the requested memory layout.

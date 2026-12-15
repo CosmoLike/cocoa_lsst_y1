@@ -643,10 +643,10 @@ class NonGaussianCovariance(unittest.TestCase):
         must not touch.
 
         Arguments:
-          inputs   = six rows [P_lin, P_target, I11, I02, I12, slope],
-                     slope = dlnP/dlnk.
+          inputs           = six rows [P_lin, P_target, I11, I02, I12, slope], slope =
+                             dlnP/dlnk.
           growth, dilation = the response coefficients.
-          fractional = True rescales the halo response to P_target.
+          fractional       = True rescales the halo response to P_target.
 
         Returns:
           array [2, n]: P_halo and the response D.
@@ -677,8 +677,8 @@ class NonGaussianCovariance(unittest.TestCase):
           pk      = linear power at K and Q [2, n].
           i11     = the halo moment I11 at K and Q [2, n].
           moments = rows I02, I12, I13(K,Q,Q), I13(K,K,Q), I04 [5, n].
-          tree    = angle-averaged tree-level power, bispectrum and
-                    trispectrum [3, n].
+          tree    = angle-averaged tree-level power, bispectrum and trispectrum [3,
+                    n].
 
         Returns:
           array [5, n]: T_1h, T_13, T_22, T_3h, T_4h.

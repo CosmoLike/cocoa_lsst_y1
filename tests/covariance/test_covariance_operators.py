@@ -118,8 +118,8 @@ class CovarianceOperators(unittest.TestCase):
 
         Arguments:
           first, last = first and last multipole of each band (inclusive).
-          ell_min = the multipole of column 0.
-          nell    = number of multipole columns.
+          ell_min     = the multipole of column 0.
+          nell        = number of multipole columns.
 
         Returns:
           array [n_band, nell] of band weights; the three sentinel

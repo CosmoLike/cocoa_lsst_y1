@@ -179,8 +179,10 @@ def shade_sigma8(ax, x, y, xlim, ylim, center, points=90):
     sits behind the contours and the points (zorder 0).
 
     Arguments:
-      ax = the panel; x, y = its parameter names; xlim, ylim = its ranges.
-      center = {parameter: value} of the panel's Fisher center.
+      ax         = the panel.
+      x, y       = its parameter names.
+      xlim, ylim = its ranges.
+      center     = {parameter: value} of the panel's Fisher center.
     """
     if x not in SIGMA8_PARAMS and y not in SIGMA8_PARAMS:
         return

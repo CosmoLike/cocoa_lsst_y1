@@ -117,9 +117,9 @@ def read_stability_record(
     held-point marks must agree with the archive's held flags.
 
     Arguments:
-      path = the broad record (scan.RECORD_FILES["broad"]).
+      path           = the broad record (scan.RECORD_FILES["broad"]).
       archive_sha256 = the digest of the archive this run loads.
-      held = the archive's held flags, one per point.
+      held           = the archive's held flags, one per point.
 
     Returns:
       float64 array (n_points,): the record's value at every point.

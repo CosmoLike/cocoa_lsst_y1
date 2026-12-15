@@ -46,15 +46,16 @@ def configuration(
     saved with these settings records exactly what ran.
 
     Arguments:
-        accuracy_boost = None uses the value in default.yaml; 1, 2, 4 or 8
-            refines every boosted control of that file.
-        gaussian = optional dictionary of Gaussian-term choices: nonlimber
-            (bool, default True), ia ("none", "NLA" or "TATT", default
-            "none"), A1, A2 and B_TA (IA amplitudes, default 0; a scalar or
-            one value per source bin). gaussian_model checks it.
-        accuracy_overrides = keyword arguments that replace single entries
-            of default.yaml (for example window_accuracyboost=2); an unknown
-            name raises TypeError.
+        accuracy_boost     = None uses the value in default.yaml; 1, 2, 4 or 8
+                             refines every boosted control of that file.
+        gaussian           = optional dictionary of Gaussian-term choices:
+                             nonlimber (bool, default True), ia ("none", "NLA" or
+                             "TATT", default "none"), A1, A2 and B_TA (IA
+                             amplitudes, default 0; a scalar or one value per
+                             source bin). gaussian_model checks it.
+        accuracy_overrides = keyword arguments that replace single entries of
+                             default.yaml (for example window_accuracyboost=2); an
+                             unknown name raises TypeError.
     Returns:
         dict of fully resolved settings: the survey and cosmology entries
         below, the accuracy entries of default.yaml (boosted, and also
@@ -165,7 +166,7 @@ def initialize(
 
     Arguments:
         interface = imported cosmolike_lsst_y1_interface module.
-        settings = resolved mapping from configuration().
+        settings  = resolved mapping from configuration().
     Returns:
         CAMB input tables as a dict, suitable for saving beside results.
     Side effects:
@@ -191,14 +192,14 @@ def compute(
 
     Arguments:
         interface = the compiled project module, after initialize().
-        settings = the dictionary returned by configuration().
-        space = "real" (angular bins) or "fourier" (E-mode bandpowers).
-        rows = optional subset of measured rows, an int32 [n_rows, 3] table
-            of (type, A, B); None selects the full layout.
-        progress = optional function called as progress(stage,
-            elapsed_seconds) while the calculation runs.
-        backend = None for the notebook wrappers, interface.covariance for
-            the direct production bindings (compute_covariance.py).
+        settings  = the dictionary returned by configuration().
+        space     = "real" (angular bins) or "fourier" (E-mode bandpowers).
+        rows      = optional subset of measured rows, an int32 [n_rows, 3] table
+                    of (type, A, B); None selects the full layout.
+        progress  = optional function called as progress(stage, elapsed_seconds)
+                    while the calculation runs.
+        backend   = None for the notebook wrappers, interface.covariance for the
+                    direct production bindings (compute_covariance.py).
     Returns:
         the shared forecast dict (compute_forecast): the G, SSC, cNG and
         total matrices, mean signals, the coordinate of each row (bin
@@ -230,7 +231,7 @@ def shear_gaussian(
 
     Arguments:
         interface = the compiled project module, after initialize().
-        settings = the dictionary returned by configuration().
+        settings  = the dictionary returned by configuration().
     Returns:
         the dict of cosmolike_notebook_utils.covariance.shear_gaussian
         (matrices [2*n_theta, 2*n_theta], xi_+ rows first, and theta_rad

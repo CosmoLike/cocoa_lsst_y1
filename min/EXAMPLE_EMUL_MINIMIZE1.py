@@ -364,8 +364,8 @@ def chi2(p):
     """Return -2 (log prior + log likelihood) at one parameter point.
 
     Arguments:
-      p = sampled-parameter values in Cobaya's sampled order (a list or
-          array), or a {name: value} dictionary.
+      p = sampled-parameter values in Cobaya's sampled order (a list or array), or a
+          {name: value} dictionary.
 
     Returns:
       float; 1e20 when the prior or the likelihood is infinite or NaN
@@ -430,8 +430,8 @@ def min_chi2(
     Arguments:
       x0       = starting parameter vector (full sampled order).
       cov      = proposal covariance of the sampled parameters.
-      fixed    = index of a parameter held at x0[fixed] (a profile), or
-                 -1 to vary every parameter.
+      fixed    = index of a parameter held at x0[fixed] (a profile), or -1 to vary
+                 every parameter.
       nstw     = steps per temperature per walker.
       nwalkers = number of emcee walkers.
       pool     = MPI pool that evaluates the walkers, or None.

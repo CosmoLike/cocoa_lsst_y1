@@ -60,8 +60,9 @@ def _switch_fastpt(
     """Check that native FAST-PT replaces a Python table at the same cosmology.
 
     Arguments:
-        ci = the populated LSST Y1 compiled interface.
-        sector = which table to switch, either intrinsic alignment or galaxy bias.
+        ci              = the populated LSST Y1 compiled interface.
+        sector          = which table to switch, either intrinsic alignment or
+                          galaxy bias.
         changed_payload = whether to perturb one Python spectrum value.
     """
     import numpy as np
@@ -270,7 +271,7 @@ def test_native_cache_transition(
     and pt_cfastpt.c (FPT_IA_tables, FPT_bias_tables).
 
     Arguments:
-        check = sequence passed to the worker.
+        check    = sequence passed to the worker.
         expected = diagnostic after a native refusal, or empty for normal exit.
     """
     from shared_test_units.worker_process import run_worker

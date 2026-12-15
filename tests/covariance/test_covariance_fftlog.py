@@ -105,8 +105,7 @@ def project(
       radial  = 2D array [n_field, len(chi)] of radial functions f(chi).
       powers  = per field, 0 (j_l kernel) or 2 (j_l/(k chi)^2 kernel).
       first   = first multipole of the block.
-      count   = number of consecutive multipoles, first to
-                first + count - 1.
+      count   = number of consecutive multipoles, first to first + count - 1.
       threads = OpenMP thread count for the call.
 
     Returns:

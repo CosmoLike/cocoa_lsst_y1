@@ -142,7 +142,7 @@ def initialize(
     """Install the archived fiducial through an explicitly supplied interface.
 
     Arguments:
-        ci = imported project interface; no interface is imported here.
+        ci        = imported project interface; no interface is imported here.
         directory = Path containing the four generated input files.
     Returns:
         The resolved configuration dict. Mutates the supplied core state.

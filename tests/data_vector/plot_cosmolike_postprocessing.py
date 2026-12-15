@@ -201,10 +201,10 @@ def plot_probe(entry, probe, output):
     right. The width is 18 in, or 0.4 in per row when that is wider.
 
     Arguments:
-      entry = load() of the probe's record.
-      probe = key of PROBES.
-      output = path of the figure without its suffix; .png (180 dpi) and
-               .pdf are written.
+      entry  = load() of the probe's record.
+      probe  = key of PROBES.
+      output = path of the figure without its suffix; .png (180 dpi) and .pdf are
+               written.
 
     Raises:
       ValueError when the legend touches a panel or a name, or two names

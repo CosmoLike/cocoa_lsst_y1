@@ -91,10 +91,10 @@ class HaloInputs:
         already be installed in the library.
 
         Arguments:
-          project_library = path of the compiled project interface
-                     (the core readers and the cosmology struct).
-          covariance_library = path of the library holding
-                     halo_moments_cov (the same file in this project).
+          project_library    = path of the compiled project interface (the core
+                               readers and the cosmology struct).
+          covariance_library = path of the library holding halo_moments_cov (the
+                               same file in this project).
         """
         self.core = ctypes.CDLL(str(project_library))
         self.library = ctypes.CDLL(str(covariance_library))
@@ -143,9 +143,9 @@ class HaloInputs:
 
         Arguments:
           a     = 1D float64 array of scale factors [na].
-          k     = 2D float64 array of wavenumbers [na, nk], one grid
-                  per scale factor, in units of H0/c (k in h/Mpc times
-                  c/H0 = 2997.92458 Mpc/h).
+          k     = 2D float64 array of wavenumbers [na, nk], one grid per scale
+                  factor, in units of H0/c (k in h/Mpc times c/H0 = 2997.92458
+                  Mpc/h).
           edges = ln(M/[Msun/h]) panel edges [npanel + 1].
           nquad = Gauss-Legendre nodes per mass panel.
 
