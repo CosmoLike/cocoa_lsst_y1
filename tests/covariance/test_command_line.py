@@ -13,6 +13,9 @@ names it as an argument) and reads it back.
 import os
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "external_modules/code/cosmolike_core"))
+from shared_test_units.covariance import check_project_forecast
+
 import pytest
 from cobaya.yaml import yaml_dump, yaml_load_file
 
@@ -25,7 +28,6 @@ import lsst_y1_covariance as survey
 from cosmolike_notebook_utils.covariance.command_line import load_run_configuration
 
 import cosmolike_lsst_y1_interface as ci
-from shared_test_units.covariance import check_project_forecast
 
 
 def input_info():

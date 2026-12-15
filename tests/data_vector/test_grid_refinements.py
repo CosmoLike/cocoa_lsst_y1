@@ -15,7 +15,7 @@ Run from the Cocoa/ folder with start_cocoa.sh sourced:
 """
 
 import os
-import subprocess
+from pathlib import Path
 import sys
 from types import SimpleNamespace
 
@@ -23,6 +23,7 @@ from types import SimpleNamespace
 # shared harness resolves no matter where pytest was launched from.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units.worker_process import run_worker
 
 import numpy as np
 import pytest
@@ -155,10 +156,16 @@ def test_c_refinement_rejects_invalid(setter, value):
     u.require_cocoa_environment()
     ci = _interface(u)
     # the setter calls exit(1), so it runs in a separate interpreter
-    code = (f"import sys; sys.path.insert(0, {os.path.dirname(ci.__file__)!r}); "
+    core_dir = (
+        Path(__file__).resolve().parents[4]
+        / "external_modules/code/cosmolike_core"
+    )
+    code = (f"import sys; sys.path.insert(0, {str(core_dir)!r}); "
+            "from shared_test_units.worker_process import RANK_CPUS; "
+            f"sys.path.insert(0, {os.path.dirname(ci.__file__)!r}); "
             f"import {ci.__name__} as ci; ci.initial_setup(); "
             f"ci.{setter}(refinement={value})")
-    worker = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    worker = run_worker([sys.executable, "-c", code], capture_output=True, text=True)
     assert 0 != worker.returncode
     message = worker.stdout + worker.stderr
     assert setter in message and "must be an integer in [1, 16]" in message

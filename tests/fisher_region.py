@@ -43,7 +43,6 @@ os.environ["COBAYA_NOMPI"] = "1"
 import argparse
 import shlex
 import shutil
-import subprocess
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
@@ -63,6 +62,7 @@ LCDM_EXAMPLES = {
 
 sys.path.insert(0, str(TESTS))
 import cocoa_test_utils as u  # noqa: E402  (puts cosmolike_core on the path)
+from shared_test_units.worker_process import run_worker
 from run_output import display_paths  # noqa: E402
 
 
@@ -114,7 +114,7 @@ def run_existing(arguments, launcher):
         probe = arguments[arguments.index("--probe") + 1]
         model = " with TATT" if "--tatt" in arguments else ""
         print(f"Computing the {probe} Fisher forecast{model}", flush=True)
-    status = subprocess.run(command, cwd=ROOT, check=False).returncode
+    status = run_worker(command, cwd=ROOT, check=False).returncode
     if 0 != status:
         raise SystemExit(status)
 
