@@ -8,16 +8,16 @@ draws; panels with sigma8 shade sigma8 < 0.6 or > 1 (Eisenstein & Hu).
     tests/fisher_reference/3x2pt/prior_25_joint.txt;
   - test_points_w0wa.png: from tests/fisher_reference/mcmc_w0wa/.
 
-Both go to --output (default projects/PROJECT/chains/plot_test_points/).
+Both go to --output (default projects/lsst_y1/chains/plot_test_points/).
 Under run_end_to_end.sh the tables come from the run's copy of tests/.
 From the Cocoa/ folder, cocoa environment active:
 
-    python projects/PROJECT/tests/data_vector/plot_test_points.py
+    python projects/lsst_y1/tests/data_vector/plot_test_points.py
 
 To redraw the published figures in tests/data_vector/figures:
 
-    python projects/PROJECT/tests/data_vector/plot_test_points.py \\
-        --output projects/PROJECT/tests/data_vector/figures
+    python projects/lsst_y1/tests/data_vector/plot_test_points.py \\
+        --output projects/lsst_y1/tests/data_vector/figures
 """
 
 import json

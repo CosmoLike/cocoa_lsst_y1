@@ -142,7 +142,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 # exits-off and core-default tolerances, the stencil noise of w0, wa and
 # one bias column (get_stencil_noise, h = 0.025), FKEM caps 150 and 200,
 # and FKEM against SVD at the same galaxy-shear cap.
-# The Lambda-CDM CPL benchmark pins the class tolerances (0.001 gg, 0.0002 gs);
+# The CPL benchmark (w0 = -0.9, wa = 0) pins the class tolerances (0.001 gg, 0.0002 gs);
 # the bias column of the stencil noise is LSST_B1_5. The controlled comparison
 # is recorded in tests/nonlimber_matched_caps_20261119.json.
 #

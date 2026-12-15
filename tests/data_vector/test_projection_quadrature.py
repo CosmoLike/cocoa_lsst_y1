@@ -47,9 +47,10 @@ INTERFACE_DIR = Path(__file__).resolve().parents[2] / "interface"
 # combination (lsst_y1.combo_3x2pt) in its NLA variant.
 EXAMPLE = "example2"
 
-# The global quadrature level of this test. The EXAMPLE yamls ship 0;
-# the frozen configuration runs 3. The round trip does not depend on
-# the level, and 0 is the cheapest level the examples use.
+# The global quadrature level of this test. The EXAMPLE yamls and the
+# frozen configuration (frozen_config_example2.py) both pin 0. The round
+# trip does not depend on the level, and 0 is the cheapest level the
+# examples use.
 INTEGRATION_LEVEL = 0
 
 # Every multiplier of the setter's signature at its default 1.0. The
@@ -134,7 +135,7 @@ def _fkem_limber_terms(
     ]
     pair.restype = None
     # Three multipoles below the lmax_nonlimber cap of the likelihood
-    # (200 in this project), so the FKEM split is active at each of them.
+    # (225 in this project), so the FKEM split is active at each of them.
     ell = np.array([
         28.,
         55.,

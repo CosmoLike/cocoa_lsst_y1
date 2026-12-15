@@ -1,10 +1,14 @@
 """Fiducial numerical-accuracy checks A0–A6 and 50-point check AX99.
 
-Each check compares two predictions of the same frozen point with
-delta chi2 = (v_pushed - v_ordinary)^T P (v_pushed - v_ordinary), each in
-its own worker process. A0 raises one entry of ACCURACY_KNOBS at a time;
-A1-A6 evaluate shear, 2x2pt and 3x2pt with NLA and TATT; AX99 is the
-50-point N-random-models check. The native integration check compares
+Each check scores two predictions of the same point with
+delta chi2 = (v_pushed - v_ordinary)^T P (v_pushed - v_ordinary). The
+fiducial checks evaluate the one frozen point, each setting in its own
+worker process: A0 raises one entry of ACCURACY_KNOBS at a time, and
+A1-A6 evaluate shear, 2x2pt and 3x2pt with NLA and TATT. AX99 is the
+N-random-models check: it evaluates the MCMC setting at the stress
+points of tests/nmodels_points_example2.npz (and the focused points)
+against the stored pushed vectors of tests/frozen/. The native
+integration check compares
 quadrature settings with level 7 at the focused points (MCMC setting) and
 the broad points (postprocessing setting). References come from the
 reference store when their key matches (--recompute-references computes

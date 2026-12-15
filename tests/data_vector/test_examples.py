@@ -26,7 +26,7 @@ import cocoa_test_utils as u
 #
 # To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
-#     python -m pytest ./projects/lsst_y1/tests/data_vector
+#     python -m pytest ./projects/lsst_y1/tests/data_vector/test_examples.py
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the chi2 + race test class for one frozen example; assigning its
@@ -69,7 +69,10 @@ TestExample2ThreeXTwo = u.example_suite(
 # the chi2 + race test class for one frozen example; assigning its
 # return value to the usual module-level name is what makes pytest
 # collect it here, under the original test class names. The numbers name the
-# methods and the printed reports; the label opens every report line.
+# methods and the printed reports; an x prefix only keeps unittest's
+# alphabetical method ordering aligned with the numbering and drops out of
+# the reports. The label opens every report line, up to the IA model, so
+# the factory closes its parenthesis.
 TestExample2TwoXTwo = u.example_suite(
     u,
     name="TestExample2TwoXTwo",

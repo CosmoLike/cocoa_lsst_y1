@@ -9,8 +9,11 @@ CosmoLike computes the prediction and the likelihood.
     points, scored with delta_chi2 = (m_EMUL2 - m_CAMB)^T C^-1
     (m_EMUL2 - m_CAMB); outputs under chains/hybrid_emulator_tests/.
   - TestEmul2YamlsUseOnlyEmulators and TestBenchmarkTables need no model.
-Every check reads tests/baseline_yamls/; --yamls FOLDER reads another
-folder with the same layout (the project folder tests the user's examples).
+The yaml checks read the baseline copies in tests/baseline_yamls/;
+--yamls FOLDER reads another folder with the same layout (the project
+folder tests the user's examples). E1-E4 read the frozen EMUL2
+configurations of tests/frozen/, and E5 and the benchmark-table checks
+read tests/fisher_reference/.
 
 To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 

@@ -5,11 +5,14 @@ The test-point figures shade where sigma8 leaves the window
 take hours, so they use this approximation. sigma8 is the rms linear
 density contrast at z = 0 in a sphere of 8 Mpc/h, from
 
-    Delta^2(k) = (4/25) A_s (k/k_p)^(n_s - 1) (k/H_0)^4 T(k)^2 D(1)^2 / Omega_m^2,
+    Delta^2(k) = (4/25) A_s (k/k_p)^(n_s - 1) (c k/H_0)^4 T(k)^2 D(1)^2 / Omega_m^2,
 
 with T(k) the no-wiggle Eisenstein & Hu (1998) transfer function
 (astro-ph/9709112, Section 4.2; emulmps numerical_linear) and D the growth
-factor of a flat w0waCDM background. Neutrinos count as cold matter and
+factor of a flat w0waCDM background. Units: the integration grid k is in
+h/Mpc, while the pivot k_p = 0.05 is in 1/Mpc, so the code writes the tilt
+factor as (k h / k_p); c k/H_0 is dimensionless, computed as k * C_HUBBLE
+with C_HUBBLE = c/(100 km/s/Mpc) in Mpc/h. Neutrinos count as cold matter and
 the growth has no radiation; SIGMA8_CAMB_RATIO can absorb both.
 """
 
@@ -19,7 +22,7 @@ import sys
 import numpy as np
 
 # Cocoa/ is four folders above the folder of this file
-# (projects/<project>/tests/data_vector).
+# (projects/lsst_y1/tests/data_vector).
 _COCOA = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))))))
 _EMULMPS_NUMERICAL = os.path.join(_COCOA, "external_modules", "code", "emulators",
@@ -28,10 +31,12 @@ if _EMULMPS_NUMERICAL not in sys.path:
     sys.path.insert(0, _EMULMPS_NUMERICAL)
 from numerical_linear import eisenstein_hu_transfer
 
-# The speed of light divided by 100 km/s/Mpc, in Mpc/h: k/H_0 = k * C_HUBBLE.
+# The speed of light divided by 100 km/s/Mpc, in Mpc/h. With k in h/Mpc,
+# the dimensionless c k/H_0 of the docstring formula is k * C_HUBBLE.
 C_HUBBLE = 2997.92458
 
-# The pivot scale of A_s in 1/Mpc.
+# The pivot scale of A_s, in 1/Mpc (not h/Mpc): the code converts the
+# grid k to 1/Mpc, k * h, before dividing by it.
 K_PIVOT = 0.05
 
 # The window of the E5 broad draws.

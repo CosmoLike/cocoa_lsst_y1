@@ -7,7 +7,7 @@ has a delta chi2 panel (largest and median over the broad points; dashed
 line = 0.2) and a time panel (relative to the MCMC setting); a gray band
 marks the selected row.
 
-    python projects/lsst_y1/tests/data_vector/plot_cosmolike_postprocessing.py \
+    python projects/lsst_y1/tests/data_vector/plot_cosmolike_postprocessing.py \\
       [--records FOLDER] [--output FOLDER]
 
 --records defaults to w0wa_accuracy next to this script; the figures go to

@@ -16,7 +16,7 @@ the eligible settings cheapest first (selection_order) and takes the
 first with delta chi2 < DELTA_CHI2_LIMIT at every point (choose_setting
 has the fallback). Times are reported, never used to select.
 
-Outputs: a text record in projects/<project>/chains/nonlimber_settings_scan/
+Outputs: a text record in projects/lsst_y1/chains/nonlimber_settings_scan/
 (nonlimber_settings_scan_focused.txt or nonlimber_settings_scan.txt;
 --record PATH writes another file); the reference rows go to the reference
 store. Modes without a model:
@@ -28,10 +28,10 @@ Rules and results: the non-Limber sections of tests/data_vector/README.md.
 Run from the Cocoa/ folder with start_cocoa.sh sourced (without --bank:
 focused, then broad):
 
-    python projects/<project>/tests/data_vector/nonlimber_settings_scan.py \\
+    python projects/lsst_y1/tests/data_vector/nonlimber_settings_scan.py \\
         --bank focused
     OMP_NUM_THREADS=5 mpirun -n 2 --bind-to none python -m mpi4py \\
-        projects/<project>/tests/data_vector/nonlimber_settings_scan.py \\
+        projects/lsst_y1/tests/data_vector/nonlimber_settings_scan.py \\
         --mpi --bank broad
 """
 
@@ -396,7 +396,7 @@ def project_relative(path):
       path = an absolute path inside the project.
 
     Returns:
-      the path relative to projects/<project>/.
+      the path relative to projects/lsst_y1/.
     """
     project_dir = os.path.dirname(TESTS_DIR)
     return os.path.relpath(path, project_dir)

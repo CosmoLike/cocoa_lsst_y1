@@ -27,7 +27,9 @@ matches (--recompute-references computes them again). Records go to
 w0wa_accuracy/<probe>/ (--output). Temporary vectors (--work) go under
 the current run or, for standalone commands, chains/w0wa_accuracy/.
 
-MPI launch (N ranks with T threads each). macOS:
+MPI launch (N ranks with T threads each), with one BLAS thread: export
+OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1, VECLIB_MAXIMUM_THREADS=1 and
+NUMEXPR_NUM_THREADS=1 first (the script stops on any other value). macOS:
   OMP_NUM_THREADS=T mpirun -n N --bind-to none python -m mpi4py \
       projects/lsst_y1/tests/data_vector/test_w0wa_accuracy.py --probe P --run --mpi
 Linux:
@@ -713,7 +715,7 @@ def bank(probe, info):
     root_matrix = np.linalg.cholesky(covariance)
 
     def check_row(row):
-        # "" when the row (Fisher name order) is inside the MCMC prior
+        """Return '' when the row (Fisher name order) is inside the MCMC prior, else 'prior'."""
         if not np.isfinite(prior.logps(x=row[prior_order])).all():
             return 'prior'
         return ''
@@ -1136,6 +1138,7 @@ def test_evaluate_worker_environment(tmp_path):
     calls = []
 
     def direct(request, target):
+        """Record one worker request and check its folder and environment."""
         assert Path.cwd() == COCOA
         assert os.environ == original
         assert json.loads(target.with_suffix('.json').read_text()) == request
@@ -1416,8 +1419,11 @@ def reused_reference(probe, like, label, setting, rows, old_rows, store, work,
     size = 1 if mpi_comm is None else mpi_comm.Get_size()
 
     def evaluate_rows(indices, tag):
-        # the rows split over the ranks; returns {row index: vector} and
-        # the first result (its precision and mask)
+        """Evaluate the given rows, split over the MPI ranks.
+
+        Returns ({row index: data vector}, the first rank's result with
+        its precision matrix and mask).
+        """
         jobs = []
         chunks = []
         for part in range(size):
@@ -1441,7 +1447,7 @@ def reused_reference(probe, like, label, setting, rows, old_rows, store, work,
     vectors, first = evaluate_rows(missing, 'new_rows')
 
     def evaluate_old_row(row):
-        # the reference at one old point, each rank in its own file
+        """Return the reference vector at one old point (each rank writes its own file)."""
         result = evaluate(probe, setting, [old_rows[row]],
                           work / f'{label}_check_rank{rank}.npz')
         return result['vectors'][0]
@@ -3224,7 +3230,7 @@ def cosmolike_post_lines(record):
     text = suites._native_setting_text
 
     def changed(setting):
-        # 'key value' of every control that differs from the MCMC setting
+        """Return 'key value, ...' for every control that differs from the MCMC setting."""
         words = []
         for block in ('likelihood', 'camb'):
             for key in sorted(setting[block]):
@@ -3233,7 +3239,7 @@ def cosmolike_post_lines(record):
         return ', '.join(words)
 
     def numbers(row):
-        # the columns after the controls, shared by every block
+        """Return the record columns after the controls, shared by every block."""
         return [f'{row["max_delta_chi2"]:.6g}', f'{row["median_delta_chi2"]:.6g}',
                 str(row['failures']), f'{row["cosmolike_seconds"]:.6g}',
                 str(int(row['eligible'])), str(int(row['passes']))]
@@ -3418,8 +3424,10 @@ def test_cosmolike_post_reselect(tmp_path):
                           'integration_accuracy_gs': 1.0, 'integration_accuracy_gg': 1.0}
     layout = cosmolike_post_rows(scan)
     points = [{'w': -1.0}, {'w': -0.9}]
-    # every row fails but (0,1,1,1), below the LCDM floor, and the combined
-    # (0,4,1,1) row; the stored choice is (0,1,1,1), the old rule's
+    # every row fails but (0,1,1,1), which sits below the LCDM floor and
+    # is therefore ineligible, and the combined (0,4,1,1) row; the stored
+    # record claims row 0, (0,1,1,1), so --reselect must move the choice
+    # to the eligible passing row
     record = {'probe': 'shear', 'keys': scan['keys'], 'mcmc_controls': scan['mcmc'],
               'reference_controls': scan['reference'],
               'finer_controls': scan['finer_reference'], 'three': scan['three'],
@@ -3618,9 +3626,11 @@ def test_cosmolike_post_settings_nonlimber_caps():
 def lcdm_record():
     """Build a plot record of the saved LCDM 3x2pt accuracy scores.
 
-    The LCDM scores come from an earlier N-models accuracy run: 75 rows,
-    first the 50 broad/held points, then the 25 focused points; column 0 is
-    Omega_m (checked against the point files) and column 2 the delta chi2.
+    The LCDM scores are read from the saved N-models score table
+    (figures/accuracy_nmodels75_example2_seed137.txt, or the run's copy):
+    75 rows, first the 50 broad/held points, then the 25 focused points;
+    column 0 is Omega_m (checked against the point files) and column 2 the
+    delta chi2.
     The record has the layout of results.json, so plot_records() draws the
     LCDM and w0wa rows the same way. The inputs are read as they are on
     disk; one that differs from the last commit gets a warning.

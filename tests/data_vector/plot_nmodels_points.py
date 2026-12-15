@@ -8,15 +8,15 @@ nmodels_points_example2.npz, nmodels_focused_example2.npz and
 fisher_reference/benchmark.yaml.
 
 Output: nmodels_points.png in --output (default
-projects/PROJECT/chains/plot_nmodels_points/). From the Cocoa/ folder,
+projects/lsst_y1/chains/plot_nmodels_points/). From the Cocoa/ folder,
 cocoa environment active:
 
-    python projects/PROJECT/tests/data_vector/plot_nmodels_points.py
+    python projects/lsst_y1/tests/data_vector/plot_nmodels_points.py
 
 To redraw the published figure in tests/data_vector/figures:
 
-    python projects/PROJECT/tests/data_vector/plot_nmodels_points.py \\
-        --output projects/PROJECT/tests/data_vector/figures
+    python projects/lsst_y1/tests/data_vector/plot_nmodels_points.py \\
+        --output projects/lsst_y1/tests/data_vector/figures
 """
 
 import json

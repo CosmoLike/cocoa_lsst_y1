@@ -10,16 +10,16 @@ sigma8 < 0.6 or > 1 shaded):
     three boundary points of the joint refinement, over the LCDM 3x2pt
     Fisher regions.
 
-Both go to --output (default projects/PROJECT/chains/plot_nonlimber_points/).
+Both go to --output (default projects/lsst_y1/chains/plot_nonlimber_points/).
 Under run_end_to_end.sh the inputs come from the run's copy of tests/.
 From the Cocoa/ folder, cocoa environment active:
 
-    python projects/PROJECT/tests/data_vector/plot_nonlimber_points.py
+    python projects/lsst_y1/tests/data_vector/plot_nonlimber_points.py
 
 To redraw the published figures in tests/data_vector/figures:
 
-    python projects/PROJECT/tests/data_vector/plot_nonlimber_points.py \\
-        --output projects/PROJECT/tests/data_vector/figures
+    python projects/lsst_y1/tests/data_vector/plot_nonlimber_points.py \\
+        --output projects/lsst_y1/tests/data_vector/figures
 """
 
 import json

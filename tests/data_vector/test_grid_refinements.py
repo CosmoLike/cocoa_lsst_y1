@@ -29,10 +29,10 @@ import numpy as np
 import pytest
 from shared_test_units.projection_suites import _interface, _masked_vector_fn
 
-# The node counts of the code before the refinements, at accuracyboost 1,
-# 2 and 3: N_a = (256 - 1) m + 1 with m the boost rounded up to a power of
-# two; the FAST-PT output grid 1100 + 200 int(boost - 1); the P(k, z) z
-# nodes 105 m + 34 m + 1; the k nodes int(1250 + 250 boost).
+# The node counts with every refinement key at its default 1, at
+# accuracyboost 1, 2 and 3: N_a = (256 - 1) m + 1 with m the boost rounded
+# up to a power of two; the FAST-PT output grid 1100 + 200 int(boost - 1);
+# the P(k, z) z nodes 105 m + 34 m + 1; the k nodes int(1250 + 250 boost).
 BOOST_COUNTS = {
     1.0: {"n_a": 256, "fastpt": 1100, "pk_z": 140, "pk_k": 1500},
     2.0: {"n_a": 511, "fastpt": 1300, "pk_z": 279, "pk_k": 1750},
@@ -101,7 +101,7 @@ def _c_counts(
 
 
 def test_boost_still_raises_every_grid():
-    """At r = 1 the boost gives the old counts; at boost 2, r multiplies them."""
+    """At r = 1 the boost gives the BOOST_COUNTS nodes; at boost 2, r multiplies them."""
     u.require_cocoa_environment()
     ci = _interface(u)
     # Step 1: r = 1 at boosts 1, 2 and 3, with the setters before and after
@@ -186,9 +186,11 @@ def test_refinements_leave_no_state():
         baseline = np.array(read(), dtype="float64")
 
         def python_key(key):
+            """Return a setter for one P(k, z) refinement key of the likelihood."""
             # the P(k, z) keys: new nodes, then the tables again from the
             # CAMB results of the evaluation above
             def apply(value):
+                """Write the key, rebuild the grids and refill the tables."""
                 setattr(like, key, value)
                 like.set_pk_grids()
                 like.set_cosmo_related()

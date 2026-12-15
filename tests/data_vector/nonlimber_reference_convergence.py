@@ -10,18 +10,17 @@ in the committed broad settings-scan record. The record reports numbers
 only: no limit is applied.
 
 Output: a text record in --output-dir (default
-projects/<project>/chains/nonlimber_reference_convergence/); the
-largest-cap cells go to the reference store. The same file serves every
-project; <project> is the folder of this copy.
+projects/lsst_y1/chains/nonlimber_reference_convergence/); the
+largest-cap cells go to the reference store.
 
 Run from the Cocoa/ folder with start_cocoa.sh sourced:
 
-    OMP_NUM_THREADS=10 python \\
-        projects/<project>/tests/data_vector/nonlimber_reference_convergence.py \\
+    OMP_NUM_THREADS=5 python \\
+        projects/lsst_y1/tests/data_vector/nonlimber_reference_convergence.py \\
         --dry-run
     OMP_NUM_THREADS=5 mpirun -n 2 --oversubscribe --bind-to none \\
         python -m mpi4py \\
-        projects/<project>/tests/data_vector/nonlimber_reference_convergence.py \\
+        projects/lsst_y1/tests/data_vector/nonlimber_reference_convergence.py \\
         --mpi
 """
 
@@ -56,9 +55,9 @@ import numpy as np
 # step of the cap is as large as the step 400 -> 600 -> 800 the settings
 # scan already reports.
 CAPS = (800, 1200, 1600)
-# The radial-grid boosts: each doubles NL_Nchi. 4 is the MCMC value of the
-# narrow-bin examples, 8 the value thin DESI-like bins needed, 16 the
-# finest grid of the boost scan.
+# The radial-grid boosts: each doubles NL_Nchi. 4, 8 and 16 are the top
+# of the boost scan's ladder (its reference is 8 and its finer reference
+# 16), so these cells repeat the scan's best-converged grids.
 BOOSTS = (4.0, 8.0, 16.0)
 # The corner: the largest cap with the finest grid, the best-converged cell.
 CORNER = (CAPS[-1], BOOSTS[-1])

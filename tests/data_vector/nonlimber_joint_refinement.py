@@ -5,13 +5,13 @@ error come from the cap (with its early exits) or from the integration
 level? Every row compares two settings at the same point with
 delta chi2 = (d_a - d_b)^T C^-1 (d_a - d_b). The candidate is the MCMC
 setting read back from the likelihood (MCMC_KEYS); the reference is level 7
-at cap 400 with both exits off. The rows (Tables 8 and 9 of the README):
+at cap 400 with both exits off. The rows (Tables 6 and 7 of the README):
 joint, cap only, level only at either cap, and extra caps at level 0.
 The points are the 50 broad N-models points and three boundary points
 near Omega_m = 0.475 (rows 51-53).
 
 Outputs in --output-dir (default
-projects/<project>/chains/nonlimber_joint_refinement/):
+projects/lsst_y1/chains/nonlimber_joint_refinement/):
 nonlimber_cap_reference.json (read by plot_nonlimber_points.py), .npz
 (detail vectors) and .txt (the tables). The level-7 vectors go to the
 reference store (--recompute-references computes them again;
@@ -104,14 +104,14 @@ STORED = (
     "l7_b1_c225",
     "l7_b1_c400",
 )
-# The rows of Table 8: (score name, setting a, setting b).
+# The rows of Table 6 of the README: (score name, setting a, setting b).
 TABLE8 = (
     ("joint", "b1_c225", "l7_b1_c400"),
     ("cap_only_at_level7", "l7_b1_c225", "l7_b1_c400"),
     ("level_only_at_mcmc_cap", "b1_c225", "l7_b1_c225"),
     ("level_only_at_reference_cap", "b1_c400", "l7_b1_c400"),
 )
-# The pairs of the detail rows (Table 9 and the cap convergence).
+# The pairs of the detail rows (Table 7 and the cap convergence).
 DETAIL_PAIRS = (
     ("b1_c225", "b1_c400"),
     ("b1_c225", "b1_c500"),
@@ -128,11 +128,10 @@ DETAIL_PAIRS = (
 # The three boundary points, rows 51-53 of the record: the original
 # (replaced) draws of seeds 151, 161 and 165 (slots 15, 25 and 29 of
 # tests/nmodels_points_example2.npz, its "original_seeds") with Omega_m
-# moved to 0.473, 0.474 and 0.475 (row 53 also n_s = 1.0399), copied from
-# rows 51-53 of the committed level-3 record figures/nonlimber_cap_reference.json.
-# Row 53 there has Omega_m = 0.4749999999999999, two ulps above the upper
-# edge of today's prior (0.47499999999999987 in the baseline yaml); it is
-# set to that edge here, so the point stays inside the prior.
+# moved to 0.473, 0.474 and the upper edge of the prior
+# (0.47499999999999987 in the baseline yaml); row 53 also sets
+# n_s = 1.0399. The same coordinates are rows 51-53 of the committed
+# record figures/nonlimber_cap_reference.json.
 # The shear calibrations and photo-z shifts below are the fiducial values;
 # boundary_points draws them from their Gaussian priors with the seed of
 # each point (BOUNDARY_SEEDS), like every point set of the tests.
@@ -700,7 +699,7 @@ def summarize(
     from shared_test_units.common import save_npz_deterministic
 
     n_points = len(points)
-    # Step 1: the Table 8 scores at every point.
+    # Step 1: the Table 6 scores at every point.
     scores = {}
     for label, a, b in TABLE8:
         scores[label] = []
@@ -867,7 +866,7 @@ def summarize(
     with open(json_path, "w") as stream:
         stream.write(json.dumps(record, indent=1) + "\n")
 
-    # Step 5: the text record (Tables 8 and 9).
+    # Step 5: the text record (Tables 6 and 7).
     camb_text = []
     for key, value in context["camb_physics"].items():
         camb_text.append(f"{key} {value}")

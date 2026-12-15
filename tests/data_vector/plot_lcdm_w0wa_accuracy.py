@@ -6,7 +6,7 @@ omegam:As_1e9,w:wa plus the intrinsic-alignment plane IA_PAIR). Fisher
 contours of planes the records do not store come from the committed
 Fisher summaries.
 
-    python projects/lsst_y1/tests/data_vector/plot_lcdm_w0wa_accuracy.py \
+    python projects/lsst_y1/tests/data_vector/plot_lcdm_w0wa_accuracy.py \\
       [--pairs omegam:As_1e9] [--w0wa-record PATH] [--output PATH]
 
 The figure goes to --output (default projects/lsst_y1/chains/
