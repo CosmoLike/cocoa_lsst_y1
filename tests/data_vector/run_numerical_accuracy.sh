@@ -273,14 +273,6 @@ if begin_stage 2 "selections"; then
     --output-dir "${LIMBER_OUT:?}" \
     || { error "STEP FAILED: nonlimber_limber_install"; return 1; }
 
-  # the joint refinement of the cap and the integration level (Tables 6
-  # and 7): records only, written into the run's figures/
-  run_step nonlimber_joint "${RANKS:?}" \
-    "${DATA_VECTOR_DIR:?}/nonlimber_joint_refinement.py" \
-    --mpi \
-    --output-dir "${RUN_FIGURES_DIR:?}" \
-    ${RECOMPUTE_OPTION} || warning "TEST FAILED: nonlimber_joint"
-
   # the radial grid density scan (Table 10, timed): the focused choice
   # goes into the working copies, then the broad points
   STEP_THREADS="${TIMING_THREADS:?}"
@@ -431,6 +423,7 @@ if begin_stage 2 "selections"; then
     --output "${RUN_FIGURES_DIR:?}" || warning "TEST FAILED: grid_plot"
 
   # The working copies now hold every MCMC default this stage selects.
+  source "${CORE_DIR:?}/shared_test_units/run_joint_refinement.sh" || return 1
 
 fi
 

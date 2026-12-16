@@ -141,6 +141,8 @@ echo "CHECK FOLDER: \${ROOTDIR}/${CHECK_DIR}"
 # frozen regression, hybrid-emulator test, FoM convergence). bash -n
 # reads a script and reports syntax errors without running any of it.
 
+check /bin/bash -n "${CORE_DIR:?}/shared_test_units/run_joint_refinement.sh"
+
 for SCRIPT in run_end_to_end.sh run_numerical_accuracy.sh \
     run_frozen_regression.sh run_hybrid_emulator.sh \
     run_fom_convergence.sh publish_run.sh run_uofa.sbatch; do
@@ -194,6 +196,9 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   -o addopts= \
   -q \
   -p no:cacheprovider \
+  "${CORE_DIR:?}/shared_test_units/tests/test_nonlimber_joint.py" \
+  "${CORE_DIR:?}/shared_test_units/tests/test_joint_inputs.py" \
+  "${CORE_DIR:?}/shared_test_units/tests/test_joint_sequence.py" \
   "${UNITS:?}" "${STORE_UNITS:?}" \
   "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment"
 
