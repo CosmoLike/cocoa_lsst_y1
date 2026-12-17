@@ -90,7 +90,7 @@ FIGURES = (
            (f"{DATA_VECTOR}/plot_nmodels_points.py", "--output", "{folder}")),
     Figure("figures/accuracy_nmodels75_example2_seed137.png",
            (f"{DATA_VECTOR}/plot_nmodels_accuracy.py",
-            "--plot-nmodels", "example2", "--output", "{figure}")),
+            "--example", "example2", "--output", "{figure}")),
     Figure("figures/lcdm_w0wa_space.png",
            (f"{DATA_VECTOR}/plot_lcdm_w0wa_space.py", "--output", "{figure}",
             "--lcdm-points", "{tests}/nmodels_focused_example2.npz",
