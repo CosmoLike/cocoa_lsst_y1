@@ -240,11 +240,15 @@ than near the fiducial, for a few reasons.
 
 Table 1 lists the settings that change between the MCMC and the
 post runs, with one post column for ΛCDM chains and
-one for w0waCDM chains. The baseline copies (`tests/baseline_yamls/`)
-state the full settings of each run.
+one for w0waCDM chains, and the setting of the Fisher derivatives, which
+the [FoM convergence check](#fom-convergence) selects (Table 23). The
+baseline copies (`tests/baseline_yamls/`) state the full settings of each
+run.
 
 <!-- results: recommended_settings -->
-**Table 1.** Recommended MCMC and post settings. 
+**Table 1.** Recommended MCMC, post and Fisher settings. The
+Fisher columns keep the MCMC value of every control the FoM ladder does
+not select, and no record times them.
 The last three rows give the time of one
 evaluation relative to the MCMC settings. For the w0waCDM columns, each
 of the 25 broad w0wa points is timed once, in the same evaluations
@@ -262,26 +266,30 @@ and the tests do not decide which physical prescription is better; the section
 choice changes the likelihood. Cosmic shear has no galaxy clustering,
 so the non-Limber keys do not apply (n/a).
 
-| Key | Shear, MCMC | Shear, ΛCDM post. | Shear, w0waCDM post. | 3×2pt, MCMC | 3×2pt, ΛCDM post. | 3×2pt, w0waCDM post. |
-| --- | --- | --- | --- | --- | --- | --- |
-| `accuracyboost` | 1 | 1 | 3 | 1 | 1 | 3 |
-| `internal_accuracyboost` | 1 | 1 | 2 | 1 | 1 | 2 |
-| `integration_accuracy_ss` | 1 | 4 | 4 | 1 | 4 | 4 |
-| `lmax` | 50000 | 50000 | 200000 | 65000 | 65000 | 200000 |
-| `lmax_nonlimber` | n/a | n/a | n/a | 225 | 225 | 400 |
-| `nonlimber_tolerance_gg` | n/a | n/a | n/a | 0.001 | 0.0005 | 0 |
-| `nonlimber_tolerance_gs` | n/a | n/a | n/a | 0.0002 | 0.0001 | 0 |
-| `pk_z_refinement` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `pk_k_refinement` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `lensing_efficiency_refinement` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `fastpt_refinement` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `kmax_boltzmann` | 5 | 5 | 40 | 5 | 5 | 40 |
-| CAMB `AccuracyBoost` | 1.05 | 1.05 | 2 | 1.05 | 1.05 | 2 |
-| CAMB `k_per_logint` | 10 | 10 | 50 | 10 | 10 | 50 |
-| CAMB `kmax` | 10 | 10 | 50 | 10 | 10 | 50 |
-| CosmoLike time (× MCMC) | 1 | – | 5.2 | 1 | 1.0 | 5.5 |
-| CAMB time (× MCMC) | 1 | – | 13 | 1 | – | 13 |
-| CosmoLike + CAMB time (× MCMC) | 1 | – | 13 | 1 | 0.99 | 13 |
+| Key | Shear, MCMC | Shear, ΛCDM post. | Shear, w0waCDM post. | Shear, Fisher | 3×2pt, MCMC | 3×2pt, ΛCDM post. | 3×2pt, w0waCDM post. | 3×2pt, Fisher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `accuracyboost` | 1 | 1 | 3 | 2 | 1 | 1 | 3 | 2 |
+| `internal_accuracyboost` | 1 | 1 | 2 | 1 | 1 | 1 | 2 | 1 |
+| `integration_accuracy` | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 4 |
+| `integration_accuracy_ss` | 1 | 4 | 4 | 1 | 1 | 4 | 4 | 1 |
+| `integration_accuracy_gs` | n/a | n/a | n/a | n/a | 1 | 1 | 1 | 1 |
+| `integration_accuracy_gg` | n/a | n/a | n/a | n/a | 1 | 1 | 1 | 1 |
+| `lmax` | 50000 | 50000 | 200000 | 50000 | 65000 | 65000 | 200000 | 65000 |
+| `lmax_nonlimber` | n/a | n/a | n/a | n/a | 225 | 225 | 400 | 225 |
+| `nonlimber_accuracyboost` | n/a | n/a | n/a | n/a | 1 | 1 | 1 | 1 |
+| `nonlimber_tolerance_gg` | n/a | n/a | n/a | n/a | 0.001 | 0.0005 | 0 | 0 |
+| `nonlimber_tolerance_gs` | n/a | n/a | n/a | n/a | 0.0002 | 0.0001 | 0 | 0 |
+| `pk_z_refinement` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `pk_k_refinement` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `lensing_efficiency_refinement` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `fastpt_refinement` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `kmax_boltzmann` | 5 | 5 | 40 | 5 | 5 | 5 | 40 | 5 |
+| CAMB `AccuracyBoost` | 1.05 | 1.05 | 2 | 2 | 1.05 | 1.05 | 2 | 2 |
+| CAMB `k_per_logint` | 10 | 10 | 50 | 50 | 10 | 10 | 50 | 50 |
+| CAMB `kmax` | 10 | 10 | 50 | 10 | 10 | 10 | 50 | 10 |
+| CosmoLike time (× MCMC) | 1 | – | 5.2 | – | 1 | 1.0 | 5.5 | – |
+| CAMB time (× MCMC) | 1 | – | 13 | – | 1 | – | 13 | – |
+| CosmoLike + CAMB time (× MCMC) | 1 | – | 13 | – | 1 | 0.99 | 13 | – |
 
 **The ΛCDM post columns.** Each key comes from the ΛCDM check
 that chooses it: `integration_accuracy_ss` from the native integration

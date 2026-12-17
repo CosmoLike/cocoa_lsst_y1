@@ -126,10 +126,10 @@ FIGURES = (
 # Every result table of the README, in README order, by the key of its
 # marker line <!-- results: KEY -->.
 TABLES = (
-    # per_probe: a time ratio appears only where a record measured it
-    # (a dash elsewhere); no ratio is copied from another column.
+    # The extended rows include integration_accuracy, which the Fisher
+    # columns raise.
     Table("recommended_settings", native.table_recommended_settings,
-          {"likelihoods": LIKELIHOODS, "cost_time_mode": "per_probe"}),
+          {"likelihoods": LIKELIHOODS, "rows": native.EXTENDED_TABLE1_ROWS}),
     Table("native_integration", native.table_native_integration),
     Table("nonlimber_recommended", nonlimber.table_recommended_nonlimber),
     Table("limber_every_multipole", nonlimber.table_limber_everywhere),
