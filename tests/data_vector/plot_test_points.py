@@ -123,6 +123,14 @@ def allowed_region(folder):
     the Omega_b h^2 cap is the value of "omegab*(H0/100)**2 < value", or
     None. Other external priors (for example the amplitude-bias cuts,
     which involve galaxy biases not drawn here) are left out.
+
+    Arguments:
+      folder = folder of benchmark.yaml.
+
+    Returns:
+      (raw, box, omegabh2): raw = {name: [min, max]} of the uniform priors;
+      box = the same ranges tightened by the one-sided external priors;
+      omegabh2 = the Omega_b h^2 cap, or None.
     """
     import re
 
@@ -137,6 +145,9 @@ def allowed_region(folder):
             box[name] = [float(spec["prior"]["min"]), float(spec["prior"]["max"])]
     raw = {name: list(limits) for name, limits in box.items()}
     omegabh2 = None
+    # group 1 = the parameter name, group 2 = the comparison, group 3 =
+    # the bound; \1 must repeat group 1, so the condition tests the
+    # lambda's own argument
     one_side = re.compile(r"lambda (\w+): 0\.0 if \1 (<=|>=|<|>) ([-0-9.e]+) else")
     for text in (info.get("prior") or {}).values():
         match = one_side.search(text)
@@ -164,6 +175,20 @@ def probe_inputs(folder, broad_table="prior_25_joint.txt", focused_npz=None):
     With focused_npz (a focused table of the Lambda-CDM native check), the
     Fisher center, names, covariance and focused rows come from that
     table, and only the broad rows from folder/broad_table.
+
+    Arguments:
+      folder      = Fisher folder of the probe (reference.json,
+                    bounded_covariance.txt, focused_25_joint.txt and the
+                    broad table).
+      broad_table = file name of the broad points in folder.
+      focused_npz = path of a focused table, or None to read the Fisher
+                    and the focused rows of folder.
+
+    Returns:
+      (params, labels, gauss, focused, broad, center, sigma): the panel
+      parameters, their LaTeX labels, the getdist Gaussian, the focused
+      and broad rows (n_points, n_params) in panel order, and the Fisher
+      center and marginal standard deviations of the panel parameters.
     """
     # Step 1: the Fisher center, names and covariance: of the benchmark,
     # or of the focused table (the inverse of its Fisher precision).
@@ -190,6 +215,10 @@ def probe_inputs(folder, broad_table="prior_25_joint.txt", focused_npz=None):
     index = [names.index(p) for p in params]
 
     # Step 3: the Fisher region as a Gaussian in the panel parameters.
+    # The block of the covariance (not of the Fisher precision) is the
+    # marginal over the other parameters; the block of the precision would
+    # hold them fixed. np.ix_(index, index) selects those rows and those
+    # columns together.
     gauss = GaussianND(center[index], covariance[np.ix_(index, index)],
                        names=params, labels=labels)
 
@@ -209,8 +238,21 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
          focused_tables=(None, None)):
     """Draw cosmic shear (lower triangle) and 3x2pt (upper triangle) into output.
 
-    focused_tables: the (shear, 3x2pt) focused tables of the Lambda-CDM
-    native check, or (None, None) for the benchmark folders' own tables.
+    Arguments:
+      shear_folder   = Fisher folder of cosmic shear; its benchmark.yaml
+                       also gives the prior box.
+      joint_folder   = Fisher folder of 3x2pt.
+      output         = path of the PNG.
+      broad_table    = file name of the broad points in each folder.
+      focused_tables = the (shear, 3x2pt) focused tables of the Lambda-CDM
+                       native check, or (None, None) for the benchmark
+                       folders' own tables.
+
+    Raises:
+      ValueError when the two probes have different panel parameters.
+
+    Side effects:
+      writes the PNG at output; prints its path.
     """
     lower = probe_inputs(shear_folder, broad_table, focused_tables[0])
     upper = probe_inputs(joint_folder, broad_table, focused_tables[1])
@@ -220,6 +262,8 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
 
     # Step 5: axis ranges that hold every point and both Fisher 95%
     # regions, cut at the prior box.
+    # 2.5 sigma holds the 95% contours: a 2D 95% ellipse reaches
+    # sqrt(5.99) = 2.45 marginal standard deviations along each axis
     limits = {}
     for k, p in enumerate(params):
         values = []
@@ -285,6 +329,7 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
         for j in range(n):
             if i == j:
                 continue
+            # i > j is below the diagonal: the shear points
             _, _, _, focused, broad, _, _ = lower if i > j else upper
             ax = g.subplots[i, j]
             if ax is None:
@@ -307,7 +352,9 @@ def draw(shear_folder, joint_folder, output, broad_table="prior_25_joint.txt",
     legend = g.fig.legend(handles=handles, loc="lower center",
                           bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False,
                           fontsize=13)
-    # the title sits just above the legend's measured top edge
+    # the title sits just above the legend's measured top edge: draw once
+    # so the legend has a size in pixels, then convert its box to figure
+    # units (0 bottom, 1 top) with the inverse of transFigure
     g.fig.canvas.draw()
     top = legend.get_window_extent().transformed(g.fig.transFigure.inverted()).y1
     title = g.fig.text(0.5, top + 0.01, "lower triangle: cosmic shear;  upper triangle: 3×2pt",

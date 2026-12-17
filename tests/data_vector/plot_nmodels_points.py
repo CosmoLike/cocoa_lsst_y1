@@ -54,7 +54,8 @@ matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
 # The prior box and its caps, read the way Figure 1 reads them, and
-# Figure 1's sigma8 shading.
+# Figure 1's sigma8 window with its legend text; as in Figure 1, no
+# sigma8 region is shaded (a draw outside the window gets a cross).
 from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
 from plot_test_points import SIGMA8_WINDOW
 # tests_input: a saved input under tests/, the copy of a run of
@@ -112,7 +113,9 @@ def main(output):
             labels.append(label)
 
     # Step 3: the Fisher region of the focused draws, marginalized to the
-    # panel parameters (the inverse precision, then its panel block).
+    # panel parameters (the inverse precision, then its panel block; the
+    # block of the precision itself would hold the other parameters
+    # fixed). np.ix_(index, index) selects those rows and those columns.
     index = [focused_names.index(p) for p in params]
     covariance = np.linalg.inv(precision)[np.ix_(index, index)]
     center = center_all[index]
@@ -127,6 +130,8 @@ def main(output):
 
     # Step 5: axis ranges that hold every point and the Fisher 95% region,
     # cut at the prior box.
+    # 2.5 sigma holds the 95% contours: a 2D 95% ellipse reaches
+    # sqrt(5.99) = 2.45 marginal standard deviations along each axis
     sigma = np.sqrt(np.diag(covariance))
     raw, box, _ = allowed_region(tests_input("fisher_reference"))
     every = np.vstack((broad, held_points, focused))
@@ -157,6 +162,9 @@ def main(output):
             for name, (low, high), axis in ((x, limits[x], "x"), (y, limits[y], "y")):
                 if name not in box:
                     continue
+                # the parts of the axis range outside the prior box, below
+                # its minimum and above its maximum; a vertical band for the
+                # x parameter, a horizontal one for the y parameter
                 for a, b in ((low, box[name][0]), (box[name][1], high)):
                     if b > a:
                         span = ax.axvspan if "x" == axis else ax.axhspan
@@ -188,9 +196,11 @@ def main(output):
         handles.append(Line2D([], [], ls="none", marker="x", color="black",
                               label=r"$\sigma_8$ outside the window"))
     # anchored at the top edge of the first drawn panel row (row 0 is the
-    # hidden diagonal), at the right edge of
-    # the last column, so it hangs into the empty upper triangle instead of
-    # sitting above the panels (which would make the saved figure taller)
+    # hidden diagonal), at the right edge of the last column, so it hangs
+    # into the empty upper triangle instead of sitting above the panels
+    # (which would make the saved figure taller). get_position gives a
+    # panel's box in figure units (0 to 1), the units of bbox_to_anchor
+    # for a figure legend.
     top = g.subplots[1, 0].get_position().y1
     right = g.subplots[-1, -1].get_position().x1
     g.fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(right, top),

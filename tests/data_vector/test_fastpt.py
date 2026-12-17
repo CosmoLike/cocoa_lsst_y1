@@ -1,4 +1,22 @@
-"""CFASTPT and python FAST-PT: the one-loop galaxy-bias and TATT tables."""
+"""Compare CFASTPT and Python FAST-PT: the one-loop galaxy-bias and TATT tables.
+
+TATT intrinsic alignment and the one-loop galaxy bias need
+perturbation-theory integrals, computed by FAST-PT. Two codes compute
+them: CFASTPT, in C (IA_code: 0, the default of every likelihood), and
+the Python FAST-PT theory block (IA_code: 1), which serves as an
+independent check of the C code. Tests 9 and 10 check that the Python
+route reproduces its own frozen reference chi2; tests 15-17 score Python
+FAST-PT against CFASTPT at 30 points (the comment block below gives the
+details).
+
+A failure prints the point and the delta chi2: the two codes no longer
+give the same likelihood, or the Python route moved from its reference.
+The runs at FASTPT_HIGH_SETTINGS are reported only.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest ./projects/lsst_y1/tests/data_vector/test_fastpt.py
+"""
 
 import os
 
@@ -37,6 +55,8 @@ import cocoa_test_utils as u
 # The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level
 # name is what makes pytest collect it here, under the original test class names.
+# Each case is (method name, test number, example, report label); a sweep
+# label stops before the IA model, which the factory appends.
 TestFastptTatt = u.fastpt_reference_suite(
     u,
     name="TestFastptTatt",

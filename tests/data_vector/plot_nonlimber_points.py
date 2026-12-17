@@ -55,7 +55,8 @@ matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
 # The prior box and its caps, read the way Figure 1 reads them, and
-# Figure 1's sigma8 shading.
+# Figure 1's sigma8 legend text; as in Figure 1, no sigma8 region is
+# shaded.
 from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
 # tests_input: a saved input under tests/, the copy of a run of
 # run_end_to_end.sh first (COCOA_TEST_RUN set)
@@ -80,9 +81,20 @@ BOUNDARY = dict(marker="*", color="#D55E00", s=120, zorder=8, clip_on=False)
 
 
 def panels(names, extra=()):
-    """Return the panel parameters and labels found in names."""
+    """Return the panel parameters and labels found in names.
+
+    Arguments:
+      names = list of the parameter names of a point table.
+      extra = tuple of further (name suffix, LaTeX label) pairs, searched
+              after ALIGNMENT.
+
+    Returns:
+      (params, labels): the COSMOLOGY names present in names, then each
+      suffix that matches exactly one name.
+    """
     params = [n for n, _ in COSMOLOGY if n in names]
     labels = [l for n, l in COSMOLOGY if n in names]
+    # the * unpacks both tuples into one: the ALIGNMENT pairs, then extra
     for suffix, label in (*ALIGNMENT, *extra):
         match = [n for n in names if n.endswith(suffix)]
         if 1 == len(match):
@@ -104,8 +116,13 @@ def triangle(params, labels, center, covariance, sets, handles, output, bounds=N
       bounds             = optional {parameter: (lower, upper)} that also cut
                            the axes (a study's own prior, for parameters the
                            benchmark lacks).
+
+    Side effects:
+      writes the PNG at output; prints its path.
     """
     gauss = GaussianND(center, covariance, names=params, labels=labels)
+    # 2.5 sigma holds the 95% contours: a 2D 95% ellipse reaches
+    # sqrt(5.99) = 2.45 marginal standard deviations along each axis
     sigma = np.sqrt(np.diag(covariance))
     every = np.vstack([points for points, _ in sets])
     raw, box, _ = allowed_region(tests_input("fisher_reference"))
@@ -135,6 +152,9 @@ def triangle(params, labels, center, covariance, sets, handles, output, bounds=N
             for name, (low, high), axis in ((x, limits[x], "x"), (y, limits[y], "y")):
                 if name not in box:
                     continue
+                # the parts of the axis range outside the prior box, below
+                # its minimum and above its maximum; a vertical band for the
+                # x parameter, a horizontal one for the y parameter
                 for a, b in ((low, box[name][0]), (box[name][1], high)):
                     if b > a:
                         span = ax.axvspan if "x" == axis else ax.axhspan
@@ -175,8 +195,14 @@ def bias_points(output):
         bounds = {n: (lo, hi) for n, lo, hi in zip(fisher_names, fisher["lower"], fisher["upper"])}
     params, labels = panels(names, extra=(("_B2_1", "b_2^1"), ("_B2_5", "b_2^5")))
     index = [fisher_names.index(p) for p in params]
+    # Marginalizing over the parameters off the panels: invert the whole
+    # Fisher matrix, then keep the block of the panel parameters (the block
+    # of the Fisher matrix itself would hold the others fixed). np.ix_
+    # selects those rows and those columns together.
     covariance = np.linalg.inv(precision)[np.ix_(index, index)]
     columns = [names.index(p) for p in params]
+    # a comparison with the group array gives a boolean row mask: the
+    # broad draws are the rows of group "prior"
     sets = [(values["prior" == group][:, columns], BROAD),
             (values["focused" == group][:, columns], FOCUSED)]
     handles = [Patch(color="gray", alpha=0.6, label="study Fisher 68% and 95%"),
@@ -206,8 +232,10 @@ def tolerance_points(output):
         record = json.load(stream)
     params, labels = panels(focused_names)
     index = [focused_names.index(p) for p in params]
+    # marginalized to the panel parameters, as in bias_points
     covariance = np.linalg.inv(precision)[np.ix_(index, index)]
     columns = [names.index(p) for p in params]
+    # one row per boundary point of the record, its values in panel order
     boundary = np.array([[row["point"][p] for p in params]
                          for row in record["points"] if "boundary" == row["kind"]])
     sets = [(values[~held][:, columns], BROAD), (values[held][:, columns], HELD),

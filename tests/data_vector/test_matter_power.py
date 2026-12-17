@@ -1,4 +1,38 @@
-"""Matter-power models, baryon feedback and their numerical accuracy."""
+"""Check the matter-power models, baryonic feedback and their numerical accuracy.
+
+The classes and the function of this file, each documented next to it:
+
+  - TestBaryonAccuracyAdvisory (BF0-BF7): default against high accuracy
+    for each baryonic-feedback method, advisory;
+  - TestBaryonDrift and test_emul2_applies_external_baryon_suppression:
+    each feedback method against its frozen data vector, and the way the
+    likelihood applies a suppression table supplied by a theory block;
+  - TestEE2Modifications (tests 18-19): the Cocoa version of
+    EuclidEmulator2 (EE2) against the original code, and its
+    repeatability;
+  - TestHalofitVsEE2 (NL1, NL2): CAMB's HMCode2020 prescriptions
+    against the EE2 gravity-only reference.
+
+Why: the nonlinear matter power enters every prediction, so a change of
+a model, or of its numerical accuracy, must show up as a delta chi2. A
+failing check names the method or the cosmology and its delta chi2.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/lsst_y1/tests/data_vector/test_matter_power.py
+
+Started as a script, the file runs one of three modes instead:
+
+    --ee2-benchmark NEW_FOLDER [--dry-run] [--install]
+        compare the installed EE2 with the original code on the survey's
+        own inputs and time the boost call alone
+        (shared_test_units/ee2_benchmark.py); --dry-run checks the inputs
+        without building EE2, --install publishes the records;
+    --redraw-ee2 RESULT_FOLDER
+        redraw the EE2 figures from a saved benchmark;
+    --redraw TABLE_FOLDER
+        redraw the NL1/NL2 comparison from its saved tables, no model.
+"""
 
 import os
 
@@ -69,7 +103,14 @@ def test_emul2_applies_external_baryon_suppression():
     import cosmolike_lsst_y1_interface as ci
 
     class FixedSuppression(Theory):
-        """Supply known power ratios on the grid requested by the likelihood."""
+        """Supply known power ratios on the grid requested by the likelihood.
+
+        A minimal Cobaya theory block. Cobaya calls must_provide with what
+        the likelihood requests (here the z and k nodes of the table),
+        get_can_provide to learn what the block supplies, and calculate at
+        every new point. params declares the block's one input parameter,
+        feedback_factor, which Cobaya passes to calculate.
+        """
 
         params = {"feedback_factor": None}
 
@@ -88,10 +129,27 @@ def test_emul2_applies_external_baryon_suppression():
             want_derived=True,  # Cobaya derived-output request, unused here
             **params_values_dict,  # sampled feedback_factor used to construct the table
         ):
-            """Write the sampled factor's table into the Cobaya state."""
+            """Write the sampled factor's table into the Cobaya state.
+
+            Arguments:
+              state              = Cobaya's dictionary of results for this
+                                   point; the table goes into
+                                   state["baryon_suppression"].
+              want_derived       = Cobaya's request for derived parameters;
+                                   this block has none.
+              params_values_dict = the input parameters, collected by
+                                   ** into a dictionary; feedback_factor
+                                   sets the table.
+
+            Side effects:
+              state["baryon_suppression"] = {z node: ratio at the k nodes}.
+            """
             factor = params_values_dict["feedback_factor"]
             rows = {}
             k = self.grid["k"]
+            # factor 1 gives exactly one (no feedback); any other factor a
+            # ratio that varies with z and k, so a table read at the wrong
+            # node gives a wrong expected value below
             for z in self.grid["z"]:
                 if 1.0 == factor:
                     rows[z] = np.ones_like(k)
@@ -105,6 +163,7 @@ def test_emul2_applies_external_baryon_suppression():
     point = info.pop("sampler")["evaluate"]["override"]
     info.pop("output")
     info["likelihood"]["lsst_y1.cosmic_shear"]["external_baryon_suppression"] = True
+    # "external" lets Cobaya take the class itself instead of a module name
     info["theory"]["fixed_suppression"] = {"external": FixedSuppression}
     info["params"]["feedback_factor"] = {"prior": {"min": -0.5, "max": 1.5}}
     point["feedback_factor"] = 1.0
@@ -113,6 +172,10 @@ def test_emul2_applies_external_baryon_suppression():
         assert "camb" not in model.theory
         likelihood = model.likelihood["lsst_y1.cosmic_shear"]
         grid = likelihood.get_requirements()["baryon_suppression"]
+        # Any interior node serves. With the default grids of this yaml
+        # (accuracyboost 1, refinements 1) the node is z = 25/35 ~ 0.71 and
+        # log10(k Mpc) ~ -0.39, k ~ 0.41/Mpc: a mildly nonlinear scale
+        # inside the range cosmic shear probes.
         redshift = grid["z"][25]
         k_index = 987
         # Convert the requested node to CosmoLike's (c/H0)^-1 units.
@@ -210,6 +273,9 @@ TestHalofitVsEE2 = u.nonlinear_suite(
 )
 
 
+# __name__ is "__main__" only when this file runs directly as a
+# script; pytest imports the module instead, so this block stays
+# idle under pytest
 if "__main__" == __name__:
     if "--ee2-benchmark" in sys.argv[1:] or "--redraw-ee2" in sys.argv[1:]:
         from shared_test_units.ee2_benchmark import main

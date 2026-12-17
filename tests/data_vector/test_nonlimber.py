@@ -1,8 +1,48 @@
-"""Non-Limber clustering and galaxy–galaxy lensing predictions, tolerances and scale cuts."""
+"""Check the non-Limber clustering and galaxy-galaxy lensing predictions.
+
+Below a multipole cap (lmax_nonlimber), the clustering spectra C_l^gg
+and the galaxy-galaxy lensing spectra C_l^gs are computed without the
+Limber approximation, which fails at low l for kernels that overlap in
+redshift. The tests, each documented next to its class or function:
+
+  - TestNonLimberGG, TestNonLimberGGL: each Limber flag reaches the C
+    code and changes only its own block of the data vector;
+  - TestNonLimberLowrankGG: the FKEM and low-rank SVD clustering engines
+    agree at the frozen fiducial;
+  - TestNonLimberTolerance: the early-exit tolerance, the FKEM hand-off
+    and the noise they put into finite-difference derivatives;
+  - TestWggScaleCut: the UV-fraction scale cut of w(theta);
+  - test_focused_projection_tolerance,
+    test_svd_nonlinear_bias_white_noise_window and the test_bias_*
+    functions: the quadratic-bias engine study (nonlimber_bias.py);
+  - test_scan_*, test_limber_scan_decision, test_selected_settings_report:
+    the selection and record rules of the settings scans, on synthetic
+    numbers (no model).
+
+A failed class test means that a non-Limber setting does not reach the
+C code, changes the wrong block, leaves state behind, or moves the
+frozen chi2. A failed rule test means that a selection or record rule
+of the scans changed. Each message names the setting or the rule.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s ./projects/lsst_y1/tests/data_vector/test_nonlimber.py
+
+Started as a script with --bias-study STAGE, the file runs one stage of
+the quadratic-bias engine study instead (nonlimber_bias.py lists the
+stages and the MPI command); without --bias-study, unittest runs the
+test classes.
+"""
 
 import os
 import sys
 
+# The bias study with --mpi splits its points over MPI ranks with mpi4py.
+# COBAYA_NOMPI=1 makes Cobaya behave as if it ran in one process: each
+# rank builds and evaluates its own model, and Cobaya's own MPI handling
+# (meant for its samplers) never runs. Cobaya reads the variable when it
+# is imported, so it is set here, before any import that loads Cobaya.
+# sys.argv[1:] is the list of command-line arguments after the script.
 if "--bias-study" in sys.argv[1:] and "--mpi" in sys.argv[1:]:
     os.environ["COBAYA_NOMPI"] = "1"
 
@@ -101,21 +141,20 @@ TestNonLimberGGL = u.nonlimber_suite(
 # frozen early-exit tolerances.
 DCHI2_MEASURED = 0.0002357332
 
-# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
-# the class; assigning its return value to the usual module-level name
-# is what makes pytest collect it here, under the original test class names.
-# Both engines run at the same cap, so the distance measures the engine
-# alone: the SVD cap (nonlimber_lowrank_lmax) is set to the FKEM cap
-# (lmax_nonlimber) of the frozen 3x2pt configuration.
 def _frozen_fkem_cap():
     """Return lmax_nonlimber of the frozen 3x2pt configuration.
 
     The frozen yaml sets it when it differs from the class default;
     otherwise the class yaml (likelihood/combo_3x2pt.yaml) gives it.
+
+    Returns:
+      the FKEM multipole cap, an int.
     """
     from cobaya.yaml import yaml_load_file
 
     info = yaml_load_file(os.path.join(u.TESTS_DIR, "frozen", "EXAMPLE_EVALUATE2.yaml"))
+    # (block,) = ... unpacks a sequence of exactly one entry: it raises
+    # ValueError unless the frozen yaml holds exactly one likelihood
     (block,) = info["likelihood"].values()
     if block and "lmax_nonlimber" in block:
         return int(block["lmax_nonlimber"])
@@ -124,6 +163,12 @@ def _frozen_fkem_cap():
     return int(defaults["lmax_nonlimber"])
 
 
+# The shared factory (cosmolike_core/shared_test_units/suites.py) builds
+# the class; assigning its return value to the usual module-level name
+# is what makes pytest collect it here, under the original test class names.
+# Both engines run at the same cap, so the distance measures the engine
+# alone: the SVD cap (nonlimber_lowrank_lmax) is set to the FKEM cap
+# (lmax_nonlimber) of the frozen 3x2pt configuration.
 TestNonLimberLowrankGG = u.lowrank_gg_suite(
     u,
     name="TestNonLimberLowrankGG",
@@ -154,7 +199,21 @@ def _ordinary_nonlimber_inputs(
     example,  # path of the CPL benchmark relative to the project's tests folder
     tatt,  # this comparison uses nonlinear alignment
 ):
-    """Read the CPL 3x2pt fiducial at ordinary likelihood and CAMB settings."""
+    """Read the CPL 3x2pt fiducial at ordinary likelihood and CAMB settings.
+
+    The shared tolerance suite calls this function for the configuration
+    and the point it evaluates.
+
+    Arguments:
+      example = path of the CPL benchmark yaml, relative to the project's
+                tests folder.
+      tatt    = True asks for TATT intrinsic alignment; this comparison
+                runs with NLA only, so True fails the assertion below.
+
+    Returns:
+      (info, point): the Cobaya input dictionary without its sampler
+      block, and the {parameter: value} point of its evaluate override.
+    """
     from cobaya.yaml import yaml_load_file
 
     assert not tatt
@@ -331,6 +390,9 @@ def _settings_scan():
     is a run script); the environment is saved before the import and
     written back after it, so the other tests of this process keep their
     environment.
+
+    Returns:
+      the imported module nonlimber_settings_scan.
     """
     saved = dict(os.environ)
     try:
@@ -402,6 +464,9 @@ def _limber_scan():
     The module (and the settings scan it imports) sets OpenMP, BLAS and
     Cobaya variables when it loads; the environment is saved before the
     import and written back after it, as in _settings_scan.
+
+    Returns:
+      the imported module nonlimber_limber_scan.
     """
     saved = dict(os.environ)
     try:
@@ -413,7 +478,12 @@ def _limber_scan():
 
 
 def test_limber_scan_decision(tmp_path):
-    """One point at or above 0.2 keeps the non-Limber calculation; post bounds by MCMC."""
+    """One point at or above 0.2 keeps the non-Limber calculation; post bounds by MCMC.
+
+    Arguments:
+      tmp_path = a new empty folder for this test. pytest passes it
+                 because the argument has this name (a pytest fixture).
+    """
     import numpy as np
 
     limber = _limber_scan()
@@ -472,7 +542,11 @@ def test_limber_scan_decision(tmp_path):
 
 
 def test_selected_settings_report(tmp_path):
-    """Report mode writes no yaml; --from-report applies it or refuses an edited file."""
+    """Report mode writes no yaml; --from-report applies it or refuses an edited file.
+
+    Arguments:
+      tmp_path = a new empty folder for this test (pytest fixture).
+    """
     from apply_selected_settings import apply_report, apply_settings
 
     block = ("likelihood", "lsst_y1.combo_3x2pt")
@@ -551,7 +625,11 @@ def test_bias_compare_caps():
 
 
 def test_bias_cap_figures(tmp_path):
-    """Install publishes the per-cap figures; seeding never copies them."""
+    """Install publishes the per-cap figures; seeding never copies them.
+
+    Arguments:
+      tmp_path = a new empty folder for this test (pytest fixture).
+    """
     from shared_test_units.nonlimber_bias import STUDY_INSTALLED, install_study, seed_study
 
     published = tmp_path / "published"
@@ -571,6 +649,9 @@ def test_bias_cap_figures(tmp_path):
     assert ["fisher.npz"] == seeded
 
 
+# __name__ is "__main__" only when this file runs directly as a
+# script; pytest imports the module instead, so this block stays
+# idle under pytest
 if "__main__" == __name__:
     if "--bias-study" in sys.argv[1:]:
         from nonlimber_bias import main

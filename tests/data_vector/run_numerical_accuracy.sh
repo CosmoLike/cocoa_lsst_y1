@@ -187,6 +187,16 @@ if begin_stage 2 "selections"; then
   STEP_THREADS="${THREADS:?}"
 
   # the non-Limber MCMC setting on the 25 focused N-models points
+  #
+  # ${RECOMPUTE_OPTION} is unquoted on purpose, here and in every step
+  # below: it holds no word or one word (read_options in
+  # run_end_to_end.sh). Unquoted, an empty value adds no word to the
+  # command; quoted, it would add an empty word '' that argparse
+  # rejects ("unrecognized arguments"):
+  #   RECOMPUTE_OPTION=""                       -> ... --record FILE
+  #   RECOMPUTE_OPTION="--recompute-references" -> ... --record FILE
+  #                                                --recompute-references
+  #   "${RECOMPUTE_OPTION}", quoted, with ""    -> ... --record FILE ''
   run_step nonlimber_focused "${RANKS:?}" "${SCAN:?}" \
     --mpi \
     --bank focused \
@@ -343,6 +353,13 @@ if begin_stage 2 "selections"; then
   fi
 
   # the clustering windows of the study (Figure 17), at its fiducial
+  # --samples 513: the number of wavenumber cuts k_cut, spaced evenly in
+  # log k from 0.015 to 4 h/Mpc, np.geomspace(0.015, 4, 513); 513 is the
+  # default of nonlimber_bias.py, and 129 its minimum. Two neighbouring
+  # cuts differ by 1.1%:
+  #   k_cut = 0.0150, 0.0152, 0.0153, ..., 3.957, 4.000 h/Mpc
+  # Figure 17 plots the high-wavenumber (UV) fraction of the clustering
+  # signal at each cut.
   run_step bias_windows "${RANKS:?}" "${NONLIMBER:?}" \
     --bias-study windows \
     --mpi \
@@ -423,6 +440,16 @@ if begin_stage 2 "selections"; then
     --output "${RUN_FIGURES_DIR:?}" || warning "TEST FAILED: grid_plot"
 
   # The working copies now hold every MCMC default this stage selects.
+  #
+  # run_joint_refinement.sh (in shared_test_units/ of cosmolike_core,
+  # shared by the projects) adds one step, nonlimber_joint: the joint
+  # refinement of the non-Limber cap and the integration level (README
+  # section "The joint refinement"), on these final settings. source
+  # runs it in this shell, so it uses run_step, PROGRESS and the other
+  # names of run_end_to_end.sh. When the step finished in an earlier
+  # attempt, it first checks the saved record against these settings:
+  #   record matches -> "nonlimber_joint 1" stays; run_step skips the step
+  #   record differs -> it appends "nonlimber_joint 0"; the step runs again
   source "${CORE_DIR:?}/shared_test_units/run_joint_refinement.sh" || return 1
 
 fi

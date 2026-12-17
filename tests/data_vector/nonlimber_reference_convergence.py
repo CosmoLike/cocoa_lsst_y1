@@ -190,6 +190,10 @@ def select_rows(
     A tie goes to the earlier row: the sort key is (-value, row), so equal
     values keep the archive order.
 
+    Arguments:
+      values = float array (n_points,), the record's delta chi2 per point.
+      count  = number of rows to select, at most n_points.
+
     Returns:
       list of int, count rows of the archive.
     """
@@ -236,6 +240,13 @@ def check_cells(
     with exit(1) otherwise. Checking in Python first gives an error
     message instead of a dead MPI process.
 
+    Arguments:
+      cells          = list of (cap, boost) tuples.
+      table_lmax     = the likelihood's lmax (Ntable.LMAX), the largest
+                       allowed cap.
+      accuracy_boost = the likelihood's accuracyboost, which multiplies the
+                       boost in the radial-grid factor.
+
     Raises:
       ValueError naming the cell, the value and the allowed range.
     """
@@ -264,6 +275,13 @@ def apply_cell(
 
     The boost and the cap setters both draw a new table nonce, so every
     cosmolike table rebuilds at the next data-vector request.
+
+    Arguments:
+      ci   = the project's compiled interface.
+      cell = (cap, boost): lmax_nonlimber and nonlimber_accuracyboost.
+
+    Returns:
+      nothing; cosmolike's global non-Limber settings change.
     """
     ci.init_nonlimber_tolerance(
         gg_tol=0.0,
@@ -277,7 +295,16 @@ def apply_production(
     ci,  # the project's compiled interface
     production,  # {"cap", "boost", "gg_tol", "gs_tol"} of the likelihood
 ):
-    """Send the likelihood's own cap, boost and tolerances back to cosmolike."""
+    """Send the likelihood's own cap, boost and tolerances back to cosmolike.
+
+    Arguments:
+      ci         = the project's compiled interface.
+      production = dict with "cap", "boost", "gg_tol" and "gs_tol", the
+                   likelihood's own values.
+
+    Returns:
+      nothing; cosmolike's global non-Limber settings change.
+    """
     ci.init_nonlimber_tolerance(
         gg_tol=production["gg_tol"],
         gs_tol=production["gs_tol"],
@@ -292,6 +319,12 @@ def vector_at(
     cell,  # (cap, boost)
 ):
     """Set one cell and return the data vector of the loaded cosmology.
+
+    Arguments:
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
+      cell        = (cap, boost).
 
     Returns:
       float64 array (n_data,), masked entries 0.
@@ -318,6 +351,10 @@ def check_tolerances(
     The cells must differ only in cap and radial grid, so the tolerances
     in use must be 0 (the exit off) at every cell.
 
+    Arguments:
+      ci    = the project's compiled interface.
+      cells = list of (cap, boost) tuples.
+
     Returns:
       the record line of the check.
 
@@ -343,6 +380,11 @@ def check_leftover_state(
     read_vector,  # zero-argument function returning the masked theory vector
 ):
     """Evaluate the smallest cell, then the corner, then the smallest again.
+
+    Arguments:
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
 
     Returns:
       the record line of the check.
@@ -393,8 +435,17 @@ def check_applied(
 ):
     """Check the OpenMP team and the N_eff CAMB applied; add N_eff to the record.
 
+    Arguments:
+      model        = the Cobaya model, after one evaluation (CAMB has run).
+      ci           = the project's compiled interface.
+      threads      = the requested OpenMP threads (OMP_NUM_THREADS).
+      camb_physics = dict of the checked CAMB settings of the record.
+
     Raises:
       AssertionError when either differs from the requested value.
+
+    Side effects:
+      adds the key "N_eff applied" to camb_physics.
     """
     # CDLL opens the library already loaded, so this is the OpenMP team
     # in use
@@ -424,6 +475,23 @@ def scan_point(
     stored,  # {cell: stored vector of this point} for the stored cells
 ):
     """Evaluate one point with Cobaya once, then every cell without CAMB.
+
+    Arguments:
+      model       = the Cobaya model of the example.
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
+
+      point       = dict {sampled parameter name: value}.
+      cells       = list of (cap, boost), the evaluation order.
+      production  = dict with "cap", "boost", "gg_tol" and "gs_tol", the
+                    likelihood's own values.
+      stored      = {cell: vector of this point} for the cells read from
+                    the reference store; these cells are not computed.
+
+      threads     = OpenMP threads of the timed calls.
+      first       = True at the first point of this process: run the A/B/A
+                    check.
 
     Returns:
       (vectors, seconds, abba): {cell: float64 (n_data,)}; {cell: time of
@@ -491,7 +559,15 @@ def delta_chi2(
     second,  # float64 (n_data,)
     precision,  # (n_data, n_data) masked inverse covariance
 ):
-    """Return (first - second)^T C^-1 (first - second)."""
+    """Return (first - second)^T C^-1 (first - second).
+
+    Arguments:
+      first, second = float64 data vectors (n_data,).
+      precision     = (n_data, n_data) masked inverse covariance C^-1.
+
+    Returns:
+      float, the delta chi2 of the two vectors.
+    """
     difference = first - second
     return float(difference @ precision @ difference)
 
@@ -508,6 +584,17 @@ def reference_key(
     likelihood block (every class default filled) with the cell's cap and
     boost and both tolerances 0, the CAMB extra_args, the selected points
     and the physics digest.
+
+    Arguments:
+      store  = the reference-store context of reference_store.open_store.
+      inputs = the return value of scan.load_scan_inputs.
+      points = list of the selected points ({name: value}), in evaluation
+               order.
+      cell   = (cap, boost) of the stored cell.
+
+    Returns:
+      the store key of reference_store.reference_key (a dict; its
+      "reason" says whether a stored entry matches).
     """
     from copy import deepcopy
     from cobaya.input import update_info
@@ -544,6 +631,12 @@ def score_column(
     precision,  # (n_data, n_data) masked inverse covariance
 ):
     """Return delta chi2 (first, second) at every selected point.
+
+    Arguments:
+      results   = {point position: ({cell: vector}, {cell: seconds})}.
+      first     = (cap, boost) of the first cell.
+      second    = (cap, boost) of the second cell.
+      precision = (n_data, n_data) masked inverse covariance C^-1.
 
     Returns:
       float64 array (n_selected,), in the order of the selected rows.
@@ -589,7 +682,20 @@ def write_record(
     footer,  # list of lines after the tables
     record,  # path of the record
 ):
-    """Print the two tables and write the record (the file is rewritten)."""
+    """Print the two tables and write the record (the file is rewritten).
+
+    Arguments:
+      header      = list of header lines; each is written after "# ".
+      rows        = the selected archive rows, the order of the value
+                    columns.
+      corner_rows = list of (cell, (n_selected,) delta chi2 against the
+                    corner).
+      step_rows   = list of (axis, fixed value, step, (n_selected,) delta
+                    chi2), one per step along the cap or the boost axis.
+      footer      = list of lines after the tables; each is written after
+                    "# ".
+      record      = path of the record.
+    """
     row_titles = []
     for row in rows:
         row_titles.append(f"row {row}")
@@ -630,8 +736,30 @@ def summarize(
 ):
     """Score the cells, store the largest-cap cells and write the record (rank 0).
 
+    Arguments:
+      gathered           = list with one (results, failure, A/B/A line,
+                           CAMB settings) per process; failure = None or
+                           the error text of the process.
+      inputs             = the return value of scan.load_scan_inputs.
+      selection          = dict with "rows", "values", "record" and
+                           "record_sha256" of the point rule.
+      cells              = list of the evaluated (cap, boost) cells.
+      settings_reference = (cap, boost) of the settings-scan reference.
+      precision          = (n_data, n_data) masked inverse covariance C^-1.
+
+      store_use          = (store, keys, stored): the store context, the
+                           store key and the stored entry (or None) of
+                           each stored cell.
+      context            = dict of the header facts: camb_physics,
+                           recorded, tolerance_line, cap_line, space,
+                           threads, size and record.
+
     Raises:
       RuntimeError when a process failed or a point has no result.
+
+    Side effects:
+      saves the stored cells this run computed into the reference store;
+      writes and prints the record; prints the times.
     """
     from shared_test_units import reference_store
 
@@ -845,6 +973,27 @@ def dry_run(
     cells (each accepted by the setters, each vector finite), one timed
     pass, then the likelihood's settings restored and compared with the
     Cobaya vector bit for bit. Nothing is written.
+
+    Arguments:
+      model        = the Cobaya model of the example.
+      ci           = the project's compiled interface.
+      read_vector  = zero-argument function returning the masked theory
+                     vector.
+
+      point        = dict {sampled parameter name: value}, the first
+                     selected point.
+      cells        = list of the evaluated (cap, boost) cells.
+      production   = dict with "cap", "boost", "gg_tol" and "gs_tol", the
+                     likelihood's own values.
+
+      threads      = OpenMP threads.
+      camb_physics = dict of the checked CAMB settings; check_applied adds
+                     "N_eff applied".
+      n_selected   = number of selected points, for the run-time estimate.
+
+    Raises:
+      AssertionError from the checks, or when the restored settings do not
+      give back the Cobaya vector bit for bit.
     """
     start = time.perf_counter()
     apply_production(
@@ -1015,6 +1164,8 @@ def main():
             print(f"reference store, {cell_text(cell)}: {keys[cell]['reason']}",
                   flush=True)
     if communicator is not None:
+        # bcast sends rank 0's dict to every process; on the other ranks it
+        # replaces their own dict, which holds None for every cell
         stored = communicator.bcast(stored, root=0)
 
     # Step 3: the model, the settings every cell shares and the checks.
@@ -1106,7 +1257,9 @@ def main():
             )
             return 0
 
-        # Step 4: this process's points: rank, rank + size, ...
+        # Step 4: this process's points: rank, rank + size, ... Every MPI
+        # process runs this same code; the stride hands each point to
+        # exactly one process.
         try:
             for index in range(rank, len(points), size):
                 start = time.perf_counter()
@@ -1148,7 +1301,9 @@ def main():
             traceback.print_exc()
             failure = f"rank {rank}: {type(error).__name__}: {error}"
 
-    # Step 5: rank 0 scores and writes the record.
+    # Step 5: rank 0 scores and writes the record. gather is a collective
+    # call: every process sends its tuple, rank 0 receives the list of all
+    # of them (in rank order) and the others receive None.
     gathered = [(local, failure, abba_line, camb_physics)]
     if communicator is not None:
         gathered = communicator.gather(gathered[0], root=0)
