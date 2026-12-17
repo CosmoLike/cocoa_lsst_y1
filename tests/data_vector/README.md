@@ -374,22 +374,15 @@ source projects/lsst_y1/tests/data_vector/run_end_to_end.sh
 It makes the run folder, runs the first checks, then sources four part
 scripts that hold only their own steps:
 
-- [run_numerical_accuracy.sh](run_numerical_accuracy.sh): the numerical accuracy checks in ΛCDM and w0waCDM;
+- [run_numerical_accuracy.sh](run_numerical_accuracy.sh): the numerical accuracy checks in ΛCDM and w0waCDM. Among its steps are the joint refinement of `lmax_nonlimber` and the integration level (`nonlimber_joint_refinement.py`), the radial grid density scan (`nonlimber_boost_scan.py`) and the score of the w0waCDM columns of Table 1 (`score_w0wa_table1_post.py`); each can also run by hand with the commands of its section;
 - [run_frozen_regression.sh](run_frozen_regression.sh): the frozen-snapshot regression and the likelihood figures;
 - [run_hybrid_emulator.sh](run_hybrid_emulator.sh): the hybrid-emulator test;
 - [run_fom_convergence.sh](run_fom_convergence.sh): the FoM convergence screens (only with `--with-fisher`).
 
 [check_end_to_end.sh](check_end_to_end.sh) checks the scripts and saved inputs, and [publish_run.sh](publish_run.sh) copies the records of
-a finished run into `tests/`. The end-to-end script also runs these scripts, which a user can run by hand with the
-commands of their sections:
+a finished run into `tests/`.
 
-- `nonlimber_joint_refinement.py`, the joint refinement of `lmax_nonlimber` and
-  the integration level;
-- `nonlimber_boost_scan.py`, the radial grid density scan;
-- `score_w0wa_table1_post.py`, the score of the w0waCDM columns of
-  Table 1 (its commands are at the top of the script).
-
-The script also draws the figures of the test points, the photo-z
+The end-to-end script also draws the figures of the test points, the photo-z
 conventions, the scale-cut responses and the HMCode2020, EE2 and FAST-PT
 comparisons.
 
