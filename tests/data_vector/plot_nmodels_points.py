@@ -56,7 +56,7 @@ matplotlib.rcParams['savefig.format'] = 'pdf'
 # The prior box and its caps, read the way Figure 1 reads them, and
 # Figure 1's sigma8 shading.
 from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
-from sigma8_eisenstein_hu import SIGMA8_WINDOW
+from plot_test_points import SIGMA8_WINDOW
 # tests_input: a saved input under tests/, the copy of a run of
 # run_end_to_end.sh first (COCOA_TEST_RUN set)
 from plot_test_points import tests_input

@@ -36,7 +36,9 @@ from getdist.gaussian_mixtures import GaussianND
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-from sigma8_eisenstein_hu import SIGMA8_WINDOW
+# The sigma8 range every broad point was drawn in (CAMB sigma8), the same
+# window as SIGMA8_WINDOW in tests/cocoa_test_utils.py; the legend states it.
+SIGMA8_WINDOW = (0.6, 1.0)
 
 # Figure style of the whole notebook: the shared plotting functions never change
 # rcParams, so these lines set every font, tick and grid default.
