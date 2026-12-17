@@ -504,6 +504,7 @@ tables of the quadratic-bias study name by role, one row per value.
 | example's cap | `225` |
 | stability cap of the settings scan | `600` |
 | reference cap of the settings scan | `800` |
+| example's value of `nonlimber_accuracyboost` | `1` |
 | `integration_accuracy` of the Fisher stage | `4` |
 | CAMB settings of the Fisher stage | those of the example |
 
@@ -1563,7 +1564,7 @@ previous row, over the three targets.
 
 | CosmoLike `accuracyboost` | Integration level | CAMB | Matter power up to (Mpc⁻¹) | Shear, largest FoM change | 3×2pt, largest FoM change |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 1.05/10 | 10 | — | — |
+| 1 | 0 | 1.05/10 | 10 | – | – |
 | **2** | **4** | **2/50** | **10** | **8.8×10⁻³%** | **0.045%** |
 | 3 | 5 | 3/75 | 15 | 3.2×10⁻³% | 3.6×10⁻³% |
 | 4 | 6 | 4/100 | 20 | 4.6×10⁻⁴% | 2.1×10⁻⁴% |
