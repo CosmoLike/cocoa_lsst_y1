@@ -52,8 +52,8 @@ def label(name):
     if name.endswith("+ raised other controls"):
         return "postprocessing integration setting + every other setting raised"
     # the postprocessing integration setting alone, named by its level and
-    # factors or by its shear factor
-    if name.startswith("native L0") and "+" not in name:
+    # factors ("native L<level>(<ss>,<gs>,<gg>)") or by its shear factor
+    if name.startswith("native L") and "+" not in name:
         return "postprocessing integration setting"
     if "likelihood.integration_accuracy_ss=4" == name:
         return "postprocessing integration setting"
