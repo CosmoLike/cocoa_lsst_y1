@@ -108,66 +108,6 @@ section [The shared data-vector checks](https://github.com/CosmoLike/cocoa-cosmo
 Throughout this guide, the word "native" refers to the CosmoLike C
 library, as opposed to CAMB and the Python wrappers.
 
-## How the priors shape the focused points <a name="focused_covariance"></a>
-
-A prior affects both the **shape of the region** and **which points we keep**.
-For example, the shear data alone allow a change in $`H_0`$ to compensate
-for changes in $`n_s`$ and $`A_s`$. A limit on $`n_s`$ then restricts
-$`H_0`$ as well. Rejecting a point outside the priors leaves the original
-Fisher ellipse unchanged. To find the ellipse within the priors, we
-estimate the covariance of all the allowed parameters together.
-
-**How the weights undo a narrower proposal.** Let $`x=\theta-\theta_0`$
-be the displacement from the fiducial point. The joint Fisher matrix
-$`F`$ includes the curvature of the Gaussian priors once. When a
-marginal standard deviation exceeds the width of a flat prior, most
-draws along that coordinate can miss the allowed range. For integration
-we draw from a narrower Gaussian with precision $`G=F+D`$. The diagonal
-matrix $`D`$ adds precision only along those coordinates.
-
-For a positive definite $`F`$, the weight inside the prior limits is the
-ratio of the original Gaussian density to the proposal density,
-
-```math
-w(x) = \frac{p_F(x)}{q_G(x)}
-     = \sqrt{\frac{\det F}{\det G}}\,
-       \exp\!\left(\frac{1}{2}x^{\mathrm T}D x\right).
-```
-
-The **positive sign** cancels the extra factor
-$`\exp(-x^{\mathrm T}D x/2)`$ in the proposal. A point half as frequent
-relative to the center receives twice the center's weight. The determinant
-factor is common to all points and cancels when we normalize the weights.
-Points outside the allowed region keep zero weight.
-
-With $`a_i=w_i/\sum_j w_j`$, we compute the mean displacement and covariance,
-
-```math
-\bar x = \sum_i a_i x_i, \qquad
-C_{\rm b} = \sum_i a_i (x_i-\bar x)(x_i-\bar x)^{\mathrm T}.
-```
-
-The [shear integration](../fisher_reference/mcmc_w0wa/shear/fisher/certified_accuracy/sampling_definition.txt)
-uses two independently scrambled Sobol sequences of $`2^{18}`$ points each.
-The [checks](../fisher_reference/mcmc_w0wa/shear/fisher/certified_accuracy/sampling_checks.txt)
-compare their effective sample sizes, means, widths and normalization.
-This calculation reuses the saved derivatives. It requires no additional
-CAMB predictions.
-
-**How we choose the 25 points.** We draw a Gaussian centered at the
-fiducial $`\theta_0`$ with covariance $`C_{\rm b}`$ and check the priors
-again. The covariance sets the scale, while the fiducial stays fixed.
-We keep 13 points inside the joint 68% region and 12 between 68% and
-95%. These are the chi-squared cuts on $`x^{\mathrm T}C_{\rm b}^{-1}x`$
-with one degree of freedom per varying parameter. They describe the
-Gaussian approximation. The quadratic-bias study includes each free
-$`b_2`$ in that same matrix. Broad points come separately from the priors.
-
-The [shear record](../fisher_reference/mcmc_w0wa/shear/bank_provenance.json)
-shows how 56 proposals supplied 25 focused points. A saved table made
-with the raw Fisher precision retains its original distance
-$`x^{\mathrm T}F x`$ on replay.
-
 ## Test input and output <a name="test_io"></a>
 
 The tests do not read the example yamls at the project root, as users often modify them. 
@@ -4216,6 +4156,66 @@ python projects/lsst_y1/tests/data_vector/test_matter_power.py --redraw-ee2 /tmp
 [Shear vectors and precision](figures/ee2_modifications/ee2_predictions.npz)
 
 # Appendix <a name="appendix"></a>
+
+## How the priors shape the focused points <a name="focused_covariance"></a>
+
+A prior affects both the **shape of the region** and **which points we keep**.
+For example, the shear data alone allow a change in $`H_0`$ to compensate
+for changes in $`n_s`$ and $`A_s`$. A limit on $`n_s`$ then restricts
+$`H_0`$ as well. Rejecting a point outside the priors leaves the original
+Fisher ellipse unchanged. To find the ellipse within the priors, we
+estimate the covariance of all the allowed parameters together.
+
+**How the weights undo a narrower proposal.** Let $`x=\theta-\theta_0`$
+be the displacement from the fiducial point. The joint Fisher matrix
+$`F`$ includes the curvature of the Gaussian priors once. When a
+marginal standard deviation exceeds the width of a flat prior, most
+draws along that coordinate can miss the allowed range. For integration
+we draw from a narrower Gaussian with precision $`G=F+D`$. The diagonal
+matrix $`D`$ adds precision only along those coordinates.
+
+For a positive definite $`F`$, the weight inside the prior limits is the
+ratio of the original Gaussian density to the proposal density,
+
+```math
+w(x) = \frac{p_F(x)}{q_G(x)}
+     = \sqrt{\frac{\det F}{\det G}}\,
+       \exp\!\left(\frac{1}{2}x^{\mathrm T}D x\right).
+```
+
+The **positive sign** cancels the extra factor
+$`\exp(-x^{\mathrm T}D x/2)`$ in the proposal. A point half as frequent
+relative to the center receives twice the center's weight. The determinant
+factor is common to all points and cancels when we normalize the weights.
+Points outside the allowed region keep zero weight.
+
+With $`a_i=w_i/\sum_j w_j`$, we compute the mean displacement and covariance,
+
+```math
+\bar x = \sum_i a_i x_i, \qquad
+C_{\rm b} = \sum_i a_i (x_i-\bar x)(x_i-\bar x)^{\mathrm T}.
+```
+
+The [shear integration](../fisher_reference/mcmc_w0wa/shear/fisher/certified_accuracy/sampling_definition.txt)
+uses two independently scrambled Sobol sequences of $`2^{18}`$ points each.
+The [checks](../fisher_reference/mcmc_w0wa/shear/fisher/certified_accuracy/sampling_checks.txt)
+compare their effective sample sizes, means, widths and normalization.
+This calculation reuses the saved derivatives. It requires no additional
+CAMB predictions.
+
+**How we choose the 25 points.** We draw a Gaussian centered at the
+fiducial $`\theta_0`$ with covariance $`C_{\rm b}`$ and check the priors
+again. The covariance sets the scale, while the fiducial stays fixed.
+We keep 13 points inside the joint 68% region and 12 between 68% and
+95%. These are the chi-squared cuts on $`x^{\mathrm T}C_{\rm b}^{-1}x`$
+with one degree of freedom per varying parameter. They describe the
+Gaussian approximation. The quadratic-bias study includes each free
+$`b_2`$ in that same matrix. Broad points come separately from the priors.
+
+The [shear record](../fisher_reference/mcmc_w0wa/shear/bank_provenance.json)
+shows how 56 proposals supplied 25 focused points. A saved table made
+with the raw Fisher precision retains its original distance
+$`x^{\mathrm T}F x`$ on replay.
 
 ## :interrobang: FAQ: What does each file do? <a name="test_files"></a>
 
