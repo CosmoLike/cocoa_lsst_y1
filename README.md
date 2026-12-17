@@ -37,8 +37,7 @@
 10. [Appendix](#appendix)
     1. [FAQ: Which accuracy settings are available?](#accuracy)
     2. [FAQ: Which accuracy settings should I choose?](#accuracy_choice)
-        1. [Why the error grows away from the fiducial](#accuracy_error_growth)
-        2. [Prior cuts in the examples](#accuracy_prior_cuts)
+        1. [Prior cuts in the examples](#accuracy_prior_cuts)
     3. [FAQ: Which priors does EuclidEmulator2 need?](#ee2_priors)
 
 # Reading path through the examples <a name="reading_path"></a>
@@ -79,7 +78,7 @@ flowchart TB
 # Running Cosmolike projects (Basic instructions) <a name="running_cosmolike_projects"></a>
 
 The notes below repeat the project instructions of the
-[main Cocoa README](https://github.com/CosmoLike/cocoa).
+main Cocoa README.
 
 > [!Note]
 > `setup_cocoa.sh` and `compile_cocoa.sh` install and compile the cosmolike projects selected in `set_installation_options.sh`. A commented `IGNORE_COSMOLIKE_*_CODE` key enables a project; an active key skips it. The defaults enable LSST Y1, DES 3PCF, DES × Planck, Roman real, DES Y6 and LSST Y1 × DESI.
@@ -300,7 +299,7 @@ current folder is `cocoa/Cocoa/`.
 
 > [!TIP]
 > If one of these keys was active when `setup_cocoa.sh` ran, see the Cocoa
-> [FAQ: How can users compile a single external module (not involving Cosmolike)?](https://github.com/CosmoLike/cocoa#appendix_compile_separately)
+> main README, FAQ "How can users compile a single external module (not involving Cosmolike)?"
 
 **Step :two:**: activate the private Python environment by sourcing the script `start_cocoa.sh`.
 
@@ -505,7 +504,7 @@ LSST Y1 cosmic shear (`EXAMPLE_EMUL_NAUTILUS1.py`):
           --nlive 3072 --neff 15000 \
           --flive 0.01 --nnetworks 5
 
-The Colab example [Test Nautilus](https://github.com/CosmoLike/CoCoAGoogleColabExamples/blob/main/Cocoa_Example_(LSSTY1)_Test_Nautilus.ipynb) shows how stable Nautilus results are as a function of `nlive`.
+The Colab example "Test Nautilus" (`Cocoa_Example_(LSSTY1)_Test_Nautilus.ipynb` in the CoCoAGoogleColabExamples repository) shows how stable Nautilus results are as a function of `nlive`.
 
 Set `--maxfeval` to limit likelihood evaluations in a bounded run.
 Nautilus saves the checkpoint at `chains/outroot_checkpoint.hdf5`.
@@ -626,8 +625,8 @@ If `--maxfeval` is too small for convergence, the chain stays in the checkpoint 
 The scripts `scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL.py` and
 `scripts/EXAMPLE_PLOT_COMPARE_CHAINS_EMUL2.py` make Figures 1 and 2.
 
-The Google Colab notebooks [Example Sampler Comparison (LSST-Y1 only)](https://github.com/CosmoLike/CoCoAGoogleColabExamples/blob/main/Cocoa_Example_(LSSTY1).ipynb) and
-[Example Sampler Comparison (LSST+Others)](https://github.com/CosmoLike/CoCoAGoogleColabExamples/blob/main/Cocoa_Example_(LSSTY1)_Sampler_Comparison_2.ipynb) can also reconstruct versions of Figures 1 and 2.
+The Google Colab notebooks "Example Sampler Comparison (LSST-Y1 only)" (`Cocoa_Example_(LSSTY1).ipynb` in the CoCoAGoogleColabExamples repository) and
+"Example Sampler Comparison (LSST+Others)" (`Cocoa_Example_(LSSTY1)_Sampler_Comparison_2.ipynb` in the CoCoAGoogleColabExamples repository) can also reconstruct versions of Figures 1 and 2.
 
 <p align="center">
 <img width="750" height="750" alt="project_lsst_plot_sampler_comparison_1" src="https://github.com/user-attachments/assets/ffc72bb0-1843-4a55-9a69-ca4c7d6b34c2" />
@@ -831,7 +830,7 @@ for task 2. Each task uses its matching EMUL covariance and text minimum.
 The scripts `scripts/EXAMPLE_PLOT_PROFILE1.py` and `scripts/EXAMPLE_PLOT_PROFILE2.py`
 make Figures 5 and 6.
 
-The Google Colab [Profile Likelihood (LSST-Y1 only)](https://github.com/CosmoLike/CoCoAGoogleColabExamples/blob/main/Cocoa_Example_(LSST_Y1)_Profile_Likelihoods.ipynb) can reconstruct a version of Figure 5.
+The Google Colab "Profile Likelihood (LSST-Y1 only)" (`Cocoa_Example_(LSST_Y1)_Profile_Likelihoods.ipynb` in the CoCoAGoogleColabExamples repository) can reconstruct a version of Figure 5.
 
 <p align="center">
 <img width="1156" height="858" alt="example_lssty1_profile1" src="https://github.com/user-attachments/assets/11f0f0dd-23e6-4875-bd8e-afbb11ac4e48" />
@@ -864,7 +863,7 @@ intrinsic-alignment contributions. Changing n(z) or nuisance parameters does
 not require retraining a survey data-vector network.
 
 The shared theory networks live in `external_modules/data/emultrf`. Install
-them through the [main Cocoa emulator recipe](https://github.com/CosmoLike/cocoa#cobaya_base_code_examples_emul2).
+them through the main Cocoa emulator recipe (Cocoa's main README, section "Running Hybrid Cosmolike-ML emulators").
 These networks assume **mnu = 0.06 eV**; do not sample neutrino mass. Their
 cold-matter power approximation is not a calibrated massive-neutrino halo
 model. Check their training range before widening cosmological priors.
@@ -1201,7 +1200,7 @@ saved minimum and its proposal covariance must match the same MCMC model.
 
 ### Emulator design and optional approximations <a name="emul2_design"></a>
 
-The [emulator_code](https://github.com/SBU-COSMOLIKE/emulators_code) repository will document the design of the matter power spectrum emulators.
+The emulators_code repository will document the design of the matter power spectrum emulators.
 
 Neural networks generalize the *syren-new* formula for the linear power spectrum (Eq. 6 of [arXiv:2410.14623](https://arxiv.org/abs/2410.14623); w0waCDM with a fixed neutrino mass of $`0.06`$ eV) to other models, extended ranges, or higher precision. Similar networks generalize the *syren-Halofit* ΛCDM nonlinear boost fit (Eq. 11 of [arXiv:2402.17492](https://arxiv.org/abs/2402.17492)).
 
@@ -1389,134 +1388,55 @@ CLI, exploratory notebooks, accuracy settings and output files.
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy"></a>
 
-Data-vector options belong to the selected `likelihood` block. Covariance
-options belong to the evaluate YAML's `covariance` block. They use separate
-names and settings; changing one does not refine the other.
+The Cosmolike Core README explains every data-vector accuracy setting,
+in its FAQ "Which accuracy settings are available?". In this project they are in
+the likelihood YAMLs ([`likelihood/combo_3x2pt.yaml`](likelihood/combo_3x2pt.yaml)
+and the others), each with a comment. The `likelihood` block of an
+example YAML overrides them.
 
-**Table 4.** Data-vector accuracy settings.
-
-| Data-vector setting | What it changes |
-|---|---|
-| `accuracyboost` | Overall interpolation-table resolution. |
-| `integration_accuracy` | Quadrature resolution; levels 5/6/7 allow 2048/4096/8192 points per Limber panel. Refine independently of interpolation. |
-| `internal_accuracyboost` | C-FAST-PT convolution grid. |
-| `nonlimber_accuracyboost` | Non-Limber distance sampling. |
-| `pk_z_refinement` | Nested redshift refinement of matter-power inputs. |
-| `lmax` | Real-space angular-transform cutoff, where a real-space transform is used. |
-| `kmax_boltzmann` | Requested Boltzmann power range; coordinate it with the theory settings. |
-
-`adopt_limber_gg` and `adopt_limber_gs` choose a projection approximation.
-`photoz_interpolation_type` chooses how n(z) is interpolated, while
-`photoz_zmid_convention` describes the input coordinates. These are modeling
-or input-convention choices, not interchangeable accuracy boosts.
-
-`photoz_histogram_akima: 0` keeps the midpoint n(z) reconstruction; `1` selects
-histogram preparation followed by Akima interpolation for the source and lens samples.
-`photoz_histogram_akima_factor` chooses 3 (default), 5 or 7 preparation cells per
-uniform input bin. An accuracy boost never changes the selected factor. See the
-[reconstruction comparisons and area plots](tests/README.md#optional_studies).
-
-The default data-vector power grid has 1,500 wavenumbers at boost 1.
-Covariance alone uses `power_accuracyboost: 8` to prepare 11,993 nodes by
-natural cubic interpolation before C linear lookup. Its `accuracy_boost`
-refines tables and cutoffs; its `integration_accuracy` independently selects
-quadrature levels 0–7. See the complete [covariance accuracy table](covariance/README.md#accuracy-settings).
-
-CAMB's `theory.camb.extra_args.AccuracyBoost` controls CAMB, not CosmoLike.
-Check interpolation, quadrature, input-power sampling and transform cutoffs
-separately at fixed cosmology and measurement bins. Narrow n(z) overlaps
-particularly require a quadrature check; increasing `accuracyboost` alone
-is not that check.
-
-The [data-vector test guide](tests/data_vector/README.md)
-and [covariance test guide](tests/covariance/README.md) state what each set of tests
-actually verifies. A passing regression or a larger boost is not a general
-claim of survey or Fisher convergence.
+- **Covariance.** The `covariance` block of the evaluate YAML holds
+  separate settings, listed in the [covariance accuracy table](covariance/README.md#accuracy-settings).
+  A data-vector setting does not refine the covariance.
+- **CAMB.** `AccuracyBoost`, `k_per_logint` and `kmax` in the theory
+  block refine CAMB, not CosmoLike.
+- **n(z) reconstruction.** `photoz_histogram_akima` and
+  `photoz_histogram_akima_factor` choose the reconstruction; they are not
+  accuracy settings. The [reconstruction comparisons](tests/README.md#optional_studies)
+  show their effect.
 
 ## FAQ: Which accuracy settings should I choose? <a name="accuracy_choice"></a>
 
-For sampling, evaluate, minimization, Nautilus and profiles, use native
-`integration_accuracy: 0` and unit shear, galaxy–galaxy lensing and
-clustering multipliers. The 3×2pt galaxy projections use
-`lmax_nonlimber: 225`, the early-exit tolerances `0.001` (clustering)
-and `0.0002` (galaxy–galaxy lensing), and `kmax_boltzmann: 5`. The w0wa examples use the same settings: the
-[focused w0wa comparison](tests/data_vector/README.md#lcdm_w0wa_accuracy)
-finds no stricter setting whose median $`\Delta\chi^2`$ drops by at
-least 0.1 at a small added cost (golden rule 1).
+The examples already use the recommended settings. The tests select
+them, and each use takes its values from one table:
 
-The accuracy tests measure the prediction distance
-$`\Delta\chi^2 = (m_{\rm test}-m_{\rm ref})^{\rm T} C^{-1}
-(m_{\rm test}-m_{\rm ref})`$, where the two vectors use the same
-cosmology, nuisance parameters, mask and covariance $`C`$. The target is
-$`\Delta\chi^2 < 0.2`$. The figures and saved results of the tests describe the tested
-region; a finite set of points does not establish a bound everywhere in
-the prior.
+- **Sampling** (MCMC, Nautilus, minimization, profiles and evaluate): the
+  MCMC columns of [Table 1 of the data-vector test guide](tests/data_vector/README.md#recommended_settings).
+  The likelihood YAMLs, with the examples' `likelihood`-block overrides,
+  hold these values.
+- **Importance sampling of a finished chain:** the ΛCDM or w0waCDM
+  postprocessing columns of the same table.
+- **Fisher derivatives:** the Fisher column of
+  [Table 23 of the data-vector test guide](tests/data_vector/README.md#fom-convergence),
+  with both non-Limber early exits off.
+- **Covariance:** [Tables 3, 4 and 6 of the covariance test guide](tests/covariance/README.md#convergence)
+  show how much the forecast changes when the covariance uses more
+  accurate settings, and Table 5 whether the same data would pass a
+  goodness-of-fit check.
 
-The tests use two kinds of parameter draws. Focused draws come from a Fisher
-approximation of the posterior around the fiducial point. Broad-prior draws
-come from the analysis priors. Both vary the cosmology and the nuisance
-parameters together.
-
-Level 0 met the $`\Delta\chi^2 < 0.2`$ target at all 25 focused draws for shear and all 25 for 3×2pt,
-with both intrinsic-alignment models: NLA (nonlinear alignment) and TATT (tidal
-alignment and tidal torquing). The two models reuse the same draws within each probe.
-Broad-prior draws with large negative alignment amplitudes can exceed the target.
-
-When interpreting such points, reevaluate them with the shear multiplier
-`integration_accuracy_ss: 4` and leave the other two multipliers at 1.
-Compare the runtime of accuracy-qualified settings on changing models,
-trying local controls before global boosts. The
-[native integration checks](tests/data_vector/README.md#native_integration_accuracy)
-show the measured errors and the scope of that postprocessing choice.
-The [50-point comparison](tests/data_vector/README.md#nmodels_check)
-checks the combined effect of refining all numerical controls.
-
-Fisher derivatives use the same `lmax_nonlimber` value with both early exits
-disabled. Their numerical settings come from the separate
-[FoM convergence check](tests/data_vector/README.md#fom-convergence).
-
-### Why the error grows away from the fiducial <a name="accuracy_error_growth"></a>
-
-Suppose a numerical approximation leaves a fractional error
-$`\varepsilon`$ in a prediction $`m`$. Its error vector is
-$`\delta m = \varepsilon m`$. At fixed covariance,
-
-```math
-\Delta\chi^2 = \delta m^{\rm T} C^{-1} \delta m
-             = \varepsilon^2 m^{\rm T} C^{-1} m.
-```
-
-Increasing the signal therefore increases the prediction distance even
-when the fractional numerical error stays fixed. For the leading density
-and lensing terms at fixed cosmology, the primordial amplitude $`A_s`$
-and galaxy bias $`b_i`$ in lens bin $`i`$ set the scalings of Table 5.
-
-**Table 5.** Scaling of the leading signal with $`A_s`$ and $`b_i`$.
-
-| Observable | Signal scales as |
-|---|---|
-| Galaxy clustering | $`A_s b_i^2`$ |
-| Galaxy–galaxy lensing | $`A_s b_i`$ |
-| Cosmic shear | $`A_s`$ |
-
-For an isolated block, multiplying its signal by a factor multiplies
-its prediction distance by the square of that factor. Cross-covariances
-couple the blocks in the full 3×2pt distance. Nonlinear evolution,
-redshift-space distortions, magnification and changes in $`\Omega_m`$
-also alter the shape and projection of the signal.
-
-Because the prediction distance grows with the signal, the numerical checks
-include large-amplitude points, and their figures show a saved Fisher contour
-for context.
+[How accurate is accurate enough](tests/data_vector/README.md#accuracy_rule)
+defines the $`\Delta\chi^2`$ criterion behind these choices. It also
+explains why a numerical error grows at parameter values far from the
+fiducial. A larger setting is not a general claim of convergence: the
+test guides state what each check verifies.
 
 ### Prior cuts in the examples <a name="accuracy_prior_cuts"></a>
 
-Every example keeps its priors inside the box of Table 6, which the unit tests
+Every example keeps its priors inside the box of Table 4, which the unit tests
 also use for their parameter points. The EMUL2 examples (the hybrid
 emulator) add tighter limits on $`w_0`$ and $`w_0+w_a`$. The neutrino mass
 is fixed at $`\Sigma m_\nu = 0.06`$ eV.
 
-**Table 6.** Prior box of the CAMB and EMUL2 examples.
+**Table 4.** Prior box of the CAMB and EMUL2 examples.
 
 | Parameter | CAMB examples | EMUL2 examples |
 | --- | --- | --- |
@@ -1557,11 +1477,11 @@ multiplies the linear spectrum by the EuclidEmulator2 boost
 ([Euclid Collaboration: Knabenhans et al. 2021](https://arxiv.org/abs/2010.11288)).
 
 EuclidEmulator2 accepts only the parameter box of its training simulations
-(Table 7), which is much narrower than the
+(Table 5), which is much narrower than the
 [example priors](#accuracy_prior_cuts). Before you set
-`non_linear_emul: 1`, put every sampled prior inside the box of Table 7.
+`non_linear_emul: 1`, put every sampled prior inside the box of Table 5.
 
-**Table 7.** Parameter box of EuclidEmulator2.
+**Table 5.** Parameter box of EuclidEmulator2.
 
 | Parameter | EuclidEmulator2 range |
 | --- | --- |

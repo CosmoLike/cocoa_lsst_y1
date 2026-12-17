@@ -1,7 +1,7 @@
 """Draw the points of the non-Limber checks in LCDM.
 
-Two figures in the style of Figure 1 (one triangle, prior exclusions and
-sigma8 < 0.6 or > 1 shaded):
+Two figures in the style of Figure 1 (one triangle, prior exclusions
+shaded; no sigma8 region, see plot_test_points.py):
   - nonlimber_bias_points.png: the 25 broad and 25 focused draws of the
     low-rank clustering study (figures/nonlimber_bias250/), over its
     Fisher regions, with the second-order biases of the first and last
@@ -56,7 +56,7 @@ matplotlib.rcParams['savefig.format'] = 'pdf'
 
 # The prior box and its caps, read the way Figure 1 reads them, and
 # Figure 1's sigma8 shading.
-from plot_test_points import allowed_region, EXCLUDED_COLOR, shade_sigma8, sigma8_handles
+from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
 # tests_input: a saved input under tests/, the copy of a run of
 # run_end_to_end.sh first (COCOA_TEST_RUN set)
 from plot_test_points import tests_input
@@ -128,12 +128,10 @@ def triangle(params, labels, center, covariance, sets, handles, output, bounds=N
     n = len(params)
     for i in range(n):
         g.subplots[i, i].set_visible(False)
-    panel_center = dict(zip(params, center))
     for i in range(1, n):
         for j in range(i):
             ax = g.subplots[i, j]
             x, y = params[j], params[i]
-            shade_sigma8(ax, x, y, limits[x], limits[y], panel_center)
             for name, (low, high), axis in ((x, limits[x], "x"), (y, limits[y], "y")):
                 if name not in box:
                     continue
@@ -183,9 +181,8 @@ def bias_points(output):
             (values["focused" == group][:, columns], FOCUSED)]
     handles = [Patch(color="gray", alpha=0.6, label="study Fisher 68% and 95%"),
                Line2D([], [], ls="none", label="focused draws", **_legend(FOCUSED)),
-               Line2D([], [], ls="none", label="broad draws", **_legend(BROAD)),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior"),
-               *sigma8_handles()]
+               Line2D([], [], ls="none", label="broad draws, " + sigma8_window_text(), **_legend(BROAD)),
+               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
     triangle(params, labels, center_all[index], covariance, sets, handles,
              os.path.join(output, "nonlimber_bias_points.png"), bounds=bounds)
 
@@ -217,12 +214,11 @@ def tolerance_points(output):
             (focused_values[:, index], FOCUSED), (boundary, BOUNDARY)]
     handles = [Patch(color="gray", alpha=0.6, label="ΛCDM Fisher 68% and 95%"),
                Line2D([], [], ls="none", label="focused draws", **_legend(FOCUSED)),
-               Line2D([], [], ls="none", label="broad draws", **_legend(BROAD)),
+               Line2D([], [], ls="none", label="broad draws, " + sigma8_window_text(), **_legend(BROAD)),
                Line2D([], [], ls="none", label="held draws", **_legend(HELD)),
                Line2D([], [], ls="none", label="boundary points",
                       **_legend(BOUNDARY)),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior"),
-               *sigma8_handles()]
+               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
     triangle(params, labels, center_all[index], covariance, sets, handles,
              os.path.join(output, "nonlimber_tolerance_points.png"))
 

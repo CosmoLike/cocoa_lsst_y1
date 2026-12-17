@@ -2,7 +2,9 @@
 
 One triangle shows the 25 broad, 25 held and 25 focused draws over the
 68% and 95% regions of the LCDM Fisher matrix of the focused draws, with
-the prior exclusions and sigma8 < 0.6 or > 1 (Eisenstein & Hu) shaded.
+the prior exclusions shaded. Every broad and held draw lies in the sigma8
+window of the table (its CAMB sigma8 column); a draw outside it would be
+marked with a black cross.
 Inputs under tests/ (or the run's copy under run_end_to_end.sh):
 nmodels_points_example2.npz, nmodels_focused_example2.npz and
 fisher_reference/benchmark.yaml.
@@ -53,7 +55,8 @@ matplotlib.rcParams['savefig.format'] = 'pdf'
 
 # The prior box and its caps, read the way Figure 1 reads them, and
 # Figure 1's sigma8 shading.
-from plot_test_points import allowed_region, EXCLUDED_COLOR, shade_sigma8, sigma8_handles
+from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
+from sigma8_eisenstein_hu import SIGMA8_WINDOW
 # tests_input: a saved input under tests/, the copy of a run of
 # run_end_to_end.sh first (COCOA_TEST_RUN set)
 from plot_test_points import tests_input
@@ -90,6 +93,8 @@ def main(output):
         names = table["names"].tolist()
         values = table["values"]
         held = table["held"].astype(bool)
+        # CAMB sigma8 of every broad and held draw (the table's sigma8 step)
+        outside = (table["sigma8"] < SIGMA8_WINDOW[0]) | (table["sigma8"] > SIGMA8_WINDOW[1])
     with np.load(tests_input("nmodels_focused_example2.npz"),
                  allow_pickle=False) as table:
         focused_names = table["names"].tolist()
@@ -118,6 +123,7 @@ def main(output):
     broad = values[~held][:, columns]
     held_points = values[held][:, columns]
     focused = focused_values[:, index]
+    stray = values[outside][:, columns]
 
     # Step 5: axis ranges that hold every point and the Fisher 95% region,
     # cut at the prior box.
@@ -143,13 +149,11 @@ def main(output):
     for i in range(n):
         g.subplots[i, i].set_visible(False)
 
-    # Step 7: the sigma8 shading and the excluded regions, then the points.
-    panel_center = dict(zip(params, center))
+    # Step 7: the excluded regions, then the points.
     for i in range(1, n):
         for j in range(i):
             ax = g.subplots[i, j]
             x, y = params[j], params[i]
-            shade_sigma8(ax, x, y, limits[x], limits[y], panel_center)
             for name, (low, high), axis in ((x, limits[x], "x"), (y, limits[y], "y")):
                 if name not in box:
                     continue
@@ -163,6 +167,9 @@ def main(output):
                        color=HELD_COLOR, edgecolors="none", zorder=6)
             ax.scatter(focused[:, j], focused[:, i], s=12, marker="o",
                        color=FOCUSED_COLOR, edgecolors="none", zorder=7)
+            if 0 < len(stray):
+                ax.scatter(stray[:, j], stray[:, i], s=40, marker="x",
+                           color="black", linewidths=1.2, zorder=8)
             ax.set_xlim(limits[x])
             ax.set_ylim(limits[y])
 
@@ -173,11 +180,13 @@ def main(output):
                Line2D([], [], ls="none", marker="o", color=FOCUSED_COLOR,
                       label="focused draws"),
                Line2D([], [], ls="none", marker="s", color=BROAD_COLOR,
-                      label="broad draws"),
+                      label="broad draws, " + sigma8_window_text()),
                Line2D([], [], ls="none", marker="^", color=HELD_COLOR,
-                      label="held draws"),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior"),
-               *sigma8_handles()]
+                      label="held draws, " + sigma8_window_text()),
+               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
+    if 0 < len(stray):
+        handles.append(Line2D([], [], ls="none", marker="x", color="black",
+                              label=r"$\sigma_8$ outside the window"))
     # anchored at the top edge of the first drawn panel row (row 0 is the
     # hidden diagonal), at the right edge of
     # the last column, so it hangs into the empty upper triangle instead of

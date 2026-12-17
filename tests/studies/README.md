@@ -15,7 +15,7 @@ affect predictions. They can be expensive, so they run separately from
 the routine tests.
 
 The shared guide to the n(z) reconstruction study is
-[The n(z) reconstruction study](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/README.md#nz_study)
+the section "The n(z) reconstruction study" of `cosmolike_notebook_utils/README.md`
 in the CosmoLike core. It gives the reconstruction definitions, the distance
 metric, the area accounting, the figure construction and the run options.
 This file records the LSST Y1 measurements.
@@ -82,7 +82,7 @@ changing the histogram interpretation.
 ## Run the study <a name="run_study"></a>
 
 The environment setup, stage selection and accuracy options are in the
-shared guide ([Run the study](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/README.md#nz_run)).
+shared guide (`cosmolike_notebook_utils/README.md` in the CosmoLike core, section "Run the study").
 
 We assume the cocoa environment is active, Cocoa is activated
 (`source start_cocoa.sh`) and the current folder is `cocoa/Cocoa/`.

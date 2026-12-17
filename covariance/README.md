@@ -77,7 +77,7 @@ A residual completion keeps the unit response of I11 at zero wavenumber,
 $`I_1^1(0)=1`$. Higher moments use their converged direct integrals. The
 extended mass range keeps the fitted halo bias and multiplicity functions.
 See the
-[core halo-moment explanation](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike/covariances/README.md#why-only-i11-uses-wynn-extrapolation).
+core halo-moment explanation (`cosmolike/covariances/README.md` in the CosmoLike core, section "Why only I11 uses Wynn extrapolation").
 
 # Building the covariance interface <a name="build"></a>
 
@@ -108,7 +108,7 @@ We assume Cocoa and the LSST Y1 project are installed, users have run
 > [!TIP]
 > To keep the covariance build across sessions, comment out the matching
 > export in
-> [`set_installation_options.sh`](https://github.com/CosmoLike/cocoa/blob/main/Cocoa/set_installation_options.sh).
+> `Cocoa/set_installation_options.sh`.
 > Restart the Jupyter kernel after a rebuild.
 
 # Running from the command line <a name="command_line"></a>
@@ -119,7 +119,7 @@ sum without plotting or opening a notebook. The runner and the notebook
 share the numerical kernels and survey settings.
 
 Construction timings and measurement conditions are maintained in
-[Cocoa's main README](https://github.com/CosmoLike/cocoa#overview).
+Cocoa's main README, section "Overview".
 The timed construction includes first-use CosmoLike tables, spectra, halo
 calculations, transforms and complete G + SSC + cNG matrix assembly.
 It excludes the initial survey/CAMB setup, diagnostics and file writing.
@@ -398,9 +398,9 @@ the covariance tests.
   | --- | --- |
   | [EXAMPLE_EVALUATE_COVARIANCE.ipynb](../EXAMPLE_EVALUATE_COVARIANCE.ipynb) | Run, refine and plot real/Fourier G, SSC and cNG matrices. |
   | [lsst_y1_covariance.py](lsst_y1_covariance.py) | Specify survey inputs, initialize this project's interface and call the shared calculation. |
-  | [Shared covariance package](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/covariance/README.md) | Reuse integration preparation, Gaussian assembly, halo inputs, accuracy settings and diagnostics. |
-  | [Shared plotting script](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike_notebook_utils/plot_covariances.py) | Plot covariance arrays from any project. |
-  | [Covariance C files](https://github.com/CosmoLike/cocoa-cosmolike-core/blob/main/cosmolike/covariances/README.md) | Read the physics and each compiled component's role. |
+  | Shared covariance package (`cosmolike_notebook_utils/covariance/README.md` in the CosmoLike core) | Reuse integration preparation, Gaussian assembly, halo inputs, accuracy settings and diagnostics. |
+  | Shared plotting script (`cosmolike_notebook_utils/plot_covariances.py` in the CosmoLike core) | Plot covariance arrays from any project. |
+  | Covariance C files (`cosmolike/covariances/README.md` in the CosmoLike core) | Read the physics and each compiled component's role. |
 
 # Appendix <a name="appendix"></a>
 
