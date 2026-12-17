@@ -21,17 +21,15 @@ To redraw the published figure in tests/data_vector/figures:
         --output projects/lsst_y1/tests/data_vector/figures
 """
 
-import json
-import os
+from pathlib import Path
+import sys
+
+SCRIPT = Path(__file__).resolve()
+sys.path.insert(0, str(SCRIPT.parents[4] / "external_modules/code/cosmolike_core"))
 
 import matplotlib
-matplotlib.use("Agg")
-import numpy as np
-from getdist import plots
-from getdist.gaussian_mixtures import GaussianND
-from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 
+matplotlib.use("Agg")
 # Figure style of the whole notebook: the shared plotting functions never change
 # rcParams, so these lines set every font, tick and grid default.
 matplotlib.rcParams['mathtext.fontset'] = 'stix'
@@ -53,162 +51,15 @@ matplotlib.rcParams['legend.labelspacing'] = 0.77
 matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
-# The prior box and its caps, read the way Figure 1 reads them, and
-# Figure 1's sigma8 window with its legend text; as in Figure 1, no
-# sigma8 region is shaded (a draw outside the window gets a cross).
-from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
-from plot_test_points import SIGMA8_WINDOW
-# tests_input: a saved input under tests/, the copy of a run of
-# run_end_to_end.sh first (COCOA_TEST_RUN set)
 from plot_test_points import tests_input
+from shared_test_units.point_plots import nmodels_points
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TESTS = os.path.dirname(HERE)
-# The default folder of the figure, in the project's chains/ (git does not
-# track it); --output names the published folder to redraw that one.
-OUTPUT = os.path.join(os.path.dirname(TESTS), "chains", "plot_nmodels_points")
-
-# The panel parameters and labels: the LCDM cosmology and the NLA pair,
-# found by suffix (..._A1_1, ..._A1_2).
-COSMOLOGY = (("omegam", r"\Omega_m"), ("As_1e9", r"10^9 A_s"), ("ns", r"n_s"),
-             ("H0", r"H_0"), ("omegab", r"\Omega_b"))
-
-# Okabe-Ito colors with redundant markers.
-FOCUSED_COLOR = "#0072B2"
-BROAD_COLOR = "#E69F00"
-HELD_COLOR = "black"
+OUTPUT = SCRIPT.parents[2] / "chains" / "plot_nmodels_points"
 
 
 def main(output):
-    """Draw the broad, held and focused points over the LCDM Fisher regions.
-
-    Arguments:
-      output = folder of nmodels_points.png (created when missing).
-
-    Returns:
-      nothing; writes output/nmodels_points.png.
-    """
-    # Step 1: the point tables.
-    with np.load(tests_input("nmodels_points_example2.npz"),
-                 allow_pickle=False) as table:
-        names = table["names"].tolist()
-        values = table["values"]
-        held = table["held"].astype(bool)
-        # CAMB sigma8 of every broad and held draw (the table's sigma8 step)
-        outside = (table["sigma8"] < SIGMA8_WINDOW[0]) | (table["sigma8"] > SIGMA8_WINDOW[1])
-    with np.load(tests_input("nmodels_focused_example2.npz"),
-                 allow_pickle=False) as table:
-        focused_names = table["names"].tolist()
-        focused_values = table["values"]
-        center_all = table["center"]
-        precision = table["fisher_precision"]
-
-    # Step 2: the panel parameters, cosmology first, then the NLA pair.
-    params = [name for name, _ in COSMOLOGY if name in focused_names]
-    labels = [label for name, label in COSMOLOGY if name in focused_names]
-    for suffix, label in (("_A1_1", "A_1^1"), ("_A1_2", "A_1^2")):
-        match = [name for name in focused_names if name.endswith(suffix)]
-        if 1 == len(match):
-            params.append(match[0])
-            labels.append(label)
-
-    # Step 3: the Fisher region of the focused draws, marginalized to the
-    # panel parameters (the inverse precision, then its panel block; the
-    # block of the precision itself would hold the other parameters
-    # fixed). np.ix_(index, index) selects those rows and those columns.
-    index = [focused_names.index(p) for p in params]
-    covariance = np.linalg.inv(precision)[np.ix_(index, index)]
-    center = center_all[index]
-    gauss = GaussianND(center, covariance, names=params, labels=labels)
-
-    # Step 4: the three point sets in panel order.
-    columns = [names.index(p) for p in params]
-    broad = values[~held][:, columns]
-    held_points = values[held][:, columns]
-    focused = focused_values[:, index]
-    stray = values[outside][:, columns]
-
-    # Step 5: axis ranges that hold every point and the Fisher 95% region,
-    # cut at the prior box.
-    # 2.5 sigma holds the 95% contours: a 2D 95% ellipse reaches
-    # sqrt(5.99) = 2.45 marginal standard deviations along each axis
-    sigma = np.sqrt(np.diag(covariance))
-    raw, box, _ = allowed_region(tests_input("fisher_reference"))
-    every = np.vstack((broad, held_points, focused))
-    limits = {}
-    for k, p in enumerate(params):
-        low = min(every[:, k].min(), center[k] - 2.5 * sigma[k])
-        high = max(every[:, k].max(), center[k] + 2.5 * sigma[k])
-        pad = 0.08 * (high - low)
-        limits[p] = (low - pad, high + pad)
-        if p in raw:
-            limits[p] = (max(limits[p][0], raw[p][0]), min(limits[p][1], raw[p][1]))
-
-    # Step 6: the Fisher regions in the lower triangle, the diagonal hidden.
-    g = plots.get_subplot_plotter(width_inch=7)
-    g.settings.axes_fontsize = 9
-    g.settings.axes_labelsize = 12
-    g.triangle_plot([gauss], params, filled=True, contour_colors=["gray"],
-                    param_limits=limits)
-    n = len(params)
-    for i in range(n):
-        g.subplots[i, i].set_visible(False)
-
-    # Step 7: the excluded regions, then the points.
-    for i in range(1, n):
-        for j in range(i):
-            ax = g.subplots[i, j]
-            x, y = params[j], params[i]
-            for name, (low, high), axis in ((x, limits[x], "x"), (y, limits[y], "y")):
-                if name not in box:
-                    continue
-                # the parts of the axis range outside the prior box, below
-                # its minimum and above its maximum; a vertical band for the
-                # x parameter, a horizontal one for the y parameter
-                for a, b in ((low, box[name][0]), (box[name][1], high)):
-                    if b > a:
-                        span = ax.axvspan if "x" == axis else ax.axhspan
-                        span(a, b, color=EXCLUDED_COLOR, alpha=0.18, lw=0, zorder=0)
-            ax.scatter(broad[:, j], broad[:, i], s=14, marker="s",
-                       color=BROAD_COLOR, edgecolors="none", zorder=5)
-            ax.scatter(held_points[:, j], held_points[:, i], s=20, marker="^",
-                       color=HELD_COLOR, edgecolors="none", zorder=6)
-            ax.scatter(focused[:, j], focused[:, i], s=12, marker="o",
-                       color=FOCUSED_COLOR, edgecolors="none", zorder=7)
-            if 0 < len(stray):
-                ax.scatter(stray[:, j], stray[:, i], s=40, marker="x",
-                           color="black", linewidths=1.2, zorder=8)
-            ax.set_xlim(limits[x])
-            ax.set_ylim(limits[y])
-
-    # Step 8: one legend in the empty upper triangle.
-    for legend in list(g.fig.legends):
-        legend.remove()
-    handles = [Patch(color="gray", alpha=0.6, label="ΛCDM Fisher 68% and 95%"),
-               Line2D([], [], ls="none", marker="o", color=FOCUSED_COLOR,
-                      label="focused draws"),
-               Line2D([], [], ls="none", marker="s", color=BROAD_COLOR,
-                      label="broad draws, " + sigma8_window_text()),
-               Line2D([], [], ls="none", marker="^", color=HELD_COLOR,
-                      label="held draws, " + sigma8_window_text()),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
-    if 0 < len(stray):
-        handles.append(Line2D([], [], ls="none", marker="x", color="black",
-                              label=r"$\sigma_8$ outside the window"))
-    # anchored at the top edge of the first drawn panel row (row 0 is the
-    # hidden diagonal), at the right edge of the last column, so it hangs
-    # into the empty upper triangle instead of sitting above the panels
-    # (which would make the saved figure taller). get_position gives a
-    # panel's box in figure units (0 to 1), the units of bbox_to_anchor
-    # for a figure legend.
-    top = g.subplots[1, 0].get_position().y1
-    right = g.subplots[-1, -1].get_position().x1
-    g.fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(right, top),
-                 frameon=False, fontsize=11)
-    os.makedirs(output, exist_ok=True)
-    path = os.path.join(output, "nmodels_points.png")
-    g.fig.savefig(path, dpi=150, bbox_inches="tight")
-    print(f"wrote {path}", flush=True)
+    """Draw the N-models points of this run."""
+    nmodels_points(output=output, tests_input=tests_input)
 
 
 if "__main__" == __name__:

@@ -22,17 +22,15 @@ To redraw the published figures in tests/data_vector/figures:
         --output projects/lsst_y1/tests/data_vector/figures
 """
 
-import json
-import os
+from pathlib import Path
+import sys
+
+SCRIPT = Path(__file__).resolve()
+sys.path.insert(0, str(SCRIPT.parents[4] / "external_modules/code/cosmolike_core"))
 
 import matplotlib
-matplotlib.use("Agg")
-import numpy as np
-from getdist import plots
-from getdist.gaussian_mixtures import GaussianND
-from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 
+matplotlib.use("Agg")
 # Figure style of the whole notebook: the shared plotting functions never change
 # rcParams, so these lines set every font, tick and grid default.
 matplotlib.rcParams['mathtext.fontset'] = 'stix'
@@ -54,207 +52,27 @@ matplotlib.rcParams['legend.labelspacing'] = 0.77
 matplotlib.rcParams['savefig.bbox'] = 'tight'
 matplotlib.rcParams['savefig.format'] = 'pdf'
 
-# The prior box and its caps, read the way Figure 1 reads them, and
-# Figure 1's sigma8 legend text; as in Figure 1, no sigma8 region is
-# shaded.
-from plot_test_points import allowed_region, EXCLUDED_COLOR, sigma8_window_text
-# tests_input: a saved input under tests/, the copy of a run of
-# run_end_to_end.sh first (COCOA_TEST_RUN set)
+import os
 from plot_test_points import tests_input
+from shared_test_units import point_plots
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-TESTS = os.path.dirname(HERE)
-# The default folder of the figures, in the project's chains/ (git does
-# not track it); --output names the published folder to redraw those.
-OUTPUT = os.path.join(os.path.dirname(TESTS), "chains", "plot_nonlimber_points")
-
-# The LCDM cosmology of the panels, then parameters found by suffix.
-COSMOLOGY = (("omegam", r"\Omega_m"), ("As_1e9", r"10^9 A_s"), ("ns", r"n_s"),
-             ("H0", r"H_0"), ("omegab", r"\Omega_b"))
-ALIGNMENT = (("_A1_1", "A_1^1"), ("_A1_2", "A_1^2"))
-
-# Okabe-Ito colors with redundant markers.
-FOCUSED = dict(marker="o", color="#0072B2", s=12, zorder=7)
-BROAD = dict(marker="s", color="#E69F00", s=14, zorder=5)
-HELD = dict(marker="^", color="black", s=20, zorder=6)
-BOUNDARY = dict(marker="*", color="#D55E00", s=120, zorder=8, clip_on=False)
-
-
-def panels(names, extra=()):
-    """Return the panel parameters and labels found in names.
-
-    Arguments:
-      names = list of the parameter names of a point table.
-      extra = tuple of further (name suffix, LaTeX label) pairs, searched
-              after ALIGNMENT.
-
-    Returns:
-      (params, labels): the COSMOLOGY names present in names, then each
-      suffix that matches exactly one name.
-    """
-    params = [n for n, _ in COSMOLOGY if n in names]
-    labels = [l for n, l in COSMOLOGY if n in names]
-    # the * unpacks both tuples into one: the ALIGNMENT pairs, then extra
-    for suffix, label in (*ALIGNMENT, *extra):
-        match = [n for n in names if n.endswith(suffix)]
-        if 1 == len(match):
-            params.append(match[0])
-            labels.append(label)
-    return params, labels
-
-
-def triangle(params, labels, center, covariance, sets, handles, output, bounds=None):
-    """Draw the Fisher regions and the point sets into one triangle.
-
-    Arguments:
-      params, labels     = panel parameters and their LaTeX labels.
-      center, covariance = the Fisher Gaussian in the panel parameters.
-      sets               = list of (points array in panel order, scatter
-                           style).
-      handles            = legend entries.
-      output             = path of the PNG.
-      bounds             = optional {parameter: (lower, upper)} that also cut
-                           the axes (a study's own prior, for parameters the
-                           benchmark lacks).
-
-    Side effects:
-      writes the PNG at output; prints its path.
-    """
-    gauss = GaussianND(center, covariance, names=params, labels=labels)
-    # 2.5 sigma holds the 95% contours: a 2D 95% ellipse reaches
-    # sqrt(5.99) = 2.45 marginal standard deviations along each axis
-    sigma = np.sqrt(np.diag(covariance))
-    every = np.vstack([points for points, _ in sets])
-    raw, box, _ = allowed_region(tests_input("fisher_reference"))
-    limits = {}
-    for k, p in enumerate(params):
-        low = min(every[:, k].min(), center[k] - 2.5 * sigma[k])
-        high = max(every[:, k].max(), center[k] + 2.5 * sigma[k])
-        pad = 0.1 * (high - low)
-        limits[p] = (low - pad, high + pad)
-        if p in raw:
-            limits[p] = (max(limits[p][0], raw[p][0]), min(limits[p][1], raw[p][1]))
-        if bounds is not None and p in bounds:
-            limits[p] = (max(limits[p][0], bounds[p][0]), min(limits[p][1], bounds[p][1]))
-
-    g = plots.get_subplot_plotter(width_inch=7.5)
-    g.settings.axes_fontsize = 9
-    g.settings.axes_labelsize = 12
-    g.triangle_plot([gauss], params, filled=True, contour_colors=["gray"],
-                    param_limits=limits)
-    n = len(params)
-    for i in range(n):
-        g.subplots[i, i].set_visible(False)
-    for i in range(1, n):
-        for j in range(i):
-            ax = g.subplots[i, j]
-            x, y = params[j], params[i]
-            for name, (low, high), axis in ((x, limits[x], "x"), (y, limits[y], "y")):
-                if name not in box:
-                    continue
-                # the parts of the axis range outside the prior box, below
-                # its minimum and above its maximum; a vertical band for the
-                # x parameter, a horizontal one for the y parameter
-                for a, b in ((low, box[name][0]), (box[name][1], high)):
-                    if b > a:
-                        span = ax.axvspan if "x" == axis else ax.axhspan
-                        span(a, b, color=EXCLUDED_COLOR, alpha=0.18, lw=0, zorder=0)
-            for points, style in sets:
-                ax.scatter(points[:, j], points[:, i], edgecolors="none", **style)
-            ax.set_xlim(limits[x])
-            ax.set_ylim(limits[y])
-    for legend in list(g.fig.legends):
-        legend.remove()
-    # anchored at the top edge of the first drawn panel row (row 0 is the
-    # hidden diagonal) and the right edge of the last column, so it hangs
-    # into the empty upper triangle instead of making the figure taller
-    top = g.subplots[1, 0].get_position().y1
-    right = g.subplots[-1, -1].get_position().x1
-    g.fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(right, top),
-                 frameon=False, fontsize=11)
-    g.fig.savefig(output, dpi=150, bbox_inches="tight")
-    print(f"wrote {output}", flush=True)
+OUTPUT = SCRIPT.parents[2] / "chains" / "plot_nonlimber_points"
 
 
 def bias_points(output):
-    """Draw the 50 points of the low-rank clustering study.
-
-    Arguments:
-      output = folder of nonlimber_bias_points.png.
-    """
-    folder = tests_input("data_vector/figures/nonlimber_bias250")
-    with np.load(os.path.join(folder, "bias_points.npz"), allow_pickle=False) as table:
-        names = table["names"].tolist()
-        values = table["values"]
-        group = table["group"]
-    with np.load(os.path.join(folder, "fisher.npz"), allow_pickle=False) as fisher:
-        fisher_names = [str(n) for n in fisher["names"]]
-        center_all = fisher["center"]
-        precision = fisher["fisher"]
-        # the study's own prior box (b_2 is flat in -3 < b_2 < 3)
-        bounds = {n: (lo, hi) for n, lo, hi in zip(fisher_names, fisher["lower"], fisher["upper"])}
-    params, labels = panels(names, extra=(("_B2_1", "b_2^1"), ("_B2_5", "b_2^5")))
-    index = [fisher_names.index(p) for p in params]
-    # Marginalizing over the parameters off the panels: invert the whole
-    # Fisher matrix, then keep the block of the panel parameters (the block
-    # of the Fisher matrix itself would hold the others fixed). np.ix_
-    # selects those rows and those columns together.
-    covariance = np.linalg.inv(precision)[np.ix_(index, index)]
-    columns = [names.index(p) for p in params]
-    # a comparison with the group array gives a boolean row mask: the
-    # broad draws are the rows of group "prior"
-    sets = [(values["prior" == group][:, columns], BROAD),
-            (values["focused" == group][:, columns], FOCUSED)]
-    handles = [Patch(color="gray", alpha=0.6, label="study Fisher 68% and 95%"),
-               Line2D([], [], ls="none", label="focused draws", **_legend(FOCUSED)),
-               Line2D([], [], ls="none", label="broad draws, " + sigma8_window_text(), **_legend(BROAD)),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
-    triangle(params, labels, center_all[index], covariance, sets, handles,
-             os.path.join(output, "nonlimber_bias_points.png"), bounds=bounds)
+    """Draw the quadratic-bias checks for the first and last lens bins."""
+    point_plots.bias_points(
+        output=output, tests_input=tests_input,
+        bias_folder="nonlimber_bias250", last_bin=5,
+    )
 
 
 def tolerance_points(output):
-    """Draw the N-random-models points and the three boundary points.
-
-    Arguments:
-      output = folder of nonlimber_tolerance_points.png.
-    """
-    with np.load(tests_input("nmodels_points_example2.npz"), allow_pickle=False) as table:
-        names = table["names"].tolist()
-        values = table["values"]
-        held = table["held"].astype(bool)
-    with np.load(tests_input("nmodels_focused_example2.npz"), allow_pickle=False) as table:
-        focused_names = table["names"].tolist()
-        focused_values = table["values"]
-        center_all = table["center"]
-        precision = table["fisher_precision"]
-    with open(tests_input("data_vector/figures/nonlimber_cap_reference.json")) as stream:
-        record = json.load(stream)
-    params, labels = panels(focused_names)
-    index = [focused_names.index(p) for p in params]
-    # marginalized to the panel parameters, as in bias_points
-    covariance = np.linalg.inv(precision)[np.ix_(index, index)]
-    columns = [names.index(p) for p in params]
-    # one row per boundary point of the record, its values in panel order
-    boundary = np.array([[row["point"][p] for p in params]
-                         for row in record["points"] if "boundary" == row["kind"]])
-    sets = [(values[~held][:, columns], BROAD), (values[held][:, columns], HELD),
-            (focused_values[:, index], FOCUSED), (boundary, BOUNDARY)]
-    handles = [Patch(color="gray", alpha=0.6, label="ΛCDM Fisher 68% and 95%"),
-               Line2D([], [], ls="none", label="focused draws", **_legend(FOCUSED)),
-               Line2D([], [], ls="none", label="broad draws, " + sigma8_window_text(), **_legend(BROAD)),
-               Line2D([], [], ls="none", label="held draws", **_legend(HELD)),
-               Line2D([], [], ls="none", label="boundary points",
-                      **_legend(BOUNDARY)),
-               Patch(color=EXCLUDED_COLOR, alpha=0.18, label="excluded by the prior")]
-    triangle(params, labels, center_all[index], covariance, sets, handles,
-             os.path.join(output, "nonlimber_tolerance_points.png"))
-
-
-def _legend(style):
-    """Return the Line2D marker arguments of a scatter style."""
-    return {"marker": style["marker"], "color": style["color"],
-            "markersize": 11 if "*" == style["marker"] else 6}
+    """Draw the non-Limber tolerance points with this survey's boundary rule."""
+    point_plots.tolerance_points(
+        output=output, tests_input=tests_input, tests=SCRIPT.parents[1],
+        allow_redraw=False,
+    )
 
 
 if "__main__" == __name__:
