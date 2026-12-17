@@ -536,7 +536,10 @@ settings it does not vary at their MCMC values, except the
 quadratic-bias study and the endpoint test, which run with their own
 non-Limber settings; the study also computes the Fisher matrix of its
 point draw at a raised `accuracyboost` and `integration_accuracy`.
-Table 4 lists every setting these two checks change.
+The shared test units README of Cosmolike Core lists the settings of
+both checks in the sections "Low-rank clustering" and "The radial
+endpoint", and names a few values by role, such as "study cap";
+Table 4 gives this project's value of each.
 
 <!-- results: nonlimber_recommended -->
 **Table 3.** Recommended non-Limber settings for MCMC and for
@@ -553,49 +556,18 @@ postprocessing, and the subsection that tests each.
 | `nonlimber_accuracyboost` | radial grid density | `1` | `1` | [Radial grid density](#nonlimber_density) |
 | `nonlimber_zmax` | radial grid end (redshift) | `4.5` | `4.5` | behavior only, not the accuracy of 4.5: [Radial endpoint](#nonlimber_endpoint) |
 
-<!-- results: nonlimber_check_settings -->
-**Table 4.** The settings of the quadratic-bias study and of the
-endpoint test, one row per combination of settings: the study's Fisher
-configuration, the engines it compares at each cap, its radial stage,
-then the endpoint sequence checks. A setting a row does not name keeps
-the value of the example the check starts from: the run's working
-3×2pt example for the study, the frozen 3×2pt example for the endpoint
-test.
+<!-- results: nonlimber_check_values -->
+**Table 4.** This project's values of the settings that the shared
+tables of the quadratic-bias study name by role, one row per value.
 
-| Check | Run | Settings of the run |
-| --- | --- | --- |
-| Quadratic-bias study | Fisher matrix of the point draw, FKEM | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 0, `accuracyboost` 2, `integration_accuracy` 4 |
-| Quadratic-bias study | comparison, FKEM | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 0 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 5 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 16 |
-| Quadratic-bias study | comparison, FKEM | `lmax_nonlimber` 225, `nonlimber_lowrank_lmax` 225, both early exits off, `nonlimber_lowrank_gg` 0 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 225, `nonlimber_lowrank_lmax` 225, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 5 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 225, `nonlimber_lowrank_lmax` 225, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 16 |
-| Quadratic-bias study | comparison, FKEM | `lmax_nonlimber` 600, `nonlimber_lowrank_lmax` 600, both early exits off, `nonlimber_lowrank_gg` 0 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 600, `nonlimber_lowrank_lmax` 600, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 5 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 600, `nonlimber_lowrank_lmax` 600, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 16 |
-| Quadratic-bias study | comparison, FKEM | `lmax_nonlimber` 800, `nonlimber_lowrank_lmax` 800, both early exits off, `nonlimber_lowrank_gg` 0 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 800, `nonlimber_lowrank_lmax` 800, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 5 |
-| Quadratic-bias study | comparison, low-rank SVD | `lmax_nonlimber` 800, `nonlimber_lowrank_lmax` 800, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 16 |
-| Quadratic-bias study | radial stage, FKEM | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 0, `nonlimber_accuracyboost` 1 |
-| Quadratic-bias study | radial stage, low-rank SVD | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 16, `nonlimber_accuracyboost` 1 |
-| Quadratic-bias study | radial stage, FKEM | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 0, `nonlimber_accuracyboost` 2 |
-| Quadratic-bias study | radial stage, low-rank SVD | `lmax_nonlimber` 250, `nonlimber_lowrank_lmax` 250, both early exits off, `nonlimber_lowrank_gg` 1, `nonlimber_lowrank_rank` 16, `nonlimber_accuracyboost` 2 |
-| Endpoint test | sequence check, FKEM | `adopt_limber_gg` 0, `nonlimber_lowrank_lmax` 200, `lmax_nonlimber` 200, both early exits off, `adopt_limber_gs` 0, `nonlimber_lowrank_gg` 0, `nonlimber_zmax` 4, then 5, 4.5, 4 in turn |
-| Endpoint test | sequence check, low-rank SVD | `adopt_limber_gg` 0, `nonlimber_lowrank_rank` 5, `nonlimber_lowrank_lmax` 200, `lmax_nonlimber` 200, both early exits off, `adopt_limber_gs` 0, `nonlimber_lowrank_gg` 1, `nonlimber_zmax` 4, then 5, 4.5, 4 in turn |
-
-**How to read Table 4.** The study computes the Fisher matrix of its
-point draw, and the derivative steps before it, with the first row. It
-compares the engines at its main cap, the `lmax_nonlimber` of its first
-rows, and at each other cap of Table 9. Its radial stage evaluates FKEM
-and the largest-rank SVD at its two worst points, with the example's
-radial grid and with a finer one. Its other stages, such as the
-clustering windows, reuse combinations of these rows.
-
-The endpoint rows are the sequence checks of Table 10, each run with NLA
-and with TATT. The check that the endpoint changes the prediction runs
-FKEM at the settings of the frozen 3×2pt example except the endpoint;
-the other endpoint checks compute no prediction.
+| Setting | Value |
+| --- | :---: |
+| study cap | `250` |
+| example's cap | `225` |
+| stability cap of the settings scan | `600` |
+| reference cap of the settings scan | `800` |
+| `integration_accuracy` of the Fisher stage | `4` |
+| CAMB settings of the Fisher stage | those of the example |
 
 ### Limber at every multipole <a name="nonlimber_fiducial"></a>
 

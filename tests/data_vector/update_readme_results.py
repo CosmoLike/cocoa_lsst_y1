@@ -41,10 +41,11 @@ from shared_test_units import readme_tables_grids as grids
 from shared_test_units import readme_tables_native as native
 from shared_test_units import readme_tables_nonlimber as nonlimber
 from shared_test_units import readme_tables_w0wa_fom as w0wa_fom
+from shared_test_units import readme_tables_check_grids as check_grids
 
 # The project's binding of the quadratic-bias study, in this folder (the
 # first entry of the import path when the driver runs as a script); its
-# study object gives the runs of the check-settings table.
+# study object and caps give the values of the check-values table.
 import nonlimber_bias
 
 PROJECT_DIR = os.path.dirname(TESTS_DIR)
@@ -137,8 +138,12 @@ TABLES = (
           {"likelihoods": LIKELIHOODS, "rows": native.EXTENDED_TABLE1_ROWS}),
     Table("native_integration", native.table_native_integration),
     Table("nonlimber_recommended", nonlimber.table_recommended_nonlimber),
-    Table("nonlimber_check_settings", nonlimber.table_check_settings,
-          {"study": nonlimber_bias.study}),
+    # The project's values of the settings that the shared tables of the
+    # quadratic-bias study name by role (study cap, example's cap, ...).
+    Table("nonlimber_check_values", check_grids.table_project_values,
+          {"study": nonlimber_bias.study,
+           "example_cap": nonlimber_bias.selected_cap(),
+           "scan_caps": nonlimber_bias.SCAN_REFERENCE_CAPS}),
     Table("limber_every_multipole", nonlimber.table_limber_everywhere),
     Table("nonlimber_settings_scan", nonlimber.table_settings_scan),
     Table("joint_refinement", nonlimber.table_joint_refinement),
