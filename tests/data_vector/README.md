@@ -251,7 +251,8 @@ of the 25 broad w0wa points is timed once, in the same evaluations
 that give its Δχ² (CosmoLike: the ratio of the mean times; CAMB and the
 total: the median of the per-point ratios; the record names the machine
 and the rank layout). The
-ΛCDM ratios are approximate, from the one timed call of Table 17.
+3×2pt ΛCDM ratios come from the timed call of Table 17. A dash: no
+record times that ratio (the shear ΛCDM column and the ΛCDM CAMB time).
 Each broad w0wa point stays on the same MPI rank for the MCMC and
 postprocessing measurements. Table 1 reports these ratios for comparison.
 The columns keep the physics of the baseline copies
@@ -278,9 +279,9 @@ so the non-Limber keys do not apply (n/a).
 | CAMB `AccuracyBoost` | 1.05 | 1.05 | 2 | 1.05 | 1.05 | 2 |
 | CAMB `k_per_logint` | 10 | 10 | 50 | 10 | 10 | 50 |
 | CAMB `kmax` | 10 | 10 | 50 | 10 | 10 | 50 |
-| CosmoLike time (× MCMC) | 1 | ≈ 1.0 | 5.2 | 1 | ≈ 1.0 | 5.5 |
-| CAMB time (× MCMC) | 1 | 1 | 13 | 1 | 1 | 13 |
-| CosmoLike + CAMB time (× MCMC) | 1 | ≈ 0.99 | 13 | 1 | ≈ 0.99 | 13 |
+| CosmoLike time (× MCMC) | 1 | – | 5.2 | 1 | 1.0 | 5.5 |
+| CAMB time (× MCMC) | 1 | – | 13 | 1 | – | 13 |
+| CosmoLike + CAMB time (× MCMC) | 1 | – | 13 | 1 | 0.99 | 13 |
 
 **The ΛCDM post columns.** Each key comes from the ΛCDM check
 that chooses it: `integration_accuracy_ss` from the native integration
