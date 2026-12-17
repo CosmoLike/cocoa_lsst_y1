@@ -2,7 +2,8 @@
 
 The postprocessing column of Table 1 joins two scans: the CosmoLike keys of
 the selected row of the CosmoLike postprocessing scan and the CAMB keys of
-the "high" candidate of the w0wa scan. It must be at least as strict as the
+the "high" candidate of the w0wa scan, with lAccuracyBoost from the
+broad-prior postprocessing choice. It must be at least as strict as the
 LCDM postprocessing setting in every key. This script scores it at the 25
 broad and 25 focused w0wa points with
 delta chi2 = (d - d_finer)^T C^-1 (d - d_finer) against the stored "finer"
@@ -17,7 +18,8 @@ To run (from Cocoa/, start_cocoa.sh sourced, OMP_NUM_THREADS set):
     python projects/lsst_y1/tests/data_vector/score_w0wa_table1_post.py --probe shear
     python projects/lsst_y1/tests/data_vector/score_w0wa_table1_post.py --probe 3x2pt
 
-The preflight receipt of the probe must match first. --dry-run builds the
+The current w0wa measurements and preflight receipt must match first.
+--dry-run builds the
 setting, checks the receipt and looks up the references; it writes
 nothing. --reuse-rows-from OLD_TABLE keeps the rows of unchanged broad
 points.

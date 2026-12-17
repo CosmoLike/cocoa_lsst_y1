@@ -163,7 +163,7 @@ LCDM_START_KEYS = (
 )
 # CAMB controls of the same LCDM examples (theory.camb.extra_args), the CAMB
 # part of the first candidate; also checked by verify_lcdm_start().
-LCDM_CAMB = {'AccuracyBoost': 1.05, 'k_per_logint': 10, 'kmax': 10}
+LCDM_CAMB = {'AccuracyBoost': 1.05, 'lAccuracyBoost': 1.0, 'k_per_logint': 10, 'kmax': 10}
 # The native reference pair of this project's test_accuracy.py, written as
 # (integration_accuracy, then the ss, gs and gg multipliers). The CosmoLike
 # postprocessing scan (--cosmolike-postprocessing) scores its candidates
