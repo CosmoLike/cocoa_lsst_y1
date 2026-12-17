@@ -126,52 +126,8 @@ section "The shared data-vector checks".
 Throughout this guide, the word "native" refers to the CosmoLike C
 library, as opposed to CAMB and the Python wrappers.
 
-## Terms used in this guide <a name="terms"></a>
-
-- **Tomographic bins**: the galaxies split into redshift bins, five
-  source bins (whose shapes are measured) and five lens bins (whose
-  positions are counted).
-- **Probes**: the two-point correlation functions of the data vector.
-  $`\xi_\pm(\theta)`$ (cosmic shear) correlate the shapes of source
-  galaxies in two source bins; $`\gamma_t(\theta)`$ (galaxy–galaxy
-  lensing) is the tangential shear of source galaxies around lens
-  galaxies; $`w(\theta)`$ (galaxy clustering) correlates the positions of
-  lens galaxies.
-- **Cosmic shear, 2×2pt, 3×2pt**: the likelihoods. Cosmic shear uses
-  $`\xi_\pm`$; 2×2pt uses $`\gamma_t`$ and $`w(\theta)`$; 3×2pt uses all three.
-- **IA, NLA, TATT**: intrinsic alignments (IA) are the alignments of
-  galaxy shapes by the tidal field, which add to the lensing signal. NLA
-  (nonlinear alignment) models them with an amplitude $`A_1^1`$ and a
-  redshift power-law index $`A_1^2`$. TATT (tidal alignment and tidal
-  torquing) adds a tidal-torquing amplitude $`A_2^1`$, its index $`A_2^2`$
-  and a density weighting $`b_{\rm TA}`$.
-- **Limber, non-Limber, FKEM**: the Limber approximation projects the
-  three-dimensional power spectrum with one wavenumber per distance; a
-  non-Limber projection keeps the integral over wavenumber, with
-  spherical Bessel functions. FKEM is the non-Limber method of Fang,
-  Krause, Eifler and MacCrann ([arXiv:1911.11947](https://arxiv.org/abs/1911.11947)),
-  explained in the section [The non-Limber checks in ΛCDM](#nonlimber_checks).
-- **Early exit**: below `lmax_nonlimber`, the non-Limber calculation of a
-  lens bin or a lens–source pair stops once it agrees with Limber within
-  a tolerance (`nonlimber_tolerance_gg`, `nonlimber_tolerance_gs`); the
-  section [The non-Limber to Limber transition](#nonlimber_projection)
-  explains it.
-- **EE2**: EuclidEmulator2, an emulator of the gravity-only nonlinear
-  matter power spectrum.
-- **$`\Delta\chi^2`$**: the distance between two predicted data vectors,
-  weighted by the survey covariance (the section
-  [How accurate is accurate enough](#accuracy_rule)).
-- **MCMC and postprocessing settings**: the MCMC settings are the
-  numerical settings a chain (Markov chain Monte Carlo) runs with. The
-  postprocessing (post) settings are stricter settings applied after the
-  chain, when its samples are evaluated again and reweighted (importance
-  sampling).
-- **w0waCDM, CPL**: ΛCDM with a dark-energy equation of state that
-  changes with the scale factor $`a`$, $`w(a) = w_0 + w_a(1 - a)`$, the
-  Chevallier–Polarski–Linder (CPL) form. ΛCDM is $`w_0 = -1`$, $`w_a = 0`$.
-- **FoM**: the figure of merit of a Fisher forecast, the inverse area of
-  the forecast ellipse of a parameter pair (the section
-  [What the FoM measures](#fom_definition)).
+The appendix section [FAQ: What do the terms of this guide mean?](#terms)
+defines the terms this guide uses.
 
 ## Test input and output <a name="test_io"></a>
 
@@ -4876,6 +4832,53 @@ python projects/lsst_y1/tests/data_vector/test_matter_power.py --redraw-ee2 /tmp
 [Shear vectors and precision](figures/ee2_modifications/ee2_predictions.npz)
 
 # Appendix <a name="appendix"></a>
+
+## :interrobang: FAQ: What do the terms of this guide mean? <a name="terms"></a>
+
+- **Tomographic bins**: the galaxies split into redshift bins, five
+  source bins (whose shapes are measured) and five lens bins (whose
+  positions are counted).
+- **Probes**: the two-point correlation functions of the data vector.
+  $`\xi_\pm(\theta)`$ (cosmic shear) correlate the shapes of source
+  galaxies in two source bins; $`\gamma_t(\theta)`$ (galaxy–galaxy
+  lensing) is the tangential shear of source galaxies around lens
+  galaxies; $`w(\theta)`$ (galaxy clustering) correlates the positions of
+  lens galaxies.
+- **Cosmic shear, 2×2pt, 3×2pt**: the likelihoods. Cosmic shear uses
+  $`\xi_\pm`$; 2×2pt uses $`\gamma_t`$ and $`w(\theta)`$; 3×2pt uses all three.
+- **IA, NLA, TATT**: intrinsic alignments (IA) are the alignments of
+  galaxy shapes by the tidal field, which add to the lensing signal. NLA
+  (nonlinear alignment) models them with an amplitude $`A_1^1`$ and a
+  redshift power-law index $`A_1^2`$. TATT (tidal alignment and tidal
+  torquing) adds a tidal-torquing amplitude $`A_2^1`$, its index $`A_2^2`$
+  and a density weighting $`b_{\rm TA}`$.
+- **Limber, non-Limber, FKEM**: the Limber approximation projects the
+  three-dimensional power spectrum with one wavenumber per distance; a
+  non-Limber projection keeps the integral over wavenumber, with
+  spherical Bessel functions. FKEM is the non-Limber method of Fang,
+  Krause, Eifler and MacCrann ([arXiv:1911.11947](https://arxiv.org/abs/1911.11947)),
+  explained in the section [The non-Limber checks in ΛCDM](#nonlimber_checks).
+- **Early exit**: below `lmax_nonlimber`, the non-Limber calculation of a
+  lens bin or a lens–source pair stops once it agrees with Limber within
+  a tolerance (`nonlimber_tolerance_gg`, `nonlimber_tolerance_gs`); the
+  section [The non-Limber to Limber transition](#nonlimber_projection)
+  explains it.
+- **EE2**: EuclidEmulator2, an emulator of the gravity-only nonlinear
+  matter power spectrum.
+- **$`\Delta\chi^2`$**: the distance between two predicted data vectors,
+  weighted by the survey covariance (the section
+  [How accurate is accurate enough](#accuracy_rule)).
+- **MCMC and postprocessing settings**: the MCMC settings are the
+  numerical settings a chain (Markov chain Monte Carlo) runs with. The
+  postprocessing (post) settings are stricter settings applied after the
+  chain, when its samples are evaluated again and reweighted (importance
+  sampling).
+- **w0waCDM, CPL**: ΛCDM with a dark-energy equation of state that
+  changes with the scale factor $`a`$, $`w(a) = w_0 + w_a(1 - a)`$, the
+  Chevallier–Polarski–Linder (CPL) form. ΛCDM is $`w_0 = -1`$, $`w_a = 0`$.
+- **FoM**: the figure of merit of a Fisher forecast, the inverse area of
+  the forecast ellipse of a parameter pair (the section
+  [What the FoM measures](#fom_definition)).
 
 ## How the priors shape the focused points <a name="focused_covariance"></a>
 
