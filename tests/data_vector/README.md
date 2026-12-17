@@ -125,12 +125,18 @@ defines the terms this guide uses.
 
 ## Test input and output <a name="test_io"></a>
 
+Every output of the tests goes below the project's `chains/` folder,
+`projects/lsst_y1/chains/`, which the repository does not track. This
+guide writes output paths from `chains/` on, for example
+`chains/native_integration/`; commands keep the full path, because they
+run from `Cocoa/`.
+
 The tests do not read the example yamls at the project root, as users often modify them. 
 Instead, tests read baseline copies of those examples in `tests/baseline_yamls/`
 (`baseline` copies hereafter means these copies). 
 
 A test run writes only into its own run folder,
-`chains/data_vector_tests/<run>/`, which the repository does not track.
+`chains/data_vector_tests/<run>/`.
 On a cluster `<run>` is the SLURM job ID; on a laptop it is the start
 time, `MMDD-HHMM`. After the run, a user can apply its 
 recommended settings to the project yamls (see
@@ -401,7 +407,7 @@ The options:
 - `LAST_STAGE=N` (an environment variable): skip every stage numbered
   above `N`.
 
-The run writes only into `projects/lsst_y1/chains/data_vector_tests/<run>/`:
+The run writes only into `chains/data_vector_tests/<run>/`:
 one log per step in `logs/`, the state of each step in `progress.txt`, the
 working copies of the yamls in `yamls/`, the run's copy of the published
 records in `tests/` and one line per step in `summary.txt`. A failed test is recorded and the run goes on; a failed
@@ -670,7 +676,7 @@ COCOA_NATIVE_COST_SEARCH=1 python -m pytest -s -v \
 The search scores the candidates of each probe at its focused points
 and at the broad points, against the reference of Table 2. The reports
 `cost_shear.txt` and `cost_3x2pt.txt` record the native likelihood
-costs for NLA and TATT, in `projects/lsst_y1/chains/native_integration/`.
+costs for NLA and TATT, in `chains/native_integration/`.
 
 **Step :four:**: Measure the targeted tail errors and native costs.
 
@@ -680,15 +686,15 @@ COCOA_TEST_NATIVE_SCAN=1 python -m pytest -s -v \
 ```
 
 The check writes one table per likelihood, `native_integration_selection.txt`
-and `native_integration_candidates.png` to `projects/lsst_y1/chains/native_integration`.
+and `native_integration_candidates.png` to `chains/native_integration`.
 
 **Step :five:**: Redraw Figure 2 from a saved selection table,
 `native_integration_selection.txt`. Step :four: writes it to
-`projects/lsst_y1/chains/native_integration`; an end-to-end run writes
-it to `projects/lsst_y1/chains/data_vector_tests/JOB_ID/tests/data_vector/figures`
+`chains/native_integration`; an end-to-end run writes
+it to `chains/data_vector_tests/JOB_ID/tests/data_vector/figures`
 (replace the folder in the command below). Run one of these alternatives.
 
-From the table of Step :four:, into `projects/lsst_y1/chains/generate_native_integration_figure/`:
+From the table of Step :four:, into `chains/generate_native_integration_figure/`:
 
 ```bash
 python projects/lsst_y1/tests/data_vector/generate_native_integration_figure.py \
@@ -913,7 +919,7 @@ the same folder.
 python projects/lsst_y1/tests/data_vector/nonlimber_limber_scan.py --bank broad
 ```
 
-The records go to `projects/lsst_y1/chains/nonlimber_limber_scan/`.
+The records go to `chains/nonlimber_limber_scan/`.
 Each lists the Δχ² of each point and ends with its decision: `0` keeps
 the non-Limber calculation, `1` uses Limber at every multipole.
 
@@ -1512,7 +1518,7 @@ setting from the focused record in the same output folder.
 python projects/lsst_y1/tests/data_vector/nonlimber_boost_scan.py --bank broad
 ```
 
-The records go to `projects/lsst_y1/chains/nonlimber_boost_scan/`; the
+The records go to `chains/nonlimber_boost_scan/`; the
 installed copies are in `figures/`. Each ends with the selected setting:
 
 ```text
@@ -1573,7 +1579,7 @@ mpirun -n 2 --bind-to none python -m mpi4py \
 
 The scan runs the focused points, then the broad points. It writes
 `nonlimber_settings_scan_focused.txt` and `nonlimber_settings_scan.txt`
-to `projects/lsst_y1/chains/nonlimber_settings_scan/`.
+to `chains/nonlimber_settings_scan/`.
 
 **Step :three:** (developers): Publish the broad record.
 
@@ -1596,7 +1602,7 @@ python projects/lsst_y1/tests/data_vector/nonlimber_joint_refinement.py --dry-ru
 ```
 
 **Step :five:**: Reproduce the joint refinement. The script writes its
-three records to `projects/lsst_y1/chains/nonlimber_joint_refinement/`.
+three records to `chains/nonlimber_joint_refinement/`.
 Add `--output-dir projects/lsst_y1/tests/data_vector/figures` to write
 the published records.
 
@@ -1694,7 +1700,7 @@ reference.
 The gray line marks the accuracy limit.
 
 The records of a run are
-`projects/lsst_y1/chains/accuracy_grid_scan/<effect>_<probe>_<bank>.txt`;
+`chains/accuracy_grid_scan/<effect>_<probe>_<bank>.txt`;
 the installed records are
 `tests/data_vector/figures/accuracy_grid_<effect>_<probe>_<bank>.txt`.
 
@@ -1856,7 +1862,7 @@ The options `--effect` (`pk_z`, `pk_k`, `lensing_efficiency`,
 `fastpt`) and `--likelihood` (`shear`, `3x2pt`) select the check.
 
 **Step :four:**: Select the MCMC settings on the focused points. Each
-run writes its record to `projects/lsst_y1/chains/accuracy_grid_scan/`.
+run writes its record to `chains/accuracy_grid_scan/`.
 
 <details><summary>Linux</summary>
 
@@ -2534,7 +2540,7 @@ records, without evaluating a model: a $`\Delta\chi^2`$ panel and a
 time panel for every row of the scan, with the selected row marked.
 Run one of these alternatives.
 
-Into `projects/lsst_y1/chains/plot_cosmolike_postprocessing/`:
+Into `chains/plot_cosmolike_postprocessing/`:
 
 ```bash
 python projects/lsst_y1/tests/data_vector/plot_cosmolike_postprocessing.py
@@ -2725,7 +2731,7 @@ coordinates. The scoring ranks share the ordered measurements from this run.
 **Step :two:**: Redraw Figure 10 from the saved points. Run one of these
 alternatives.
 
-Into `projects/lsst_y1/chains/plot_lcdm_w0wa_space/`:
+Into `chains/plot_lcdm_w0wa_space/`:
 
 ```bash
 python projects/lsst_y1/tests/data_vector/plot_lcdm_w0wa_space.py
@@ -2810,12 +2816,12 @@ python projects/lsst_y1/tests/data_vector/score_w0wa_broad_baseline.py --probe 3
 ```
 
 `--install` writes the scorer's record beside `results.json`; without
-it, the record goes to `projects/lsst_y1/chains/w0wa_accuracy/<probe>/`.
+it, the record goes to `chains/w0wa_accuracy/<probe>/`.
 
 **Step :seven:**: Draw Figure 11 from the saved records. Run one of these
 alternatives.
 
-Into `projects/lsst_y1/chains/plot_lcdm_w0wa_accuracy/`:
+Into `chains/plot_lcdm_w0wa_accuracy/`:
 
 ```bash
 python projects/lsst_y1/tests/data_vector/plot_lcdm_w0wa_accuracy.py
@@ -2837,7 +2843,7 @@ the same `--output`.
 The end-to-end run keeps `w0wa_timings/<probe>/timing.json` in its run
 folder for scoring and resume. It writes the temporary vectors to
 `w0wa_accuracy/<probe>/` in that same folder. Standalone commands use
-`projects/lsst_y1/chains/w0wa_accuracy/<probe>/timing.json` by default.
+`chains/w0wa_accuracy/<probe>/timing.json` by default.
 If you set `--work`, use the same folder for timing and scoring. These
 measurements stay out of Git. Publication keeps the scientific results.
 
@@ -3081,7 +3087,7 @@ selection.
 **Step :one:**: Redraw the serial run of
 [Running the comparison](#emulator_running) from its saved points,
 distances and contours. After an end-to-end run, the comparison folders
-are `projects/lsst_y1/chains/data_vector_tests/JOB_ID/e5_shear` and
+are `chains/data_vector_tests/JOB_ID/e5_shear` and
 `e5_3x2pt` instead.
 
 ```bash
@@ -4022,7 +4028,7 @@ PASSED
 **Step :three:**: (optional) Regenerate Figures 14 and 15. Run one of these
 alternatives.
 
-Into `projects/lsst_y1/chains/generate_photoz_convention_figure/`:
+Into `chains/generate_photoz_convention_figure/`:
 
 ```bash
 python projects/lsst_y1/tests/data_vector/generate_photoz_convention_figure.py
@@ -4521,7 +4527,7 @@ PASSED
 ================= 2 passed, 23 deselected in 116.88s (0:01:56) =================
 ```
 
-The two files in `projects/lsst_y1/chains/nonlinear_comparison/frozen/`
+The two files in `chains/nonlinear_comparison/frozen/`
 store $`\Omega_m`$, $`n_s`$, $`10^9 A_s`$ and both distances for each
 cosmology. In a run of [run_end_to_end.sh](run_end_to_end.sh), they go
 to `nonlinear_comparison/frozen/` of the run folder. The option
@@ -4529,9 +4535,9 @@ to `nonlinear_comparison/frozen/` of the run folder. The option
 writes a separate pair of tables under `ones/`.
 
 **Step :three:**: Redraw the prediction distances from the two saved
-tables: in `projects/lsst_y1/chains/nonlinear_comparison/frozen` after
+tables: in `chains/nonlinear_comparison/frozen` after
 Step :two:, in
-`projects/lsst_y1/chains/data_vector_tests/JOB_ID/nonlinear_comparison/frozen`
+`chains/data_vector_tests/JOB_ID/nonlinear_comparison/frozen`
 after an end-to-end run.
 
 ```bash
@@ -5090,7 +5096,7 @@ the directory containing `<step>.log`: the launch commands, the MPI
 bindings and the detailed output.
 
 **What you get.** Results go to
-`projects/lsst_y1/chains/data_vector_tests/<job id>/`, where
+`chains/data_vector_tests/<job id>/`, where
 `summary.txt` lists every step with status and time. Resume an
 interrupted run with `--resume`. The run computes with working copies
 of the baseline yamls and lists, in `recommended_settings.tsv`, the
@@ -5157,7 +5163,7 @@ mkdir -p projects/lsst_y1/chains/data_vector_tests
 tar -C projects/lsst_y1/chains/data_vector_tests -xJf lsst_y1_run_JOB_ID.tar.xz
 ```
 
-The run is then at `projects/lsst_y1/chains/data_vector_tests/JOB_ID/`, where
+The run is then at `chains/data_vector_tests/JOB_ID/`, where
 the commands below read it. Git does not track `chains/`.
 
 ### Applying a report after the run
@@ -5268,9 +5274,9 @@ folder.
 python projects/lsst_y1/tests/data_vector/update_readme_results.py --run lsst_y1_run_JOB_ID.tar.xz
 ```
 
-A tar is extracted into `projects/lsst_y1/chains/data_vector_tests/JOB_ID/`
+A tar is extracted into `chains/data_vector_tests/JOB_ID/`
 (a folder there is used as it is). The output goes to
-`projects/lsst_y1/chains/readme_results/JOB_ID/`:
+`chains/readme_results/JOB_ID/`:
 
 - `README_results.md`: every table under its key, ready to paste over
   the table that follows the same key in this README;
