@@ -23,7 +23,7 @@ nothing. --reuse-rows-from OLD_TABLE keeps the rows of unchanged broad
 points.
 """
 
-import test_w0wa_accuracy as accuracy
+from test_w0wa_accuracy import accuracy_driver as accuracy
 from shared_test_units import w0wa_scoring as common
 
 ROW_KEYS = common.ROW_KEYS

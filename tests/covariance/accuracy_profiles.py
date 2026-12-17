@@ -14,7 +14,7 @@ from shared_test_units.w0wa_scoring import table1_setting
 
 # The direct check_accuracy.py command needs the project namespace on the path.
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
-from projects.lsst_y1.tests.data_vector import test_w0wa_accuracy as accuracy
+from projects.lsst_y1.tests.data_vector.test_w0wa_accuracy import accuracy_driver as accuracy
 
 
 def profiles():

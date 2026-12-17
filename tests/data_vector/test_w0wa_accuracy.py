@@ -1,5 +1,13 @@
 """Select the numerical settings of the lsst_y1 w0wa MCMC examples by golden rule 1.
 
+How to read this file
+---------------------
+Start with the two probe definitions and the shared methods inherited
+by ProjectW0waAccuracy. The instance accuracy_driver supplies the same
+inputs to the command line, the plots and the covariance comparison.
+Follow its candidates method for the numerical choices and its main
+method for the order of the checks.
+
 The w0wa examples are mcmc/EXAMPLE_MCMC3.yaml (cosmic shear) and
 EXAMPLE_MCMC4.yaml (3x2pt); the script reads their baseline copies in
 tests/baseline_yamls/mcmc/. A fixed candidate ladder (candidates()) runs
@@ -263,80 +271,10 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
     WORK = WORK
 
 
+# The project supplies the survey inputs once. Other scripts import this
+# instance and call accuracy_driver.configuration(probe), for example.
+# Python supplies the instance as self, so a call uses this survey's settings.
 accuracy_driver = ProjectW0waAccuracy()
-
-# Each name below is a method bound to this project's driver. Importers
-# use these functions for scoring, plots and covariance profiles without
-# constructing another model or repeating the selection code.
-digest = accuracy_driver.digest
-canonical = accuracy_driver.canonical
-dependencies = accuracy_driver.dependencies
-configuration = accuracy_driver.configuration
-lcdm_start_controls = accuracy_driver.lcdm_start_controls
-candidates = accuracy_driver.candidates
-camb_theory_options = accuracy_driver.camb_theory_options
-lcdm_example = accuracy_driver.lcdm_example
-lcdm_twin_values = accuracy_driver.lcdm_twin_values
-verify_lcdm_start = accuracy_driver.verify_lcdm_start
-bank = accuracy_driver.bank
-provenance = accuracy_driver.provenance
-computation_identity = accuracy_driver.computation_identity
-_check_worker_places = accuracy_driver._check_worker_places
-worker = accuracy_driver.worker
-evaluate = accuracy_driver.evaluate
-evaluate_all = accuracy_driver.evaluate_all
-_row_cost = accuracy_driver._row_cost
-evaluate_all_rows = accuracy_driver.evaluate_all_rows
-distances = accuracy_driver.distances
-stored_references = accuracy_driver.stored_references
-reused_reference = accuracy_driver.reused_reference
-reference_result = accuracy_driver.reference_result
-preflight_jobs = accuracy_driver.preflight_jobs
-_validate_preflight_readback = accuracy_driver._validate_preflight_readback
-preflight_results = accuracy_driver.preflight_results
-run_preflight = accuracy_driver.run_preflight
-validate_production = accuracy_driver.validate_production
-selection_differences = accuracy_driver.selection_differences
-provenance_support = accuracy_driver.provenance_support
-committed = accuracy_driver.committed
-warn_if_uncommitted = accuracy_driver.warn_if_uncommitted
-receipt_problem = accuracy_driver.receipt_problem
-paired_owners = accuracy_driver.paired_owners
-evaluate_pairs = accuracy_driver.evaluate_pairs
-run_retime = accuracy_driver.run_retime
-paired_timing_path = accuracy_driver.paired_timing_path
-read_paired_timings = accuracy_driver.read_paired_timings
-timing_problem = accuracy_driver.timing_problem
-affordable = accuracy_driver.affordable
-median_gain = accuracy_driver.median_gain
-select = accuracy_driver.select
-postprocessing = accuracy_driver.postprocessing
-native_helpers = accuracy_driver.native_helpers
-post_rung = accuracy_driver.post_rung
-set_integration = accuracy_driver.set_integration
-nonlimber_controls = accuracy_driver.nonlimber_controls
-selected_post_line = accuracy_driver.selected_post_line
-lcdm_post_record_values = accuracy_driver.lcdm_post_record_values
-lcdm_post_floor = accuracy_driver.lcdm_post_floor
-lcdm_floor_problems = accuracy_driver.lcdm_floor_problems
-cosmolike_post_settings = accuracy_driver.cosmolike_post_settings
-cosmolike_post_choice = accuracy_driver.cosmolike_post_choice
-cosmolike_post_rows = accuracy_driver.cosmolike_post_rows
-cosmolike_post_pick = accuracy_driver.cosmolike_post_pick
-cosmolike_post_reselect = accuracy_driver.cosmolike_post_reselect
-cosmolike_post_scan = accuracy_driver.cosmolike_post_scan
-cosmolike_post_lines = accuracy_driver.cosmolike_post_lines
-lcdm_record = accuracy_driver.lcdm_record
-control_label = accuracy_driver.control_label
-figure_helpers = accuracy_driver.figure_helpers
-record_labels = accuracy_driver.record_labels
-record_planes = accuracy_driver.record_planes
-record_point_values = accuracy_driver.record_point_values
-saved_record_contours = accuracy_driver.saved_record_contours
-plot_records = accuracy_driver.plot_records
-record_contours = accuracy_driver.record_contours
-contours = accuracy_driver.contours
-main = accuracy_driver.main
 
 
 # pytest collects functions with a test_ prefix. These short functions
@@ -417,4 +355,4 @@ test_yaml.__test__ = False
 test_input.__test__ = False
 
 if __name__ == '__main__':
-    main()
+    accuracy_driver.main()

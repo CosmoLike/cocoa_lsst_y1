@@ -29,7 +29,7 @@ configure_plotting()
 HERE = Path(__file__).resolve().parent
 
 
-import test_w0wa_accuracy as accuracy
+from test_w0wa_accuracy import accuracy_driver as accuracy
 from shared_test_units import plot_accuracy_and_points as common
 
 
@@ -53,7 +53,7 @@ def draw(
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--w0wa-record', type=Path,
-                        default=accuracy.accuracy_driver.records_for(
+                        default=accuracy.records_for(
                             '3x2pt', 'results.json') / '3x2pt/results.json')
     # the default figure goes to the project's chains/, which git does
     # not track; the published one changes only when --output names it
