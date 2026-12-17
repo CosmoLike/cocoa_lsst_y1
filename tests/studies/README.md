@@ -15,7 +15,7 @@ affect predictions. They can be expensive, so they run separately from
 the routine tests.
 
 The shared guide to the n(z) reconstruction study is
-the section "The n(z) reconstruction study" of `cosmolike_notebook_utils/README.md`
+the section "The n(z) reconstruction study" of the shared test units README
 in the CosmoLike core. It gives the reconstruction definitions, the distance
 metric, the area accounting, the figure construction and the run options.
 This file records the LSST Y1 measurements.
@@ -82,7 +82,8 @@ changing the histogram interpretation.
 ## Run the study <a name="run_study"></a>
 
 The environment setup, stage selection and accuracy options are in the
-shared guide (`cosmolike_notebook_utils/README.md` in the CosmoLike core, section "Run the study").
+shared guide (the shared test units README in the CosmoLike core, section "Running the n(z)
+reconstruction study").
 
 We assume the cocoa environment is active, Cocoa is activated
 (`source start_cocoa.sh`) and the current folder is `cocoa/Cocoa/`.
@@ -102,13 +103,18 @@ We assume the cocoa environment is active, Cocoa is activated
     --output projects/lsst_y1/chains/nz_reconstruction
   ```
 
-**Step :two:**: (optional) redraw Figure 1 from the saved records, without a
-cosmology calculation.
+**Step :two:**: (optional) redraw Figure 1 from copies of the saved records,
+without a cosmology calculation. The figure is `reconstructions.png` in
+`chains/nz_reconstruction_redraw/`.
 
 ```bash
+mkdir -p projects/lsst_y1/chains/nz_reconstruction_redraw
+cp projects/lsst_y1/tests/studies/results/probability.json \
+  projects/lsst_y1/tests/studies/results/probability.npz \
+  projects/lsst_y1/chains/nz_reconstruction_redraw/
 python \
   external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_nz_reconstruction.py \
-  projects/lsst_y1/tests/studies/results
+  projects/lsst_y1/chains/nz_reconstruction_redraw
 ```
 
 The [comparison record](results/comparison.json), the
