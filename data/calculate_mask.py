@@ -17,17 +17,30 @@ file name); the efficiency is low when the source bin overlaps with or lies
 in front of the lens bin.
 
 Run from any folder: python calculate_mask.py. The six files are written
-to the current folder, two columns each (element index, 0/1); the
-project's data folder ships them as lsst_y1_M<n>_GGLOLAP0.05.mask.
+to the project's chains/calculate_mask/ folder by default, two columns
+each (element index, 0/1). Use --output-dir to choose another folder.
+The project's data folder ships them as lsst_y1_M<n>_GGLOLAP0.05.mask.
 """
+import argparse
 import numpy as np
 import os
+from pathlib import Path
 from astropy.cosmology import FlatLambdaCDM
 import math as mt
 
 # gamma_t lens-source pairs with lensing efficiency at or below this value
 # are removed (see ggl_efficiency below)
 ggl_efficiency_cut = [0.05]
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--output-dir",
+    type=Path,
+    default=Path(__file__).resolve().parent.parent / "chains/calculate_mask",
+    help="folder for the generated masks",
+)
+output_dir = parser.parse_args().output_dir
+output_dir.mkdir(parents=True, exist_ok=True)
 
 # Scale-cut choices of each mask ----------------------------------------------
 # xi_+ and xi_- relate to the shear power spectrum C_l through Bessel
@@ -209,7 +222,7 @@ for Year in [1]:
     w_mask = np.hstack([(theta[:-1] > ang_cut(zavg[i])) for i in range(N_LENS)])
 
     # Output: the four blocks in data-vector order, written as two columns
-    # (element index, 0.0 or 1.0) to the current folder ----------------------
+    # (element index, 0.0 or 1.0) to the output folder -----------------------
     mask = np.hstack([
         ξp_mask,
         ξm_mask,
@@ -218,8 +231,10 @@ for Year in [1]:
     ])
     if (1 == Year):
       np.savetxt(
-          "LSST_Y" + str(Year) + "_M" + str(mask_choice) +
-        "_GGLOLAP" + str(ggl_efficiency_cut[0]) + ".mask",
+          output_dir / (
+              "LSST_Y" + str(Year) + "_M" + str(mask_choice) +
+              "_GGLOLAP" + str(ggl_efficiency_cut[0]) + ".mask"
+          ),
           np.column_stack((np.arange(0,len(mask)), mask)),
           fmt='%d %1.1f',
       )

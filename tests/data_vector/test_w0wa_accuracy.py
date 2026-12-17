@@ -36,7 +36,7 @@ Other modes: --dry-run, --points, --plot, --validate-production,
 --apply-selection [--write-yamls], --replay, --cosmolike-postprocessing
 [--reselect]. References come from the reference store when their key
 matches (--recompute-references computes them again). Records go to
-w0wa_accuracy/<probe>/ (--output). Temporary vectors (--work) go under
+chains/test_w0wa_accuracy/<probe>/ (--output). Temporary vectors (--work) go under
 the current run or, for standalone commands, chains/w0wa_accuracy/.
 
 The test_* functions are pytest unit tests of the selection logic; they
@@ -84,14 +84,15 @@ COCOA = PROJECT.parents[1]
 # Fisher matrix, bounded covariance, the focused and broad point banks, and
 # reference.json with the hashes that bank() checks.
 REFERENCE = TESTS / 'fisher_reference' / 'mcmc_w0wa'
-# Default --output folder, next to this script; one subfolder per probe.
-# It holds only the records (results.json, the preflight
-# receipt, reference_stability.txt).
-OUTPUT = SCRIPT.with_name('w0wa_accuracy')
-# Standalone measurements and temporary vectors stay under chains/.
+# Published records are read-only inputs unless named explicitly.
+PUBLISHED = SCRIPT.with_name('w0wa_accuracy')
+OUTPUT = PROJECT / 'chains' / 'test_w0wa_accuracy'
+# Keep the temporary worker files separate from the records.
 WORK = PROJECT / 'chains' / 'w0wa_accuracy'
 if os.environ.get('COCOA_TEST_RUN'):
-    WORK = Path(os.environ['COCOA_TEST_RUN']).resolve() / 'w0wa_accuracy'
+    run = Path(os.environ['COCOA_TEST_RUN']).resolve()
+    WORK = run / 'w0wa_accuracy'
+    OUTPUT = run / 'tests/data_vector/w0wa_accuracy'
 # Probe name -> number n of its w0wa example, mcmc/EXAMPLE_MCMC<n>.yaml
 # (read from its baseline copy, test_yaml()).
 PROBES = {'shear': 3, '3x2pt': 4}
@@ -245,6 +246,7 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
     NATIVE_REFERENCE = NATIVE_REFERENCE
     OMEGA_AS_CONTOURS = OMEGA_AS_CONTOURS
     OUTPUT = OUTPUT
+    PUBLISHED = PUBLISHED
     POST_NONLIMBER_CAPS = POST_NONLIMBER_CAPS
     PREFLIGHT_METHOD = PREFLIGHT_METHOD
     PROBES = PROBES

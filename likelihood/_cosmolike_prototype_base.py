@@ -716,7 +716,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     )
 
     # log10k_interp_2D = log10 of k [1/Mpc, CAMB's unit] at the k nodes of the
-    # P(k, z) tables: 1500 nodes at boost 1 between k = 1.0e-5 and 100/Mpc.
+    # P(k, z) tables: 1500 nodes at boost 1 between k = 10^-4.99 and 100/Mpc.
     # set_cosmo_related subtracts log10(h) to send k in h/Mpc to cosmolike.
     # pk_k_refinement = r multiplies the number of intervals, n - 1 -> r(n - 1),
     # with the endpoints fixed: the grid stays uniform in log10 k, its nodes
