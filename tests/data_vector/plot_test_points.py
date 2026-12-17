@@ -36,7 +36,9 @@ configure_plotting()
 
 import os
 from shared_test_units.baseline_yamls import test_input
-from shared_test_units.point_plots import (
+# Other survey scripts import these helpers from this file. Keeping the
+# names here lets those scripts use the same settings as this command.
+from shared_test_units.plot_accuracy_and_points import (
     EXCLUDED_COLOR, SIGMA8_WINDOW, allowed_region, draw, sigma8_window_text,
 )
 

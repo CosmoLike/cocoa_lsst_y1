@@ -32,7 +32,7 @@ CORE = (
 )
 sys.path.insert(0, str(CORE))
 from shared_test_units import worker_process
-from shared_test_units.tests.likelihood_state_check.check_likelihood_state import (
+from shared_test_units.tests.native_checks.likelihood_state_check.check_likelihood_state import (
     copy_inputs,
     file_hash,
     verify_snapshot,

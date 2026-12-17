@@ -4,7 +4,7 @@ The C code reports through one logger, log_log of log.c, which prints a
 message only when its level is at or above the current threshold. The
 levels are 0 trace, 1 debug, 2 info, 3 warn, 4 error and 5 fatal. The
 Python setters ci.set_log_level_info and ci.set_log_level_debug set that
-threshold. The shared check (shared_test_units/interface_logging.py)
+threshold. The shared check (shared_test_units/worker_process.py)
 switches info, debug, info and sends one probe message at each level
 through the C logger: at info the trace and debug probes must be
 filtered out, at debug only the trace probe.
@@ -27,7 +27,7 @@ import sys
 
 # shared_test_units resolves because tests/conftest.py puts cosmolike_core
 # on the import path before pytest imports this module
-from shared_test_units.interface_logging import assert_compiled_log_level_setters
+from shared_test_units.worker_process import assert_compiled_log_level_setters
 
 
 def test_compiled_log_level_setters(capfd):

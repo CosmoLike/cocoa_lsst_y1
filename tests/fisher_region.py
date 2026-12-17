@@ -239,7 +239,7 @@ def draw(tables, output=None, mpi_comm=None):
         output.mkdir(parents=True, exist_ok=True)
         pins_file = str(output / "pins.json")
     if "e5" in tables:
-        from shared_test_units.focused_tables import redraw_e5_focused_tables
+        from shared_test_units.readme_results import redraw_e5_focused_tables
 
         for probe, folder in E5_FOLDERS.items():
             destination = None
@@ -652,7 +652,7 @@ def publish_run(run):
     import shutil
 
     from shared_test_units import reference_store
-    from shared_test_units.nonlimber_joint import require_current_record
+    from shared_test_units.nonlimber_checks import require_current_record
 
     run = Path(run).resolve()
     source = run / "tests"

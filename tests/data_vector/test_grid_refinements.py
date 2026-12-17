@@ -27,7 +27,7 @@ import sys
 # shared harness resolves no matter where pytest was launched from.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
-from shared_test_units.grid_refinements import build_grid_tests
+from shared_test_units.small_suites import build_grid_tests
 
 _suite = build_grid_tests(u=u, project=Path(__file__).resolve().parents[2].name)
 test_python_pk_z_grid_transition = _suite["transition"]

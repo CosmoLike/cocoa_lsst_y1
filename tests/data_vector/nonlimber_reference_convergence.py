@@ -39,7 +39,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nonlimber_settings_scan as scan
 
-from shared_test_units.nonlimber_reference_convergence_driver import (
+# Other survey scripts import these helpers from this file. Keeping the
+# names here lets those scripts use the same settings as this command.
+from shared_test_units.nonlimber_scans import (
     CAPS,
     BOOSTS,
     CORNER,
@@ -47,7 +49,7 @@ from shared_test_units.nonlimber_reference_convergence_driver import (
     N_SELECTED,
     SMALLEST_CAP,
     LARGEST_GRID_FACTOR,
-    RECORDED_KEYS,
+    REFERENCE_RECORDED_KEYS as RECORDED_KEYS,
     RECORD_NAME,
     RECORD_POINTS_PREFIX,
     RECORD_STABILITY_PREFIX,
@@ -61,6 +63,7 @@ _driver = ReferenceConvergence(
     source_file=__file__,
     module_doc=__doc__,
 )
+# These method names expose the configured scan to project tests and plots.
 project_name = _driver.project_name
 cell_text = _driver.cell_text
 read_stability_record = _driver.read_stability_record

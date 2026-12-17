@@ -1,16 +1,26 @@
-"""Check the LSST Y1 M1 mask against covariance row identities."""
+"""Check the project's scale-cut mask against covariance rows.
+
+The M1 mask marks measured bins; this test preserves their
+galaxy and shear row identities after excluded pairs are removed.
+
+Run from Cocoa/:
+
+  python -m pytest projects/lsst_y1/tests/covariance/test_fom_mask.py
+"""
 
 from pathlib import Path
 
 import numpy as np
 
-from shared_test_units.covariance_fom import _rows
+from shared_test_units.covariance_fom_and_checks import _rows
 
 
 def test_lsst_retained_mask_keeps_observable_identity():
     """The shipped mask maps retained galaxy–shear pairs without changing bins."""
     project = Path(__file__).resolve().parents[2]
     mask_file = project / "tests/frozen/data/lsst_y1_M1_GGLOLAP0.05.mask"
+    # Column zero is the native row index; column one selects the bin.
+    # Sixty observable rows each have 26 angular bins in this mask.
     mask_table = np.loadtxt(mask_file)
     np.testing.assert_array_equal(mask_table[:, 0], np.arange(1560))
     mask = mask_table[:, 1].astype(bool)

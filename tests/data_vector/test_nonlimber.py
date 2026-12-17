@@ -196,7 +196,7 @@ TestNonLimberLowrankGG = u.lowrank_gg_suite(
 #     python -m pytest ./projects/lsst_y1/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -s
 
 import nonlimber_bias
-from shared_test_units.nonlimber_scan_checks import build_nonlimber_checks
+from shared_test_units.nonlimber_checks import build_nonlimber_checks
 
 _checks = build_nonlimber_checks(
     u=u, ci=ci, bias=nonlimber_bias, likelihood="lsst_y1.combo_3x2pt",

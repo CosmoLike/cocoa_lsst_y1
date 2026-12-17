@@ -60,13 +60,8 @@ without it the other ranks would wait forever at the next collective call
 share one memory controller), so its T OpenMP threads run on distinct
 cores; _check_worker_places() checks this.
 """
-import argparse
-from copy import deepcopy
-from hashlib import sha256
-import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 
 # The driver owns the MPI communicator. Cobaya runs locally on each rank.
@@ -222,9 +217,17 @@ REFERENCE_JOBS = (
 )
 
 sys.path.insert(0, str(COCOA / 'external_modules/code/cosmolike_core'))
-from shared_test_units.w0wa_accuracy_driver import W0waAccuracyDriver
+from shared_test_units.w0wa_scoring import W0waAccuracyDriver
+
 
 class ProjectW0waAccuracy(W0waAccuracyDriver):
+    """Bind the shared sampling and postprocessing checks to this survey.
+
+    The right side of each assignment below names a module constant.
+    The class exposes it on each instance so the shared driver can read
+    the project's settings without importing the project itself.
+    """
+
     BROAD_SEED_REPLACEMENTS = True
     DATA_NAME = 'lsst_y1'
     LMAX_BY_PROBE = {'shear': 50000, '3x2pt': 65000}
@@ -262,6 +265,9 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
 
 accuracy_driver = ProjectW0waAccuracy()
 
+# Each name below is a method bound to this project's driver. Importers
+# use these functions for scoring, plots and covariance profiles without
+# constructing another model or repeating the selection code.
 digest = accuracy_driver.digest
 canonical = accuracy_driver.canonical
 dependencies = accuracy_driver.dependencies
@@ -331,49 +337,82 @@ plot_records = accuracy_driver.plot_records
 record_contours = accuracy_driver.record_contours
 contours = accuracy_driver.contours
 main = accuracy_driver.main
+
+
+# pytest collects functions with a test_ prefix. These short functions
+# pass its fixtures to the same driver as the numerical command.
 def test_yaml(relative):
+    """Locate a baseline example or the working copy selected by this run."""
     return accuracy_driver.test_yaml(relative)
 
+
 def test_input(relative):
+    """Resolve a saved input relative to this survey’s test directory."""
     return accuracy_driver.test_input(relative)
 
+
 def test_evaluate_worker_environment(tmp_path):
+    """Check that worker requests preserve the rank environment and warm-up."""
     return accuracy_driver.test_evaluate_worker_environment(tmp_path)
 
+
 def test_preflight_receipt_threads(tmp_path):
+    """Reject a receipt that did not verify both native thread counts."""
     return accuracy_driver.test_preflight_receipt_threads(tmp_path)
 
+
 def test_paired_owners():
+    """Keep a baseline and its candidate costs on the same MPI rank."""
     return accuracy_driver.test_paired_owners()
 
+
 def test_local_paired_times(tmp_path):
+    """Check the saved timings against the points and settings of this run."""
     return accuracy_driver.test_local_paired_times(tmp_path)
 
+
 def test_ladder_postprocessing_fallback():
+    """When no candidate passes, prefer the smallest worst error."""
     return accuracy_driver.test_ladder_postprocessing_fallback()
 
+
 def test_cosmolike_post_choice():
+    """Check candidate order and the minimum quadrature settings."""
     return accuracy_driver.test_cosmolike_post_choice()
 
+
 def test_cosmolike_post_reselect(tmp_path):
+    """Verify that rescoring refuses a record for a different scan."""
     return accuracy_driver.test_cosmolike_post_reselect(tmp_path)
 
+
 def test_lcdm_post_record_values(tmp_path):
+    """Read exactly one selected row from each fixed-dark-energy record."""
     return accuracy_driver.test_lcdm_post_record_values(tmp_path)
 
+
 def test_lcdm_floor_problems():
+    """Catch settings below the fixed-dark-energy accuracy requirements."""
     return accuracy_driver.test_lcdm_floor_problems()
 
+
 def test_cosmolike_post_choice_combined():
+    """Check the choice when several numerical controls change together."""
     return accuracy_driver.test_cosmolike_post_choice_combined()
 
+
 def test_cosmolike_post_choice_nonlimber():
+    """Check the choice when the galaxy projection cap changes."""
     return accuracy_driver.test_cosmolike_post_choice_nonlimber()
 
+
 def test_cosmolike_post_settings_nonlimber_caps():
+    """Check which multipole caps enter the postprocessing comparison."""
     return accuracy_driver.test_cosmolike_post_settings_nonlimber_caps()
 
 
+# The two path readers also start with test_. They take a filename,
+# not a pytest fixture, so exclude only those names from collection.
 test_yaml.__test__ = False
 test_input.__test__ = False
 

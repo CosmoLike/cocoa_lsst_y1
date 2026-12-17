@@ -32,7 +32,7 @@ from shared_test_units.plot_style import configure_plotting
 configure_plotting()
 
 from plot_test_points import tests_input
-from shared_test_units.point_plots import nmodels_points
+from shared_test_units.plot_accuracy_and_points import nmodels_points
 
 OUTPUT = SCRIPT.parents[2] / "chains" / "plot_nmodels_points"
 

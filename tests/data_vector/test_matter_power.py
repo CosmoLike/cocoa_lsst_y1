@@ -26,7 +26,7 @@ Started as a script, the file runs one of three modes instead:
     --ee2-benchmark NEW_FOLDER [--dry-run] [--install]
         compare the installed EE2 with the original code on the survey's
         own inputs and time the boost call alone
-        (shared_test_units/ee2_benchmark.py); --dry-run checks the inputs
+        (shared_test_units/emulator_inputs_and_ee2.py); --dry-run checks the inputs
         without building EE2, --install publishes the records;
     --redraw-ee2 RESULT_FOLDER
         redraw the EE2 figures from a saved benchmark;
@@ -91,7 +91,7 @@ TestBaryonDrift = u.baryon_drift_suite(u)
 def test_emul2_applies_external_baryon_suppression():
     """Check the external ratio on nonlinear power and its cache restoration."""
     import cosmolike_lsst_y1_interface as ci
-    from shared_test_units.baryon_suppression_suite import (
+    from shared_test_units.small_suites import (
         check_external_baryon_suppression,
     )
 
@@ -175,7 +175,7 @@ TestHalofitVsEE2 = u.nonlinear_suite(
 # idle under pytest
 if "__main__" == __name__:
     if "--ee2-benchmark" in sys.argv[1:] or "--redraw-ee2" in sys.argv[1:]:
-        from shared_test_units.ee2_benchmark import main
+        from shared_test_units.emulator_inputs_and_ee2 import main
 
         main(u, sys.argv[1:])
     elif "--redraw" in sys.argv[1:]:

@@ -16,7 +16,6 @@ redraws the published figure.
 """
 
 import argparse
-import json
 from pathlib import Path
 import sys
 
@@ -25,38 +24,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[4]
 from shared_test_units.plot_style import configure_plotting
 
 configure_plotting()
-from matplotlib import pyplot as plt
-from matplotlib.colors import LogNorm
-from matplotlib.lines import Line2D
-import numpy as np
-
-from test_w0wa_accuracy import (
-    IA_PAIR,
-    REFERENCE,
-    TESTS,
-    contours,
-    figure_helpers,
-    lcdm_record,
-    record_planes,
-    record_point_values,
-    saved_record_contours,
-)
 
 
 HERE = Path(__file__).resolve().parent
 
 
-
 import test_w0wa_accuracy as accuracy
-from shared_test_units import w0wa_plot_accuracy as common
+from shared_test_units import plot_accuracy_and_points as common
 
 
-def fisher_contours(row, tokens):
+def fisher_contours(
+    row,  # zero for LCDM, one for varying dark energy
+    tokens,  # the two parameter names
+):
+    """Project the survey Fisher matrix onto the requested parameter plane."""
     return common.fisher_contours(accuracy, row, tokens)
 
 
-def draw(w0wa_path, output, pairs=None):
-    return common.draw(accuracy, fisher_contours, w0wa_path, output, pairs)
+def draw(
+    w0wa_path,  # saved results of this survey
+    output,  # figure path
+    pairs=None,  # optional list of parameter planes
+):
+    """Draw both models using the same survey-specific contour reader."""
+    return common.draw_w0wa(accuracy, fisher_contours, w0wa_path, output, pairs)
 
 
 if __name__ == '__main__':

@@ -8,8 +8,8 @@ for all galaxy and shear pairs.
 from pathlib import Path
 import sys
 
-from shared_test_units import covariance_profiles as common
-from shared_test_units.w0wa_table1_post import table1_setting
+from shared_test_units import covariance_fom_and_checks as common
+from shared_test_units.w0wa_scoring import table1_setting
 
 
 # The direct check_accuracy.py command needs the project namespace on the path.

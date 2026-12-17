@@ -50,12 +50,7 @@ os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
 # itself, and each process builds its own model.
 os.environ["COBAYA_NOMPI"] = "1"
 
-import argparse
-from ctypes import CDLL
-import hashlib
 import sys
-import time
-import traceback
 
 # The tests folder is not a package; put it on the import path so the
 # project's harness (tests/cocoa_test_utils.py) imports from any folder.
@@ -63,29 +58,12 @@ TESTS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, TESTS_DIR)
 import cocoa_test_utils as u
 
-import numpy as np
-from shared_test_units.nonlimber_scan_common import (
-    apply_setting,
-    eligible_positions,
-    example_setting,
+# The reference and boost scans import this wrapper as "scan" and use
+# its ordering, number formatting and file hashes alongside the local settings.
+from shared_test_units.nonlimber_checks import (
     format_number,
     selection_order,
     sha256_of_file,
-)
-from shared_test_units.suites import (
-    nmodels_current_info,
-    nmodels_draw,
-    nmodels_focused_points,
-)
-# _interface imports the project's compiled interface; _masked_vector_fn
-# returns the function that reads the masked theory vector the likelihood
-# scores (the Fourier and gg-cross layouts included); _native_space says
-# whether that vector is in real or Fourier space. They are the functions
-# the N-random-models check uses.
-from shared_test_units.projection_suites import (
-    _interface,
-    _masked_vector_fn,
-    _native_space,
 )
 
 # ---- the scan ---------------------------------------------------------------
@@ -193,7 +171,7 @@ NONLIMBER_DEFAULTS = (
 )
 
 
-from shared_test_units.nonlimber_real_settings_driver import RealSettingsScan
+from shared_test_units.nonlimber_scans import RealSettingsScan
 
 
 _driver = RealSettingsScan(
@@ -214,6 +192,7 @@ _driver = RealSettingsScan(
     SELECTION_PREFIXES=SELECTION_PREFIXES,
     NONLIMBER_DEFAULTS=NONLIMBER_DEFAULTS,
 )
+# These method names expose the configured scan to project tests and plots.
 install_record = _driver.install_record
 recorded_selection = _driver.recorded_selection
 parse_selection = _driver.parse_selection

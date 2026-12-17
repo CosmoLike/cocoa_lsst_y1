@@ -34,7 +34,7 @@ configure_plotting()
 
 import os
 from plot_test_points import tests_input
-from shared_test_units import point_plots
+from shared_test_units import plot_accuracy_and_points as point_plots
 
 OUTPUT = SCRIPT.parents[2] / "chains" / "plot_nonlimber_points"
 

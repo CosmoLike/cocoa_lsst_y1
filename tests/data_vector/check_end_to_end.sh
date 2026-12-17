@@ -185,9 +185,9 @@ check "${PYTHON:?}" "${TESTS_DIR:?}/generate_frozen_reference.py" \
   --check-baseline-yamls \
   --report-output "${CHECK_DIR:?}/baseline_report.tsv"
 
-UNITS="${CORE_DIR:?}/shared_test_units/tests/test_matter_emulator_draws.py"
+UNITS="${CORE_DIR:?}/shared_test_units/tests/test_emulator_and_native.py"
 
-STORE_UNITS="${CORE_DIR:?}/shared_test_units/tests/test_reference_store.py"
+STORE_UNITS="${CORE_DIR:?}/shared_test_units/tests/test_reference_and_output.py"
 
 # env VAR=x COMMAND: COMMAND runs with VAR=x; -p no:cacheprovider: pytest
 # writes no cache folder
@@ -196,9 +196,7 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   -o addopts= \
   -q \
   -p no:cacheprovider \
-  "${CORE_DIR:?}/shared_test_units/tests/test_nonlimber_joint.py" \
-  "${CORE_DIR:?}/shared_test_units/tests/test_joint_inputs.py" \
-  "${CORE_DIR:?}/shared_test_units/tests/test_joint_sequence.py" \
+  "${CORE_DIR:?}/shared_test_units/tests/test_fisher_and_nonlimber.py" \
   "${UNITS:?}" "${STORE_UNITS:?}" \
   "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment"
 
@@ -315,7 +313,7 @@ check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/plot_nmodels_points.py" \
 check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/plot_nonlimber_points.py" \
   --output "${CHECK_DIR:?}/nonlimber_points"
 
-check "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/plot_fastpt_sweep.py" \
+check "${PYTHON:?}" "${CORE_DIR:?}/shared_test_units/plot_accuracy_and_points.py" \
   "${FIGURES_DIR:?}/fastpt_grid_comparison.json" \
   "${CHECK_DIR:?}/fastpt_grid_comparison.png"
 

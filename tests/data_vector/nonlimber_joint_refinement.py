@@ -3,7 +3,7 @@
 When the MCMC non-Limber setting of the 3x2pt example is refined, does the
 error come from the cap (with its early exits) or from the integration
 level? The study lives in the shared module
-external_modules/code/cosmolike_core/shared_test_units/nonlimber_joint.py:
+external_modules/code/cosmolike_core/shared_test_units/nonlimber_checks.py:
 its docstring explains the settings, the rows and the records. This driver
 gives the project's inputs: the real-space 3x2pt blocks, the FKEM
 projection the example must run, and the three boundary points of the
@@ -47,8 +47,8 @@ sys.path.insert(0, TESTS_DIR)
 sys.path.insert(0, os.path.join(os.path.dirname(TESTS_DIR), "interface"))
 import cocoa_test_utils as u
 
-from shared_test_units.nonlimber_joint import JointRefinement, main
-from shared_test_units.survey_blocks import OPTICAL_BLOCKS
+from shared_test_units.nonlimber_checks import JointRefinement, main
+from shared_test_units.survey_points_and_blocks import OPTICAL_BLOCKS
 
 # The three boundary points, rows 51-53 of the record: the original
 # (replaced) draws of seeds 151, 161 and 165 (slots 15, 25 and 29 of
