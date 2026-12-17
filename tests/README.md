@@ -82,8 +82,8 @@ accuracy reports.
 
 `manifest_sha256.json` protects the stored configurations and inputs. Do
 not regenerate references to silence an unexplained failure. The
-[data-vector guide](data_vector/README.md#refreeze) documents the deliberate
-reference-update procedure and its limits.
+[data-vector guide](data_vector/README.md#frozen_copy) lists the files of
+the snapshot.
 
 The [native logging test](data_vector/test_interface_logging.py) checks that
 the LSST Y1 setters change the C logger. The [M1 mask test](covariance/test_fom_mask.py)

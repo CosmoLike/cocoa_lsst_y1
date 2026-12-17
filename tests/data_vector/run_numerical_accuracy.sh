@@ -283,7 +283,7 @@ if begin_stage 2 "selections"; then
     --output-dir "${LIMBER_OUT:?}" \
     || { error "STEP FAILED: nonlimber_limber_install"; return 1; }
 
-  # the radial grid density scan (Table 10, timed): the focused choice
+  # the radial grid density scan (Table 11, timed): the focused choice
   # goes into the working copies, then the broad points
   STEP_THREADS="${TIMING_THREADS:?}"
 
@@ -489,7 +489,7 @@ fi
 # STAGE 5: ACCURACY CHECKS -----------------------------------------------------
 # ------------------------------------------------------------------------------
 # The complete-model cost diagnostic: a base search on every rank, a
-# refined search from it, its figure, the install and Table 17 (timed).
+# refined search from it, its figure, the install and Table 18 (timed).
 
 if begin_stage 5 "accuracy checks"; then
 
@@ -530,7 +530,7 @@ if begin_stage 5 "accuracy checks"; then
     --native-selection "${SELECTION:?}" \
     || { error "STEP FAILED: cost_install"; return 1; }
 
-  # the table of the search (Table 17), from the installed record
+  # the table of the search (Table 18), from the installed record
   run_step cost_table 1 "${DATA_VECTOR_DIR:?}/cost_diagnostic_table.py" \
     --record "${RUN_FIGURES_DIR:?}/accuracy_diagnostic/diagnostic.json" \
     || warning "TEST FAILED: cost_table"

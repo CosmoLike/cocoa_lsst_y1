@@ -1416,7 +1416,7 @@ them, and each use takes its values from one table:
 - **Importance sampling of a finished chain:** the ΛCDM or w0waCDM
   postprocessing columns of the same table.
 - **Fisher derivatives:** the Fisher column of
-  [Table 23 of the data-vector test guide](tests/data_vector/README.md#fom-convergence),
+  [Table 25 of the data-vector test guide](tests/data_vector/README.md#fom-convergence),
   with both non-Limber early exits off.
 - **Covariance:** [Tables 3, 4 and 6 of the covariance test guide](tests/covariance/README.md#convergence)
   show how much the forecast changes when the covariance uses more

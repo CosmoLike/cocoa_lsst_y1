@@ -42,6 +42,11 @@ from shared_test_units import readme_tables_native as native
 from shared_test_units import readme_tables_nonlimber as nonlimber
 from shared_test_units import readme_tables_w0wa_fom as w0wa_fom
 
+# The project's binding of the quadratic-bias study, in this folder (the
+# first entry of the import path when the driver runs as a script); its
+# study object gives the runs of the check-settings table.
+import nonlimber_bias
+
 PROJECT_DIR = os.path.dirname(TESTS_DIR)
 # The producers, relative to the Cocoa folder.
 DATA_VECTOR = "projects/lsst_y1/tests/data_vector"
@@ -132,12 +137,14 @@ TABLES = (
           {"likelihoods": LIKELIHOODS, "rows": native.EXTENDED_TABLE1_ROWS}),
     Table("native_integration", native.table_native_integration),
     Table("nonlimber_recommended", nonlimber.table_recommended_nonlimber),
+    Table("nonlimber_check_settings", nonlimber.table_check_settings,
+          {"study": nonlimber_bias.study}),
     Table("limber_every_multipole", nonlimber.table_limber_everywhere),
     Table("nonlimber_settings_scan", nonlimber.table_settings_scan),
     Table("joint_refinement", nonlimber.table_joint_refinement),
     Table("joint_refinement_boundary", nonlimber.table_joint_boundary),
     Table("bias_engines", nonlimber.table_bias_engines, {"bias_folder": BIAS_FOLDER}),
-    # The radial endpoint checks (Table 9) are not listed: the end-to-end
+    # The radial endpoint checks (Table 10) are not listed: the end-to-end
     # run logs its pytest steps in quiet mode, which names failed tests
     # only; readme_tables_nonlimber.table_endpoint_checks needs a log
     # written with pytest -rA.
@@ -149,14 +156,18 @@ TABLES = (
     Table("nmodels_settings", native.table_nmodels_settings,
           {"likelihoods": LIKELIHOODS}),
     Table("cost_search", native.table_cost_search),
-    Table("native_w0wa", w0wa_fom.table_native_w0wa),
+    # The reference rows give the settings of the two references.
+    Table("native_w0wa", w0wa_fom.table_native_w0wa, {"reference_rows": True}),
     Table("w0wa_scan_settings", w0wa_fom.table_w0wa_scan_settings),
     Table("w0wa_selected", w0wa_fom.table_w0wa_selected,
-          {"candidate_table": 19}),
+          {"candidate_table": 20}),
+    Table("emul2_caps", w0wa_fom.table_emul2_caps),
     Table("emul2_distances", w0wa_fom.table_emul2_distances),
+    # The ladder-fixed rows list the settings every rung of the FoM ladder
+    # keeps; the power column gives the wavenumber range of each rung.
     Table("fisher_controls", w0wa_fom.table_fisher_controls,
-          {"likelihoods": LIKELIHOODS}),
-    Table("fom_ladder", w0wa_fom.table_fom_ladder),
+          {"likelihoods": LIKELIHOODS, "ladder_fixed": True}),
+    Table("fom_ladder", w0wa_fom.table_fom_ladder, {"power_column": True}),
     Table("stencil_exits", w0wa_fom.table_stencil_exits),
     Table("photoz_conventions", grids.table_photoz_conventions),
     Table("hmcode2020_vs_ee2", grids.table_hmcode2020_vs_ee2),
