@@ -34,7 +34,7 @@
 7. [Unit tests](#unit_tests)
 8. [Exploring notebooks](#notebooks)
 9. [Computing covariances](#computing_covariances)
-10. [Appendix](#appendix)
+10. [Appendices about accuracy settings and priors](#appendix_accuracy)
     1. [FAQ: Which accuracy settings are available?](#accuracy)
     2. [FAQ: Which accuracy settings should I choose?](#accuracy_choice)
         1. [Prior cuts in the examples](#accuracy_prior_cuts)
@@ -69,8 +69,9 @@ flowchart TB
 - The covariance notebook and the production CLI need the optional
   covariance build ([computing covariances](#computing_covariances)).
 - The CosmoLike chain and the emulator samplers write chains and minima
-  under `chains/`. The profile scripts read a minimum (`--minfile`) and,
-  optionally, a chain covariance (`--cov`); the plotting scripts read the
+  under `projects/lsst_y1/chains/` (`chains/` below). The profile scripts
+  read a minimum (`--minfile`) and, optionally, a chain covariance
+  (`--cov`); the plotting scripts read the
   chains, minima and profiles ([ML emulators](#cobaya_base_code_examples_emul)).
 - The hybrid examples ([hybrid emulators](#cobaya_base_code_examples_emul2))
   use neither the data-vector emulators nor those chains.
@@ -1169,7 +1170,7 @@ minimization and profiling, and the evaluation YAML supplies the starting point.
 | 3 | 3×2pt, w0waCDM | [MCMC 4](mcmc/EXAMPLE_EMUL2_MCMC4.yaml) | [Evaluate 3](EXAMPLE_EMUL2_EVALUATE3.yaml) |
 
 **Step :one:**: run the matching MCMC in a compute allocation. Wait for its
-learned `.covmat` file under `projects/lsst_y1/chains/`. The commands below
+learned `.covmat` file under `chains/`. The commands below
 use the 3×2pt case.
 
 ```bash
@@ -1177,7 +1178,7 @@ cobaya-run projects/lsst_y1/mcmc/EXAMPLE_EMUL2_MCMC3.yaml
 ```
 
 **Step :two:**: submit the minimization and wait for
-`projects/lsst_y1/chains/EXAMPLE_EMUL2_MCMC3_MINIMIZE.json`.
+`chains/EXAMPLE_EMUL2_MCMC3_MINIMIZE.json`.
 
 ```bash
 sbatch --array=2 \
@@ -1230,6 +1231,7 @@ Neural networks generalize the *syren-new* formula for the linear power spectrum
 >    On the tested UofA nodes this leaves `enp1s0f1np1` available.
 >    Before launching, run `unset OMPI_MCA_btl_tcp_if_include` so an
 >    inherited inclusion list cannot conflict with the explicit exclusion.
+>
 >    Keep `ib0` if routable IP-over-InfiniBand is the intended network. These
 >    examples exchange parameter vectors and scalar scores, so communication
 >    volume is small; actual scaling still depends on the machine.
@@ -1306,7 +1308,7 @@ values, checks for race conditions from OpenMP threading, and measures the
 numerical error of the default accuracy settings. It also checks the
 accuracy of the hybrid emulated pipelines.
 [tests/README.md](tests/README.md) describes the checks, how to run them,
-the input data snapshots, and how to refresh them.
+and the stored input snapshots.
 
 # Exploring notebooks <a name="notebooks"></a>
 
@@ -1384,7 +1386,7 @@ non-Gaussian (cNG) and total matrices before scale cuts.
 [covariance/README.md](covariance/README.md) explains compilation, the production
 CLI, exploratory notebooks, accuracy settings and output files.
 
-# Appendix <a name="appendix"></a>
+# Appendices about accuracy settings and priors <a name="appendix_accuracy"></a><a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy"></a>
 
@@ -1420,8 +1422,8 @@ them, and each use takes its values from one table:
   with both non-Limber early exits off.
 - **Covariance:** [Tables 3, 4 and 6 of the covariance test guide](tests/covariance/README.md#convergence)
   show how much the forecast changes when the covariance uses more
-  accurate settings, and Table 5 whether the same data would pass a
-  goodness-of-fit check.
+  accurate settings, and Table 5 of that guide whether the same data would
+  pass a goodness-of-fit check.
 
 [How accurate is accurate enough](tests/data_vector/README.md#accuracy_rule)
 defines the $`\Delta\chi^2`$ criterion behind these choices. It also
