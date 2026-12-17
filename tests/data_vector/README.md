@@ -415,58 +415,8 @@ setup step stops it. On a cluster, the section
 [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy) submits
 the run as one Slurm job; check its [memory](#memory_estimate) first.
 
-## What the end-to-end run does <a name="run_stages"></a>
-
-The run is ten stages. `run_end_to_end.sh` holds stage 0 and sources four
-part scripts for the others: [run_numerical_accuracy.sh](run_numerical_accuracy.sh)
-(stages 1, 2, 4, 5 and 6), [run_frozen_regression.sh](run_frozen_regression.sh)
-(stage 3), [run_hybrid_emulator.sh](run_hybrid_emulator.sh) (stage 7) and
-[run_fom_convergence.sh](run_fom_convergence.sh) (stage 8). Stage 9, the
-figures, runs at the end of the part each figure belongs to.
-
-- **Stage 0, checks**: the workers, the baseline yamls, the unit tests and
-  the w0wa replays (`generate_frozen_reference.py`, the shared unit tests,
-  `test_w0wa_accuracy.py`).
-- **Stage 1, samples**: the test points, drawn from the Fisher summaries
-  (`fisher_region.py`, `generate_frozen_reference.py`; the section
-  [Cosmologies and nuisance parameters](#native_integration_points)).
-- **Stage 2, selections**: the MCMC and postprocessing settings
-  (sections [Native integration](#native_integration_accuracy),
-  [non-Limber checks](#nonlimber_checks), [grid checks](#grid_checks)),
-  in this order:
-  1. the non-Limber MCMC setting (`nonlimber_settings_scan.py`);
-  2. the native integration (`test_accuracy.py`);
-  3. the non-Limber postprocessing setting (`nonlimber_settings_scan.py` again);
-  4. Limber at every multipole (`nonlimber_limber_scan.py`);
-  5. the radial grid density (`nonlimber_boost_scan.py`);
-  6. the galaxy-bias engines (`test_nonlimber.py`);
-  7. the grid checks (`accuracy_grid_scan.py`);
-  8. the joint refinement of `lmax_nonlimber` and the integration level
-     (`nonlimber_joint_refinement.py`).
-- **Stage 3, fiducial checks**: the frozen snapshots, FAST-PT, the photo-z
-  conventions, the scale cuts and HMCode2020 against EE2 (pytest of this
-  folder, `generate_photoz_convention_figure.py`,
-  `test_scale_cut_diagnostics.py`, `test_matter_power.py`; the section
-  [Regression against a frozen snapshot](#test_snapshots)).
-- **Stage 4**: the [N-random-models check](#nmodels_check)
-  (`generate_frozen_reference.py`, `test_accuracy.py`).
-- **Stage 5**: the [postprocessing cost diagnostic](#accuracy_cost)
-  (`test_accuracy.py`, `cost_diagnostic_table.py`).
-- **Stage 6**: [ΛCDM against w0waCDM](#numerical_accuracy_w0wa), the
-  CosmoLike postprocessing and the w0waCDM columns of Table 1
-  (`test_w0wa_accuracy.py`, `score_w0wa_broad_baseline.py`,
-  `score_w0wa_table1_post.py`).
-- **Stage 7**: the [hybrid-emulator test](#hybrid-emulator-accuracy-test),
-  EMUL2 against CAMB (`compare_emulator_camb.py`).
-- **Stage 8**: the [FoM convergence](#fom-convergence) screens, only with
-  `--with-fisher` (`check_fom_convergence.py`).
-- **Stage 9**: the figures (the `plot_*.py` scripts).
-
-After a run, [publish_run.sh](publish_run.sh) copies its records into
-`tests/` (developers, [Publishing a run's records](#publish_run)), and
-[update_readme_results.py](update_readme_results.py) writes every table
-and figure of this guide from them ([Updating every figure and table of
-this README](#readme_update)).
+The appendix section [FAQ: What does the end-to-end run do?](#run_stages)
+lists the stages of the run and the scripts of each.
 
 ## Running only the pytest checks <a name="run_pytest"></a>
 
@@ -4879,6 +4829,59 @@ python projects/lsst_y1/tests/data_vector/test_matter_power.py --redraw-ee2 /tmp
 - **FoM**: the figure of merit of a Fisher forecast, the inverse area of
   the forecast ellipse of a parameter pair (the section
   [What the FoM measures](#fom_definition)).
+
+## :interrobang: FAQ: What does the end-to-end run do? <a name="run_stages"></a>
+
+The run is ten stages. `run_end_to_end.sh` holds stage 0 and sources four
+part scripts for the others: [run_numerical_accuracy.sh](run_numerical_accuracy.sh)
+(stages 1, 2, 4, 5 and 6), [run_frozen_regression.sh](run_frozen_regression.sh)
+(stage 3), [run_hybrid_emulator.sh](run_hybrid_emulator.sh) (stage 7) and
+[run_fom_convergence.sh](run_fom_convergence.sh) (stage 8). Stage 9, the
+figures, runs at the end of the part each figure belongs to.
+
+- **Stage 0, checks**: the workers, the baseline yamls, the unit tests and
+  the w0wa replays (`generate_frozen_reference.py`, the shared unit tests,
+  `test_w0wa_accuracy.py`).
+- **Stage 1, samples**: the test points, drawn from the Fisher summaries
+  (`fisher_region.py`, `generate_frozen_reference.py`; the section
+  [Cosmologies and nuisance parameters](#native_integration_points)).
+- **Stage 2, selections**: the MCMC and postprocessing settings
+  (sections [Native integration](#native_integration_accuracy),
+  [non-Limber checks](#nonlimber_checks), [grid checks](#grid_checks)),
+  in this order:
+  1. the non-Limber MCMC setting (`nonlimber_settings_scan.py`);
+  2. the native integration (`test_accuracy.py`);
+  3. the non-Limber postprocessing setting (`nonlimber_settings_scan.py` again);
+  4. Limber at every multipole (`nonlimber_limber_scan.py`);
+  5. the radial grid density (`nonlimber_boost_scan.py`);
+  6. the galaxy-bias engines (`test_nonlimber.py`);
+  7. the grid checks (`accuracy_grid_scan.py`);
+  8. the joint refinement of `lmax_nonlimber` and the integration level
+     (`nonlimber_joint_refinement.py`).
+- **Stage 3, fiducial checks**: the frozen snapshots, FAST-PT, the photo-z
+  conventions, the scale cuts and HMCode2020 against EE2 (pytest of this
+  folder, `generate_photoz_convention_figure.py`,
+  `test_scale_cut_diagnostics.py`, `test_matter_power.py`; the section
+  [Regression against a frozen snapshot](#test_snapshots)).
+- **Stage 4**: the [N-random-models check](#nmodels_check)
+  (`generate_frozen_reference.py`, `test_accuracy.py`).
+- **Stage 5**: the [postprocessing cost diagnostic](#accuracy_cost)
+  (`test_accuracy.py`, `cost_diagnostic_table.py`).
+- **Stage 6**: [ΛCDM against w0waCDM](#numerical_accuracy_w0wa), the
+  CosmoLike postprocessing and the w0waCDM columns of Table 1
+  (`test_w0wa_accuracy.py`, `score_w0wa_broad_baseline.py`,
+  `score_w0wa_table1_post.py`).
+- **Stage 7**: the [hybrid-emulator test](#hybrid-emulator-accuracy-test),
+  EMUL2 against CAMB (`compare_emulator_camb.py`).
+- **Stage 8**: the [FoM convergence](#fom-convergence) screens, only with
+  `--with-fisher` (`check_fom_convergence.py`).
+- **Stage 9**: the figures (the `plot_*.py` scripts).
+
+After a run, [publish_run.sh](publish_run.sh) copies its records into
+`tests/` (developers, [Publishing a run's records](#publish_run)), and
+[update_readme_results.py](update_readme_results.py) writes every table
+and figure of this guide from them ([Updating every figure and table of
+this README](#readme_update)).
 
 ## How the priors shape the focused points <a name="focused_covariance"></a>
 
