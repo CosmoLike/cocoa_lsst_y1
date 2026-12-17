@@ -1,11 +1,5 @@
 # Data-vector and likelihood tests
 
-> [!Warning]
-> Some tests may not fit a laptop's memory, even with one MPI process:
-> their finest accuracy settings hold tables of tens of GB in every
-> process. Check the memory a layout needs before running it, as
-> [Before you submit: check the memory](#memory_estimate) explains.
-
 # Table of contents
 
 1. [Overview of the tests](#the_tests)
