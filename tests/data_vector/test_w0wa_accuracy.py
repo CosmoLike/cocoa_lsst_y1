@@ -238,6 +238,7 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
 
     BROAD_SEED_REPLACEMENTS = True
     DATA_NAME = 'lsst_y1'
+    CMB_FREE_BUILD = True
     CLUSTER_FREE_BUILD = True  # interface/MakefileCosmolike omits cluster kernels
     LMAX_BY_PROBE = {'shear': 50000, '3x2pt': 65000}
     EXTRA_READBACK_KEYS = ()
