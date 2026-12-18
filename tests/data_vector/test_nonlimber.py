@@ -121,7 +121,7 @@ TestNonLimberGGL = u.nonlimber_suite(
 # Unit test: FKEM vs low-rank SVD non-Limber clustering.
 #
 # nonlimber_lowrank_gg picks the non-Limber clustering engine: 0 = FKEM (the
-# default), 1 = the low-rank SVD engine (C_cl_tomo_lowrank in cosmo2D.c,
+# default), 1 = the low-rank SVD engine (C_cl_tomo_lowrank in cosmo2D_nonlimber_svd.c,
 # built for thin lens bins). The frozen 3x2pt fiducial is evaluated with
 # FKEM, SVD, FKEM, and delta chi2 = delta^T C^-1 delta with
 # delta = dv(FKEM) - dv(SVD) and each engine's time are printed.
