@@ -44,7 +44,7 @@ namespace py = pybind11;
 #include "cosmolike/cosmo2D_scuts_wrapper.hpp"
 #include "cosmolike/halo_wrapper.hpp"
 #ifndef COSMOLIKE_NO_COVARIANCE
-#include "cosmolike/covariances/generic_interface_cov.hpp"
+#include "cosmolike/covariances/spectra_interface_cov.hpp"
 #endif
 
 // The projection integrals use the C logger. The interface uses spdlog.
