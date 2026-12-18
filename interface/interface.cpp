@@ -133,11 +133,7 @@ PYBIND11_MODULE(cosmolike_lsst_y1_interface, m)
       (py::arg("integration_accuracy_gg") = 1.0).none(false),
       (py::arg("integration_accuracy_gk") = 1.0).none(false),
       (py::arg("integration_accuracy_ks") = 1.0).none(false),
-      (py::arg("integration_accuracy_kk") = 1.0).none(false),
-      (py::arg("integration_accuracy_cg") = 1.0).none(false),
-      (py::arg("integration_accuracy_cc") = 1.0).none(false),
-      (py::arg("integration_accuracy_cs") = 1.0).none(false),
-      (py::arg("integration_accuracy_n") = 1.0).none(false)
+      (py::arg("integration_accuracy_kk") = 1.0).none(false)
     );
 
   m.def("init_photoz_histogram_akima",
