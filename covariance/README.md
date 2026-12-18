@@ -81,9 +81,12 @@ core halo-moment explanation (`cosmolike/covariances/README.md` in the CosmoLike
 
 # Building the covariance interface <a name="build"></a>
 
-The default build omits covariance generation. The CLI, the notebook and the
-covariance tests need the covariance build below. Likelihood evaluation with
-a supplied covariance works in either build.
+The default build includes covariance generation: the
+`IGNORE_COSMOLIKE_LSST_Y1_COVARIANCE` export in
+`Cocoa/set_installation_options.sh` is commented out. The CLI, the notebook
+and the covariance tests need this build; the steps below rebuild it, for
+example after the key was set. Likelihood evaluation with a supplied
+covariance works in either build.
 
 We assume Cocoa and the LSST Y1 project are installed, users have run
 `conda activate cocoa`, the shell is Bash, and the current folder is
@@ -106,9 +109,8 @@ We assume Cocoa and the LSST Y1 project are installed, users have run
     source ./projects/lsst_y1/scripts/compile_lsst_y1.sh
 
 > [!TIP]
-> To keep the covariance build across sessions, comment out the matching
-> export in
-> `Cocoa/set_installation_options.sh`.
+> To build without covariance in every session, uncomment the matching
+> export in `Cocoa/set_installation_options.sh`.
 > Restart the Jupyter kernel after a rebuild.
 
 # Running from the command line <a name="command_line"></a>
