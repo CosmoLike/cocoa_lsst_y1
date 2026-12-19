@@ -77,29 +77,36 @@ flowchart TB
   use neither the data-vector emulators nor those chains.
 
 # Running Cosmolike projects (Basic instructions) <a name="running_cosmolike_projects"></a>
+The likelihood class YAMLs set `skip_unused_cb_power: false` to keep the
+linear cold-matter and baryon spectrum $`P_{cb}`$ available to notebook
+and direct halo calls. An optical-only sampler without HOD galaxy power
+or halo-model intrinsic alignments may set `skip_unused_cb_power: true`
+in its likelihood block to omit that unused table. HOD and halo-alignment
+models still request $`P_{cb}`$ when they need it.
+
 
 The notes below repeat the project instructions of the
 main Cocoa README.
 
 > [!Note]
-> `setup_cocoa.sh` and `compile_cocoa.sh` install and compile the cosmolike projects selected in `set_installation_options.sh`. A commented `IGNORE_COSMOLIKE_*_CODE` key enables a project; an active key skips it. The defaults enable LSST Y1, DES 3PCF, DES × Planck, Roman real, DES Y6 and LSST Y1 × DESI.
+> `setup_cocoa.sh` and `compile_cocoa.sh` install and compile the cosmolike projects selected in `set_installation_options.sh`. A commented `IGNORE_COSMOLIKE_*_CODE` key enables a project; an active key skips it. The defaults enable all ten registered CosmoLike projects.
 >
 >     [Adapted from Cocoa/set_installation_options.sh shell script]
 >     #export IGNORE_COSMOLIKE_LSST_Y1_CODE=1
 >     #export IGNORE_COSMOLIKE_DES_3PCF_CODE=1
->     export IGNORE_COSMOLIKE_DES_Y3_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_Y3_CODE=1
 >     #export IGNORE_COSMOLIKE_DESXPLANCK_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_FOURIER_CODE=1
 >     #export IGNORE_COSMOLIKE_ROMAN_REAL_CODE=1
 >     # WARNING: des_y6 is not production ready.
 >     #export IGNORE_COSMOLIKE_DES_Y6_CODE=1
 >     (...)
 >     # Private CosmoLike projects
 >     #export IGNORE_COSMOLIKE_LSSTY1XDESI_CODE=1
->     export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
+>     #export IGNORE_COSMOLIKE_ROMAN_KL_CODE=1
 >     # Generic project for testing CosmoLike cluster code.
 >     # DES cluster data are maintained in the DES Y6 project.
->     export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
+>     #export IGNORE_COSMOLIKE_DES_CLUSTER_CODE=1
 >     (...)
 >     export LSST_Y1_URL="https://github.com/SBU-COSMOLIKE/cocoa_lsst_y1.git"
 >     export LSST_Y1_NAME="lsst_y1"
@@ -1499,7 +1506,7 @@ EuclidEmulator2 accepts only the parameter box of its training simulations
 > [!Warning]
 > Outside this box, EuclidEmulator2 raises an error. With Cobaya's default
 > `stop_at_error: False`, the point gets zero likelihood and no message
-> appears at the default log level. The box then acts as a hidden prior that
+> appears at the default log level. The box then is a hidden prior that
 > cuts the posterior at its edges. Keep the fiducial model well inside the
 > box, so that Fisher derivatives and test draws around it stay inside too.
 

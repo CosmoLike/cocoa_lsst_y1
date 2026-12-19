@@ -9,7 +9,7 @@
 6. [Reading the figures](#figures)
 7. [Running the tests](#tests)
 8. [Files](#files)
-9. [Appendix](#appendix)
+9. [Appendices about covariance calculations](#appendix)
    1. [FAQ: Which accuracy settings are available?](#accuracy-settings)
    2. [FAQ: Which survey does the example use?](#survey)
    3. [FAQ: What does the calculation include?](#gaussian)
@@ -404,7 +404,7 @@ the covariance tests.
   | Shared plotting script (`cosmolike_notebook_utils/plot_covariances.py` in the CosmoLike core) | Plot covariance arrays from any project. |
   | Covariance C files (`cosmolike/covariances/README.md` in the CosmoLike core) | Read the physics and each compiled component's role. |
 
-# Appendix <a name="appendix"></a>
+# Appendices about covariance calculations <a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy-settings"></a>
 
