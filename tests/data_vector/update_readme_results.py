@@ -149,10 +149,8 @@ TABLES = (
     Table("joint_refinement", nonlimber.table_joint_refinement),
     Table("joint_refinement_boundary", nonlimber.table_joint_boundary),
     Table("bias_engines", nonlimber.table_bias_engines, {"bias_folder": BIAS_FOLDER}),
-    # The radial endpoint checks (Table 10) are not listed: the end-to-end
-    # run logs its pytest steps in quiet mode, which names failed tests
-    # only; readme_tables_nonlimber.table_endpoint_checks needs a log
-    # written with pytest -rA.
+    # Keep the radial endpoint checks (Table 10) in the guide. Quiet
+    # pytest logs list failures only, so they cannot certify each pass.
     Table("radial_grid_density", nonlimber.table_radial_density),
     Table("pk_z_nodes", grids.table_pk_z_nodes),
     Table("pk_k_nodes", grids.table_pk_k_nodes),
