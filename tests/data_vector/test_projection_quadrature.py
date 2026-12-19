@@ -61,3 +61,50 @@ def test_probe_quadrature_round_trip():
 def test_invalid_probe_quadrature_factor(keyword, value):
     """Check that the native setter rejects a nonpositive or nonfinite factor."""
     invalid_probe_quadrature_factor(INTERFACE_DIR, INTERFACE_MODULE, keyword, value)
+
+
+def test_grid_baselines_follow_a_fresh_setup():
+    """Local and global lensing refinements must give the same nested grid."""
+    import cosmolike_lsst_y1_interface as ci
+
+    try:
+        ci.initial_setup()
+        baseline = ci.get_lensing_efficiency_nodes()
+        for local_first in (True, False, True):
+            ci.initial_setup()
+            assert baseline == ci.get_lensing_efficiency_nodes()
+            if local_first:
+                ci.init_lensing_efficiency_refinement(3)
+            ci.init_accuracy_boost(1.5)
+            if not local_first:
+                ci.init_lensing_efficiency_refinement(3)
+
+            # Doubling the interval count and then tripling it keeps
+            # the endpoints. Reapplying the global boost is idempotent.
+            expected = 6*(baseline - 1) + 1
+            assert expected == ci.get_lensing_efficiency_nodes()
+            ci.init_accuracy_boost(1.5)
+            assert expected == ci.get_lensing_efficiency_nodes()
+    finally:
+        ci.initial_setup()
+
+
+def test_distance_inputs_preserve_the_numpy_owner():
+    """Accept lists and slices, and refuse ambiguous or unaligned views."""
+    import cosmolike_lsst_y1_interface as ci
+
+    z = np.linspace(0., 2., 9)
+    chi = np.linspace(0., 3000., 18)[::2]
+    saved = chi.copy()
+    shifted = np.frombuffer(bytearray(z.nbytes + 1), dtype=float, offset=1)
+    shifted[:] = z
+    try:
+        ci.initial_setup()
+        ci.set_distances(z.tolist(), chi)
+        np.testing.assert_array_equal(chi, saved)
+        with pytest.raises(ValueError, match="one-dimensional"):
+            ci.set_distances(z.reshape(1, -1), chi)
+        with pytest.raises(ValueError, match="aligned"):
+            ci.set_distances(shifted, chi)
+    finally:
+        ci.initial_setup()
