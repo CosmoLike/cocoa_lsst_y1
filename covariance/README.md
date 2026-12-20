@@ -120,8 +120,6 @@ using the compiled production interface. It saves G, SSC, cNG and their
 sum without plotting or opening a notebook. The runner and the notebook
 share the numerical kernels and survey settings.
 
-Construction timings and measurement conditions are maintained in
-Cocoa's main README, section "Overview".
 The timed construction includes first-use CosmoLike tables, spectra, halo
 calculations, transforms and complete G + SSC + cNG matrix assembly.
 It excludes the initial survey/CAMB setup, diagnostics and file writing.
