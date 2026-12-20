@@ -883,6 +883,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["bias_PS"] = None
       # EuclidEmulator2 (non_linear_emul = 1) takes these as inputs
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -902,8 +903,6 @@ class _cosmolike_prototype_base(DataSetLikelihood):
           "omegam": None,
           "omegab": None,
           "mnu": None,
-          "w": None,
-          "wa": None,
           "Pk_interpolator": {
               "z": self.z_interp_2D_camb,
               "k_max": self.kmax_boltzmann * self.accuracyboost,
