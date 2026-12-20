@@ -802,13 +802,15 @@ class _cosmolike_prototype_base(DataSetLikelihood):
          P(k, z) and the linear P_cb (the delta_nonu pair) at the
          z_interp_2D_camb redshifts up to k_max [1/Mpc], and chi(z) [Mpc]
          on z_interp_1D;
-      0: as 2, plus w, wa, CAMB's omnuh2, and the "Cl" entry. That entry asks for the CMB temperature C_ell
-         up to ell = 0, which carries no data: it makes Cobaya's CAMB wrapper
-         switch on CAMB's CMB calculation (WantCls) and keep the yaml's
-         set_for_lmax arguments, which the wrapper otherwise drops.
+      0: as 2, plus CAMB's omnuh2 and the "Cl" entry. That entry asks
+         for the CMB temperature C_ell up to ell = 0, which carries no
+         data. It makes Cobaya's CAMB wrapper switch on CAMB's CMB
+         calculation (WantCls) and keep the yaml's set_for_lmax arguments,
+         which the wrapper otherwise drops.
     Both modes 0 and 2 request suppression when external_baryon_suppression
     is on. In both modes the Python FAST-PT tables (IA_PS, bias_PS) are requested
-    when IA_code = 1.
+    when IA_code = 1, and EuclidEmulator2's inputs (ns, omegab, mnu, w, wa)
+    when non_linear_emul = 1.
 
     By default CAMB and the emulators also prepare the cold matter and
     baryon spectrum P_cb. Setting skip_unused_cb_power to true omits it
@@ -931,6 +933,13 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       if (1 == self.IA_code):
         _requirements_["IA_PS"] = None
         _requirements_["bias_PS"] = None
+      # EuclidEmulator2 (non_linear_emul = 1) takes these as inputs
+      if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
+        _requirements_["omegab"] = None
+        _requirements_["mnu"] = None
+        _requirements_["w"] = None
+        _requirements_["wa"] = None
       # The background needs the massive neutrino density even when
       # the likelihood omits the separate cold matter spectrum.
       _requirements_["omnuh2"] = None
