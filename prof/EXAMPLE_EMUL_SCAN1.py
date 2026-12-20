@@ -58,7 +58,7 @@ parser.add_argument(
     help="Name of the Output File",
     nargs='?',
     const=1,
-    default="./projects/example/",
+    default="./projects/lsst_y1/",
 )
 parser.add_argument(
     "--outroot",
@@ -365,8 +365,8 @@ def chi2v2(p):
 def min_chi2(
     x0,  # starting parameter vector in full sampled order
     cov,  # proposal covariance of the sampled parameters
+    nstw,  # steps per walker at each temperature
     fixed=-1,  # index held at its initial value; -1 varies all parameters
-    maxfeval=3000,  # unused evaluation-count argument
     nwalkers=5,  # number of ensemble walkers
 ):
 
@@ -422,8 +422,10 @@ def min_chi2(
         lp = log_prior(params)
         if not np.isfinite(lp):
             return -np.inf
-        else:
-            return -0.5*mychi2(params, *args) + lp
+        result = mychi2(params, *args)
+        if not np.isfinite(result) or result > 1.e19:
+            return -np.inf
+        return -0.5*result + lp
     
     class GaussianStep:
        def __init__(self, stepsize=0.2):
@@ -511,26 +513,6 @@ def prf(
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
-from cobaya.theories.emultheta.emultheta2 import emultheta
-etheta = emultheta(
-    extra_args={
-        'device': "cuda",
-        'file': ['external_modules/data/emultrf/CMB_TRF/emul_lcdm_thetaH0_GP.joblib'],
-        'extra':['external_modules/data/emultrf/CMB_TRF/extra_lcdm_thetaH0.npy'],
-        'ord':  [[
-            'omegabh2',
-            'omegach2',
-            'thetastar',
-        ]],
-        'extrapar': [{'MLA' : "GP"}],
-    },
-)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
 from mpi4py import MPI
 from mpi4py.futures import MPIPoolExecutor
 
@@ -554,6 +536,9 @@ if '__main__' == __name__:
     
     # 2nd: Print to the terminal -----------------------------------------------
     nstw = args.nstw
+    dim = model.prior.d()
+    nwalkers = 3*dim
+    ntemp = 5
     maxfeval = nstw*ntemp*nwalkers
     print(
         f"maxfeval={maxfeval}, "
@@ -572,10 +557,6 @@ if '__main__' == __name__:
     xf[:,index] = param
     
     # 4th: Run the profile -----------------------------------------------------
-    dim      = model.prior.d()    
-    nwalkers = 3*dim
-    ntemp    = 5
-    maxevals = int(maxfeval/(ntemp*nwalkers))
     cov = model.prior.covmat(ignore_external=False) # cov from prior
     res = np.array(
         list(
@@ -602,29 +583,13 @@ if '__main__' == __name__:
     )
     chi2res = np.array(res[:,1], dtype='float64')
     
-    #6th: Append derived parameters --------------------------------------------
-    tmp = [
-        etheta.calculate(
-            {
-                'thetastar': row[2],
-                'omegabh2':  row[3],
-                'omegach2':  row[4],
-                'omegamh2':  row[3] + row[4] + (0.06*(3.046/3)**0.75)/94.0708,
-            },
-        )
-        for row in xf
-      ]
-    xf = np.column_stack(
-        (
-            xf,
-            np.array([d['H0'] for d in tmp], dtype='float64'),
-            np.array([d['omegam'] for d in tmp], dtype='float64'),
-            np.array([chi2v2(d) for d in xf], dtype='float64'),
-        ),
-    )
-    
+    xf = np.column_stack((
+        xf,
+        np.array([chi2v2(row) for row in xf], dtype='float64'),
+    ))
+
     #7th: Save output file -----------------------------------------------------   
-    hd = [names[index], "chi2"]+['H0', 'omegam']
+    hd = [names[index], "chi2"] + names
     hd = hd + list(model.info()['likelihood'].keys()) + ["prior"]
     os.makedirs(os.path.dirname(f"{args.root}chains/"),exist_ok=True)
     np.savetxt(

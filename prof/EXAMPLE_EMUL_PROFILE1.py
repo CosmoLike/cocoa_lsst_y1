@@ -102,7 +102,7 @@ parser.add_argument(
     help="Name of the Output File",
     nargs='?',
     const=1,
-    default="./projects/example/",
+    default="./projects/lsst_y1/",
 )
 parser.add_argument(
     "--outroot",
@@ -665,32 +665,6 @@ def prf(
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
-# etheta = the theta* emulator (emultheta), which converts thetastar into
-# H0; this script builds it but does not use it
-from cobaya.theories.emultheta.emultheta2 import emultheta
-etheta = emultheta(
-    extra_args={
-        'device': "cuda",
-        'file': ['external_modules/data/emultrf/CMB_TRF/emul_lcdm_thetaH0_GP.joblib'],
-        'extra':['external_modules/data/emultrf/CMB_TRF/extra_lcdm_thetaH0.npy'],
-        'ord':  [[
-            'omegabh2',
-            'omegach2',
-            'thetastar',
-        ]],
-        'extrapar': [{'MLA' : "GP"}],
-    },
-)
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# ------------------------------------------------------------------------------
-# The block below runs only when this file is executed as a script.
-# MPIPool (schwimmbad) makes MPI rank 0 the master, which runs the block;
-# every other rank waits in pool.wait(), evaluating the walkers the master
-# sends, until the master closes the pool, and then exits.
 if '__main__' == __name__:
     with MPIPool() as pool:
         if not pool.is_master():
@@ -708,7 +682,27 @@ if '__main__' == __name__:
           cov = model.prior.covmat(ignore_external=False) # cov from prior
           factor = min(1.0, args.factor)
         else:
-          cov = np.loadtxt(args.root+args.cov)[0:model.prior.d(),0:model.prior.d()]
+          cov_path = os.path.join(args.root, args.cov)
+          with open(file=cov_path, encoding="utf-8") as cov_file:
+            header = cov_file.readline().lstrip()
+            if not header.startswith("#"):
+                raise ValueError(f"--cov {cov_path} needs a # header of parameter names")
+            cov_names = header[1:].split()
+            if len(cov_names) != len(names) or set(cov_names) != set(names):
+                raise ValueError(
+                    f"--cov {cov_path} has names {cov_names}. "
+                    f"Supply each sampled name exactly once: {names}.",
+                )
+            matrix = np.loadtxt(fname=cov_file, ndmin=2)
+          expected_shape = (len(names), len(names))
+          if matrix.shape != expected_shape:
+              raise ValueError(
+                  f"--cov {cov_path} has shape {matrix.shape}. "
+                  f"Supply a square matrix with shape {expected_shape}.",
+              )
+          # The chain and profile can store the same parameters in different orders.
+          cov_indices = [cov_names.index(name) for name in names]
+          cov = matrix[np.ix_(cov_indices, cov_indices)]
           factor = args.factor
         sigma = np.sqrt(np.diag(cov))
 
@@ -760,22 +754,17 @@ if '__main__' == __name__:
             if (stop[i] > bounds0[i][1]):
               stop[i] = bounds0[i][1]
 
-        half_range = (stop[profile_index] - start[profile_index]) / 2.0
-       
         numpts = args.numpts-1 if 1 == args.numpts%2 else args.numpts
-      
-        param  = np.linspace(
-            start = x0[profile_index] - half_range,
-            stop  = x0[profile_index] + half_range,
-            num = numpts,
-        )
-        numpts=numpts+1
-        param = np.insert(
-            param,
-            numpts//2,
-            x0[profile_index],
-        )
-        
+        half_count = numpts//2
+        left = np.linspace(
+            start[profile_index], x0[profile_index], half_count+1,
+        )[:-1]
+        right = np.linspace(
+            x0[profile_index], stop[profile_index], half_count+1,
+        )[1:]
+        param = np.concatenate((left, [x0[profile_index]], right))
+        numpts = len(param)
+
         # 4th: print the setup to the terminal --------------------------------
         print(
             f"nstw (evals/Temp/walkers)={args.nstw}, "
