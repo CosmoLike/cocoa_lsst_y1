@@ -92,8 +92,8 @@ params = [
 latex  = [
     "$10^{9} A_\\mathrm{s}$",
     "$n_\\mathrm{s}$",
-    "$\\Omega_\\mathrm{b}$",
-    "$\\Omega_\\mathrm{c}$",
+    "$100\\,\\Omega_\\mathrm{b}$",
+    "$10\\,\\Omega_\\mathrm{m}$",
     "$H_0$",
     "$A_\\mathrm{1-IA,LSST}^1$",
     "$A_\\mathrm{1-IA,LSST}^2$",
