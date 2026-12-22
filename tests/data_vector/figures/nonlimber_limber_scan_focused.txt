@@ -1,7 +1,7 @@
 # Limber at every multipole: lsst_y1 example2 (real space): the MCMC decision from the focused points
 # script: tests/data_vector/nonlimber_limber_scan.py
 # configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example
-# points: tests/nmodels_focused_example2.npz (sha256 3e10dcee1bbe6ee8b4e607475396297e342efce060607ff77a7c3af7cf87f5e7), 25 points: 25 drawn, 0 held
+# points: tests/nmodels_focused_example2.npz (sha256 b4773d8b133fa48ada94d8be0b128777c973347795a1d99db907685aea9a7333), 25 points: 25 drawn, 0 held
 # CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0
 # baseline likelihood (MCMC settings, both switches 0): accuracyboost 1, integration_accuracy 0, nonlimber_accuracyboost 1.0, nonlimber_lowrank_gg 0, adopt_limber_gg 0, adopt_limber_gs 0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_gs 0.0002
 # the example ships adopt_limber_gs 0, adopt_limber_gg 0
