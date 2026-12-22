@@ -193,7 +193,7 @@ def next_draw(tables):
 
 
 
-def write_focused_contours(summary_path, output):
+def write_focused_contours(summary_path, output, table=None):
     """Save the marginal contours using the metric recorded in the summary."""
     import json
     from shared_test_units.figures import summary_ellipses
@@ -201,7 +201,7 @@ def write_focused_contours(summary_path, output):
     summary = json.loads(Path(summary_path).read_text())
     names = summary["names"]
     levels = summary_ellipses(
-        path=summary_path,
+        path=summary_path if table is None else table,
         pair=("omegam", "As_1e9"),
     )
     if levels is None:
@@ -214,7 +214,8 @@ def write_focused_contours(summary_path, output):
         "definition": (
             "Two-dimensional marginal Gaussian levels of the fixed-LCDM "
             f"{count}-parameter Fisher approximation. Joint draws are limited by "
-            f"the {count}-dimensional Gaussian 95% ellipsoid and the current prior."
+            f"the {count}-dimensional Gaussian 95% ellipsoid and the current prior. "
+            "The contours use the covariance that generated the focused points."
         ),
     }
     Path(output).write_text(json.dumps(record, separators=(",", ":")) + "\n")
@@ -271,6 +272,16 @@ def draw(tables, output=None, mpi_comm=None):
 
         for example in NMODELS_EXAMPLES.values():
             write_nmodels_focused_table(u=u, example=example, output_dir=output)
+            table = u.NMODELS_FOCUSED_POINT_TABLES[example][0]
+            contours = u.EXAMPLES[example]["nmodels_focused_fisher"]
+            if output is None:
+                table = u.test_output(table)
+                contours = u.test_output(contours)
+            else:
+                table = output / table
+                contours = output / Path(contours).name
+            summary = u.test_input(u.NMODELS_FOCUSED_FISHER[example][0])
+            write_focused_contours(summary, contours, table=table)
     if "native" in tables:
         from shared_test_units.suites import write_native_focused_table
 
@@ -845,7 +856,11 @@ def dry_run(output):
         print(f"1. summary round trip of {relative}: identical", flush=True)
         # the contours of the committed summary against the committed ones
         contours = output / f"nmodels_contours_{probe}.json"
-        write_focused_contours(TESTS / relative, contours)
+        table = TESTS / u.NMODELS_FOCUSED_POINT_TABLES[example][0]
+        with np.load(table, allow_pickle=False) as saved:
+            if "bounded_covariance" not in saved.files:
+                table = None
+        write_focused_contours(TESTS / relative, contours, table=table)
         committed = TESTS / u.EXAMPLES[example]["nmodels_focused_fisher"]
         new = json.loads(contours.read_text())["panels"]["omegam"]
         old = json.loads(committed.read_text())["panels"]["omegam"]
