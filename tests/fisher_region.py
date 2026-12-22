@@ -574,8 +574,8 @@ def publish(kind, probe, run, published=None):
     check_replacement(
         project=PROJECT,
         source=run,
-        target=published.resolve(),
-        figure=published.parent / E5_FIGURES[probe] if "e5" == kind else None,
+        target=published,
+        figure=published.resolve().parent / E5_FIGURES[probe] if "e5" == kind else None,
     )
     # Step 2: the files, sorted so the record lists them in a fixed order
     files = []
