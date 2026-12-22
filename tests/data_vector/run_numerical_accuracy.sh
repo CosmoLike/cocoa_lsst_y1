@@ -91,6 +91,14 @@ if begin_stage 1 "samples"; then
       --launcher "${LAUNCHER_TEXT:?}" \
       --install || { error "STEP FAILED: fisher_summary_nmodels"; return 1; }
 
+    BIND_NONE=1 run_step fisher_summary_lcdm_shear \
+      1 "${REGION:?}" compute \
+      --kind nmodels \
+      --probe shear \
+      --output "${RUN_DIR:?}/fisher_lcdm_shear" \
+      --launcher "${LAUNCHER_TEXT:?}" \
+      --install || { error "STEP FAILED: fisher_summary_lcdm_shear"; return 1; }
+
     for PROBE in shear 3x2pt; do
 
       # BIND_NONE=1: this step starts its own mpirun (--launcher); its

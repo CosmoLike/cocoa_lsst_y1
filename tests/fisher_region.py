@@ -1049,8 +1049,6 @@ def main():
         run_existing([*arguments, "--tatt"], args.launcher)
         summarize(output / "fisher" / "fisher.npz", args.probe, args.install, model="tatt")
         return
-    if args.probe not in NMODELS_EXAMPLES:
-        parser.error("No N-models example uses this probe's Fisher summary.")
     run_existing(arguments, args.launcher)
     summarize(output / "fisher" / "fisher.npz", args.probe, args.install)
 
