@@ -391,6 +391,10 @@ def init_cosmolike(
         ia_redshift_evolution=int(_CONFIG["IA_redshift_evolution"]),
         ia_code=int(_CONFIG["IA_code"]),
     )
+    ci.init_photoz_histogram_akima(
+        enabled=int(_CONFIG["photoz_histogram_akima"]),
+        preparation_factor=int(_CONFIG["photoz_histogram_akima_factor"]),
+    )
     ci.init_redshift_distributions_from_files(
         lens_multihisto_file=ini.relativeFileName('nz_lens_file'),
         lens_ntomo=int(ini.int("lens_ntomo")),
@@ -406,10 +410,6 @@ def init_cosmolike(
     if CLprobe is not None and "xi" != CLprobe:
         ci.init_bias(bias_model=_CONFIG["bias_model"])
     ci.init_ntable_lmax(lmax=int(lmax))
-    ci.init_photoz_histogram_akima(
-        enabled=int(_CONFIG["photoz_histogram_akima"]),
-        preparation_factor=int(_CONFIG["photoz_histogram_akima_factor"]),
-    )
     ci.init_photoz_conventions(
         int(_CONFIG["photoz_interpolation_type"]),
         int(_CONFIG["photoz_zmid_convention"]),
