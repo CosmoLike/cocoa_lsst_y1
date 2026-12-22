@@ -39,7 +39,8 @@ What happens at one sampled point (logp):
 The yaml key use_emulator selects where the theory comes from:
   0 = CAMB computes P(k, z) and cosmolike the data vector;
   1 = machine-learning emulators return the xi, gamma_t and w blocks directly;
-      cosmolike only adds shear calibration, point masses and baryon PCs;
+      cosmolike adds shear calibration, point masses and baryon PCs; the
+      point-mass term reads the source photo-z shifts;
   2 = "hybrid" mode: emulators replace CAMB for P(k, z) and the distances,
       and cosmolike computes the data vector as in mode 0.
 """
@@ -1284,7 +1285,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                      the redshift exponent (cosmolike's IA.c).
     Each argument list is a nested list comprehension: the inner brackets
     build the names [LSST_M1, LSST_M2, ...], the outer ones read their values
-    in that order. With use_emulator = 1 only the shear calibration is sent.
+    in that order. With use_emulator = 1, the shear calibration and source
+    photo-z shifts are sent; the point-mass term reads the shifted n(z).
 
     Arguments:
       **params = the sampled parameters, as keyword arguments (name = value);
@@ -1310,25 +1312,20 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
         ci.set_source_sample(source_nz_local)
 
-        # the photo-z shifts LSST_DZ_S<i> are applied on top of the n(z) above
-        ci.set_nuisance_shear_photoz(
-            bias=[
-                params.get(p,0)
-                for p in [survey+"_DZ_S"+str(i+1) for i in range(ntomo)]
-            ],
-        )
-      else:
-        ci.set_nuisance_shear_photoz(
-            bias=[
-                params.get(p,0)
-                for p in [survey+"_DZ_S"+str(i+1) for i in range(ntomo)]
-            ],
-        )
       ci.set_nuisance_ia(
           A1=[params.get(p,0) for p in [survey+"_A1_"+str(i+1) for i in range(ntomo)]],
           A2=[params.get(p,0) for p in [survey+"_A2_"+str(i+1) for i in range(ntomo)]],
           B_TA=[params.get(p,0) for p in [survey+"_BTA_"+str(i+1) for i in range(ntomo)]],
       )
+    # The point-mass term reads shifted source n(z) in every mode, including
+    # when an emulator supplies the data vector. A user function that models
+    # these shifts in its source n(z) would omit this call.
+    ci.set_nuisance_shear_photoz(
+        bias=[
+            params.get(p,0)
+            for p in [survey+"_DZ_S"+str(i+1) for i in range(ntomo)]
+        ],
+    )
 
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
