@@ -143,6 +143,9 @@ def with_omp_threads(fn):
 # params_lens.yaml; the subclass modules import it too.
 survey = "LSST"
 
+ACTIVE_LIKELIHOOD_ID = None
+
+
 class _cosmolike_prototype_base(DataSetLikelihood):
   """Evaluates the LSST-Y1 real-space likelihood of one probe choice.
 
@@ -297,6 +300,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # (every probe off); init_probes turns on the blocks of this probe, and
     # init_binning sets n_theta log-spaced angular bins between
     # theta_min_arcmin and theta_max_arcmin.
+    global ACTIVE_LIKELIHOOD_ID
+    ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
     ci.init_probes(possible_probes=self.probe)
     ci.init_binning(
@@ -1418,6 +1423,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       float, the log-likelihood up to an additive constant.
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     # CARMA borrows the array during scoring. Keep its storage alive
     # and supply an owned, aligned vector even for strided or read-only input.
     theory = np.require(
@@ -1463,6 +1473,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       1D float64 numpy array of the full data-vector length; masked entries
       are 0.
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     if 1 == self.use_emulator:
       dv = self.internal_get_datavector_emulator(**params)
     else:
